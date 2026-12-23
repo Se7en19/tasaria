@@ -16,8 +16,6 @@ use std::path::PathBuf;
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
-    // En Wayland, el escritorio une la ventana con el icono de tasaria.desktop.
-    slint::set_xdg_app_id("tasaria")?;
     let casa = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
     // TASARIA_DATOS cambia la carpeta de datos: sirve para probar sin tocar las operaciones reales.
     let datos = std::env::var_os("TASARIA_DATOS").map_or_else(
@@ -25,6 +23,8 @@ fn main() -> Result<(), slint::PlatformError> {
         PathBuf::from,
     );
     let ventana = Ventana::new()?;
+    // Une la ventana con el icono de tasaria.desktop. Falla si aún no hay plataforma: va después de crearla.
+    slint::set_xdg_app_id("tasaria")?;
     app::conectar(
         &ventana,
         Catalogo::cargar(),
