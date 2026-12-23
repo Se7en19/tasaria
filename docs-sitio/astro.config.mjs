@@ -18,6 +18,11 @@ export default defineConfig({
 			expressiveCode: { defaultProps: { frame: 'none' }, styleOverrides: { borderRadius: '0.75rem' } },
 			head: [
 				{ tag: 'meta', attrs: { property: 'og:image', content: `${sitio}/social.png` } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Tasaria: liquidación de ejemplo con total parcial de 301,293 pesos' } },
+				// Starlight escribe es-MX; Open Graph usa guion bajo.
+				{ tag: 'meta', attrs: { property: 'og:locale', content: 'es_MX' } },
 				{ tag: 'meta', attrs: { name: 'theme-color', content: '#111728' } },
 			],
 			components: {
