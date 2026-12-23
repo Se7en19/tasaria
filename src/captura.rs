@@ -3,7 +3,7 @@
 //! Los datos son de ejemplo y viven en una carpeta temporal.
 use crate::almacen::{Almacen, pruebas::Carpeta};
 use crate::pruebas::{captura_regresion, escribe};
-use crate::{Aviso, Catalogo, Nav, Op, Tablero, Ventana, app};
+use crate::{Aviso, Catalogo, Cuenta, Nav, Op, Tablero, Ventana, app};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Rgb8Pixel};
@@ -169,12 +169,32 @@ fn captura() {
         e.v.global::<Op>().invoke_nueva();
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));
         e.v.global::<Aviso>().invoke_confirmar();
+        e.v.global::<Cuenta>().set_abierta(true);
+        e.esperar(30);
+        e.guarda(&carpeta, &format!("acceso-{sufijo}"));
+        e.v.global::<Cuenta>().set_abierta(false);
     }
     e.medir(real(900), real(600));
     for (i, pagina) in paginas.iter().enumerate() {
         e.v.global::<Nav>().invoke_ir(i as i32);
         e.guarda(&carpeta, &format!("{pagina}-angosta"));
     }
+    // Con sesión abierta, y el formulario más alto con todos sus errores.
+    let c = e.v.global::<Cuenta>();
+    c.set_disponible(true);
+    c.set_activa(true);
+    c.set_de_nombre("Ana Prueba".into());
+    c.set_de_correo("ana@prueba.mx".into());
+    e.guarda(&carpeta, "ajustes-cuenta");
+    let c = e.v.global::<Cuenta>();
+    c.set_modo(1);
+    c.set_error_nombre("Escribe tu nombre.".into());
+    c.set_error_correo("Escribe un correo completo.".into());
+    c.set_error_contrasena("Usa 12 caracteres o más.".into());
+    c.set_error("No hay conexión con el servidor de cuentas. Puedes seguir sin cuenta.".into());
+    c.set_abierta(true);
+    e.esperar(30);
+    e.guarda(&carpeta, "acceso-errores");
 }
 
 /// Graba un recorrido: TASARIA_VIDEO=archivo.mp4 cargo test --release video (necesita ffmpeg)

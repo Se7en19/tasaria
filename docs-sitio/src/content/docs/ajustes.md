@@ -13,6 +13,10 @@ Elige **Claro**, **Oscuro** o **Sistema**. Con **Sistema**, la app sigue el tema
 
 Este interruptor quita las animaciones de la app.
 
+## Cuenta
+
+Inicia o cierra sesión, y cierra tu sesión en otros equipos. Consulta [Cuenta](/documentacion/cuenta/).
+
 ## Tus operaciones
 
 Aquí aparece la ruta del archivo de tu equipo. Úsala para [hacer un respaldo](/documentacion/privacidad/#respaldar).

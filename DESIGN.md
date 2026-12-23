@@ -266,7 +266,8 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - La fuente y la fecha de un dato están a un clic o a una tecla. El documento exportado las muestra todas.
 - Deja que todo se pueda hacer con teclado.
 - No uses degradados, brillos, insignias ni gráficas decorativas.
-- No uses elementos de sitio web: portada, pie de página ni inicio de sesión.
+- No uses elementos de sitio web: portada ni pie de página.
+- La pantalla de acceso es opcional y siempre ofrece "Usar sin cuenta". Lleva la marca, los campos y círculos en línea fina (`linea`) que se abren una sola vez. Sin color ni brillo de fondo.
 - No uses efectos que el kit nativo no dibuje bien.
 - No pongas datos de ejemplo ni datos reales de clientes.
 

@@ -19,6 +19,8 @@ export component Boton inherits Rectangle {
     in property <string> nombre: root.texto;
     // Los botones dentro de filas no entran al orden de Tab: la fila responde al teclado.
     in property <bool> tabulable: true;
+    // El icono va después del texto.
+    in property <bool> icono-final;
     callback pulsado();
 
     property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
@@ -42,7 +44,7 @@ export component Boton inherits Rectangle {
         padding-right: root.texto == "" ? 9px : 14px;
         spacing: 8px;
         alignment: center;
-        if root.con-icono: VerticalLayout {
+        if root.con-icono && !root.icono-final: VerticalLayout {
             alignment: center;
             Icono { source: root.icono; tono: root.frente; }
         }
@@ -52,6 +54,10 @@ export component Boton inherits Rectangle {
             font-size: 13px;
             font-weight: 500;
             vertical-alignment: center;
+        }
+        if root.con-icono && root.icono-final: VerticalLayout {
+            alignment: center;
+            Icono { source: root.icono; tono: root.frente; }
         }
     }
     foco := FocusScope {

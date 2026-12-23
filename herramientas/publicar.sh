@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 entorno="${1:-preview}"
 : "${TASARIA_SITIO:?Falta TASARIA_SITIO con la dirección pública del sitio}"
 case "$entorno" in preview|production) ;; *) echo "Entorno desconocido: $entorno" >&2; exit 2 ;; esac
+# El CLI puede estar en ~/.local/bin.
+PATH="$HOME/.local/bin:$PATH"
 aws sts get-caller-identity > /dev/null
 export AWS_AMPLIFY_TELEMETRY=0
 herramientas/armar_sitio.sh

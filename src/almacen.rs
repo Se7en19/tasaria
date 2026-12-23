@@ -66,6 +66,8 @@ pub struct Datos {
     /// 0 sistema, 1 claro, 2 oscuro.
     pub tema: i32,
     pub quieto: bool,
+    /// Ya entró a su cuenta o eligió seguir sin ella.
+    pub bienvenida: bool,
 }
 
 impl Default for Datos {
@@ -76,6 +78,7 @@ impl Default for Datos {
             favoritas: Vec::new(),
             tema: 0,
             quieto: false,
+            bienvenida: false,
         }
     }
 }

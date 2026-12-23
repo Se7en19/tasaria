@@ -1,0 +1,185 @@
+// Acceso a la cuenta. Composición de "Pro sign in animation" (Floo.design, 21st.dev) con las reglas de DESIGN.md:
+// círculos en línea fina, sin brillo ni color, y sin movimiento continuo.
+import { Tema, Campo, Nota } from "../controles.slint";
+import { Boton, Marca, Divisor } from "../piezas.slint";
+import { Cuenta } from "../estado.slint";
+
+component Vinculo inherits Rectangle {
+    in property <string> texto;
+    callback pulsado();
+    width: rotulo.preferred-width + 8px;
+    height: 24px;
+    border-radius: 6px;
+    border-width: foco.has-focus ? 2px : 0px;
+    border-color: Tema.acento;
+    rotulo := Text {
+        text: root.texto;
+        color: toque.has-hover ? Tema.acento-encima : Tema.acento;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    foco := FocusScope {
+        accessible-role: button;
+        accessible-label: root.texto;
+        accessible-action-default => { root.pulsado(); }
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") { root.pulsado(); return accept; }
+            reject
+        }
+        toque := TouchArea { mouse-cursor: pointer; clicked => { root.pulsado(); } }
+    }
+}
+
+export component Acceso inherits Rectangle {
+    property <bool> lista;
+    // En una ventana baja cabe el formulario con todos sus errores.
+    property <bool> baja: root.height < 720px;
+    property <bool> crear: Cuenta.modo == 1;
+    property <bool> recuperar: Cuenta.modo == 2;
+
+    background: Tema.lienzo;
+    clip: true;
+    // Nada de abajo recibe clics.
+    TouchArea { }
+
+    // Los círculos se abren una sola vez, al entrar.
+    for diametro[i] in [620px, 780px, 960px, 1160px, 1380px, 1620px]: Rectangle {
+        width: diametro * (root.lista ? 1 : 0.94);
+        height: self.width;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        border-radius: self.width / 2;
+        border-width: 1px;
+        border-color: Tema.linea;
+        opacity: root.lista ? 1 - i * 0.12 : 0;
+        animate width, opacity { duration: Tema.quieto ? 0ms : 700ms; delay: Tema.quieto ? 0ms : i * 40ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+
+    teclas := FocusScope {
+        focus-on-tab-navigation: false;
+        focus-on-click: false;
+        capture-key-pressed(e) => {
+            if (e.text == Key.Escape && !Cuenta.ocupada) { Cuenta.cerrar(); return accept; }
+            reject
+        }
+
+        VerticalLayout {
+            x: (parent.width - self.width) / 2;
+            width: 340px;
+            alignment: center;
+            spacing: root.baja ? 12px : 16px;
+
+            if !root.baja: HorizontalLayout { alignment: center; Marca { lado: 48px; } }
+            VerticalLayout {
+                spacing: 4px;
+                padding-bottom: 8px;
+                Text {
+                    text: root.crear ? "Crea tu cuenta" : root.recuperar ? "Cambia tu contraseña" : "Entra a Tasaria";
+                    color: Tema.texto;
+                    font-size: 24px;
+                    font-weight: 600;
+                    letter-spacing: -0.4px;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: root.recuperar ? "Te enviamos un vínculo por correo." : "Tus operaciones se quedan en este equipo.";
+                    color: Tema.texto-2;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                }
+            }
+
+            if Cuenta.nota != "": Rectangle {
+                border-radius: 8px;
+                background: Tema.seleccion;
+                accessible-role: text;
+                accessible-label: Cuenta.nota;
+                VerticalLayout {
+                    padding: 12px;
+                    Text { text: Cuenta.nota; color: Tema.texto; font-size: 13px; wrap: word-wrap; }
+                }
+            }
+
+            if root.crear: Campo {
+                etiqueta: "Nombre";
+                ancho: 340px;
+                habilitado: !Cuenta.ocupada;
+                texto <=> Cuenta.nombre;
+                error: Cuenta.error-nombre;
+                aceptado => { Cuenta.enviar(); }
+            }
+            correo := Campo {
+                etiqueta: "Correo";
+                ancho: 340px;
+                habilitado: !Cuenta.ocupada;
+                texto <=> Cuenta.correo;
+                error: Cuenta.error-correo;
+                aceptado => { Cuenta.enviar(); }
+            }
+            if !root.recuperar: VerticalLayout {
+                spacing: 4px;
+                Campo {
+                    etiqueta: "Contraseña";
+                    ancho: 340px;
+                    secreto: true;
+                    habilitado: !Cuenta.ocupada;
+                    texto <=> Cuenta.contrasena;
+                    error: Cuenta.error-contrasena;
+                    aceptado => { Cuenta.enviar(); }
+                }
+                if root.crear && Cuenta.error-contrasena == "": Nota { text: "12 caracteres o más."; }
+                if !root.crear: HorizontalLayout {
+                    alignment: end;
+                    Vinculo { texto: "¿Olvidaste tu contraseña?"; pulsado => { Cuenta.cambiar(2); } }
+                }
+            }
+
+            if Cuenta.error != "": Text {
+                text: Cuenta.error;
+                color: Tema.error;
+                font-size: 13px;
+                wrap: word-wrap;
+                accessible-role: text;
+                accessible-label: Cuenta.error;
+            }
+
+            Boton {
+                tipo: 1;
+                con-icono: !Cuenta.ocupada;
+                icono-final: true;
+                icono: @image-url("../iconos/arrow-right.svg");
+                texto: Cuenta.ocupada ? "Un momento…" : root.crear ? "Crear cuenta" : root.recuperar ? "Enviar vínculo" : "Iniciar sesión";
+                pulsado => { Cuenta.enviar(); }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                VerticalLayout { alignment: center; horizontal-stretch: 1; Divisor { } }
+                Nota { text: "o"; }
+                VerticalLayout { alignment: center; horizontal-stretch: 1; Divisor { } }
+            }
+
+            Boton { texto: "Usar sin cuenta"; pulsado => { Cuenta.cerrar(); } }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 4px;
+                Text {
+                    text: root.crear || root.recuperar ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?";
+                    color: Tema.texto-2;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+                Vinculo {
+                    texto: root.crear || root.recuperar ? "Inicia sesión" : "Crea una";
+                    pulsado => { Cuenta.cambiar(root.crear || root.recuperar ? 0 : 1); }
+                }
+            }
+        }
+    }
+
+    init => {
+        self.lista = true;
+        correo.enfocar();
+    }
+}

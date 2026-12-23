@@ -10,9 +10,10 @@ sitio=dist/sitio
 rm -rf "$sitio"
 mkdir -p "$sitio/documentacion" "$sitio/descargas"
 cp -r landing/. "$sitio/"
-sed -i "s#__SITIO__#$TASARIA_SITIO#g" "$sitio/index.html"
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+sed -i "s#__SITIO__#$TASARIA_SITIO#g; s#__VERSION__#$version#g" "$sitio/index.html"
 printf 'User-agent: *\nAllow: /\nSitemap: %s/documentacion/sitemap-index.xml\n' "$TASARIA_SITIO" > "$sitio/robots.txt"
 cp -r docs-sitio/dist/. "$sitio/documentacion/"
-for f in dist/linux/tasaria dist/windows/Tasaria.exe; do
-    if [ -f "$f" ]; then cp "$f" "$sitio/descargas/"; else echo "Falta $f: su descarga no va a funcionar." >&2; fi
-done
+# Sin alguna descarga, el botón daría error: mejor no armar el sitio.
+cp dist/linux/tasaria "$sitio/descargas/tasaria-$version-linux-x86_64"
+cp "dist/windows/Tasaria-Setup-$version.exe" "$sitio/descargas/"

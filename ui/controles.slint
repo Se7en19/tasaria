@@ -133,6 +133,9 @@ export component Campo inherits VerticalLayout {
     in property <string> error;
     in property <bool> numerico;
     in property <bool> habilitado: true;
+    // Oculta lo escrito y ofrece un botón para verlo.
+    in property <bool> secreto;
+    property <bool> a-la-vista;
     // Con monedas, el campo lleva la lista al final, tras una división.
     in property <[string]> monedas;
     in-out property <int> moneda;
@@ -178,13 +181,14 @@ export component Campo inherits VerticalLayout {
             }
             HorizontalLayout {
                 padding-left: 12px;
-                padding-right: root.monedas.length > 0 ? 0px : 12px;
+                padding-right: root.monedas.length > 0 || root.secreto ? 0px : 12px;
                 spacing: 8px;
                 entrada := TextInput {
                     horizontal-stretch: 1;
                     color: Tema.acento;
                     font-size: 14px;
                     single-line: true;
+                    input-type: root.secreto && !root.a-la-vista ? InputType.password : InputType.text;
                     enabled: root.habilitado;
                     vertical-alignment: center;
                     horizontal-alignment: root.numerico ? right : left;
@@ -205,6 +209,31 @@ export component Campo inherits VerticalLayout {
                     color: Tema.tenue;
                     font-size: 13px;
                     vertical-alignment: center;
+                }
+                if root.secreto: Rectangle {
+                    width: 36px;
+                    border-radius: 8px;
+                    border-width: ver.has-focus ? 2px : 0px;
+                    border-color: Tema.acento;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: root.a-la-vista ? @image-url("iconos/eye-off.svg") : @image-url("iconos/eye.svg");
+                        colorize: toque-ver.has-hover ? Tema.texto : Tema.texto-2;
+                    }
+                    ver := FocusScope {
+                        accessible-role: button;
+                        accessible-label: root.a-la-vista ? "Ocultar la contraseña" : "Ver la contraseña";
+                        accessible-action-default => { root.a-la-vista = !root.a-la-vista; }
+                        key-pressed(e) => {
+                            if (e.text == Key.Return || e.text == " ") { root.a-la-vista = !root.a-la-vista; return accept; }
+                            reject
+                        }
+                        toque-ver := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.a-la-vista = !root.a-la-vista; }
+                        }
+                    }
                 }
                 if root.monedas.length > 0: HorizontalLayout {
                     VerticalLayout {

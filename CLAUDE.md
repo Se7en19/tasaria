@@ -5,7 +5,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 
 ## Decidido
 - App nativa y rápida para Windows, macOS y Linux (Debian, Ubuntu, Arch, CachyOS, Omarchy).
-- **Confidencial:** lo que genera el usuario se queda en su equipo. Sin servidores propios, cuentas ni telemetría.
+- **Confidencial:** lo que genera el usuario se queda en su equipo. Sin telemetría. Desde el 23/12/2026 hay una cuenta **opcional** (pedida por el usuario): solo guarda nombre, correo, contraseña y sesiones. Las operaciones nunca se envían y la app debe funcionar completa sin cuenta.
 - **Configurable:** cada usuario adapta la app a su trabajo. No está hecha por expertos en comercio exterior.
 - **Alcance inicial:** solo lo indispensable, con datos oficiales y actualizados.
 - **Colaborativo:** el objetivo es que quienes trabajan en el área aporten.
@@ -14,10 +14,10 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
 - **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
-- **Todavía no se publica nada.** El repositorio es local, sin remoto. `herramientas/ver_sitio.sh` muestra la página y la documentación en `127.0.0.1`. El 23/12/2026 se pidió preparar AWS Amplify para el sitio: `amplify.jsonc` y `herramientas/publicar.sh` están listos, sin sesión ni recursos en AWS. Cada despliegue necesita confirmación. Nunca usar `aws amplifygen3 deploy` sin el script: sube todo el proyecto.
+- **Publicación (23/12/2026, pedida por el usuario):** el sitio y el servidor de cuentas están en AWS Amplify, app `tasaria`, región `us-east-1`, entorno `preview`: https://preview-fsz3--tasaria.amplify.app. `production` no existe todavía. Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
 
 ## Por decidir (hablar antes de programar)
-1. Licencia (debe excluir garantía y responsabilidad) y si el repositorio será público.
+1. Si el repositorio será público. La licencia ya es Apache 2.0 (23/12/2026), con `LICENSE` y `NOTICE`.
 2. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
 3. Cómo se actualizan los datos y quién los revisa.
 4. Si el archivo de operaciones se cifra.
@@ -63,7 +63,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `paises.json`: se agregaron Alemania (TLCUEM) y Hong Kong (NMF) el 23/12/2026. Falta validarlos.
 - El país se guarda con el nombre del catálogo, aunque se escriba sin acento o en minúsculas.
 - Exportar: el CSV neutraliza fórmulas y deja vacío lo desconocido; el HTML escapa el texto. Ningún archivo se sobrescribe.
-- `Tasaria.exe` se compila con `cargo zigbuild` y no se ha probado en Windows.
+- `herramientas/instalador_windows.sh` compila `Tasaria.exe` y arma `Tasaria-Setup-x.y.z.exe` con NSIS (`recursos/instalador/`). No se ha probado en Windows real.
+- La versión x.y.z vive solo en `Cargo.toml`; la app, el instalador y la página la toman de ahí.
+- **Cuenta:** `src/cuenta.rs` y `ui/paginas/cuenta.slint`, contra Better Auth administrado por Amplify (`backend.auth` en `amplify.jsonc`). `recursos/cuenta.json` apunta al entorno `preview`; cada entorno tiene sus propios usuarios. La sesión va en el llavero del sistema. Amplify limita 600 intentos de acceso por minuto y dirección, sin límite por cuenta, y envía hasta 100 correos de cuenta al día. **Pendiente:** aviso de privacidad formal antes de abrir el registro al público.
 - La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
 
 ## Caso de regresión (reproduce la web, no es un cálculo validado)

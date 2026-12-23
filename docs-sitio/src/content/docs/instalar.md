@@ -1,12 +1,12 @@
 ---
 title: Instalar
-description: Instala Tasaria en Linux con un script, o ábrela en Windows sin instalador.
+description: Instala Tasaria en Windows con su instalador, o en Linux con un script.
 head:
   - tag: title
     content: "Instalar Tasaria en Linux y Windows | Tasaria"
 ---
 
-La versión actual es la 0.1.0. Todavía no hay paquetes publicados: la app se instala desde la carpeta del proyecto.
+La versión actual está en la [página de descargas](/#descargar).
 
 ## Linux
 
@@ -28,10 +28,15 @@ Para desinstalarla, borra esos tres archivos. Tus operaciones están en [otra ca
 
 ## Windows
 
-Copia `Tasaria.exe` a la carpeta que prefieras y ábrelo. Es un solo archivo y no necesita instalador.
+1. Descarga `Tasaria-Setup-x.y.z.exe` desde la [página de Tasaria](/#descargar).
+2. Ábrelo y sigue los pasos. Puedes elegir la carpeta y agregar un acceso directo al escritorio.
+
+El instalador trabaja solo para tu usuario y no pide permisos de administrador. Para actualizar, abre el instalador de la versión nueva.
+
+Para desinstalar, busca Tasaria en **Configuración > Aplicaciones**. Tus operaciones se conservan.
 
 :::note
-El ejecutable no tiene firma digital. Windows puede mostrar un aviso de SmartScreen la primera vez. Esta versión se compiló desde Linux y falta probarla en un equipo con Windows.
+El instalador no tiene firma digital. Windows puede mostrar un aviso de SmartScreen la primera vez. Esta versión se compiló desde Linux y falta probarla en un equipo con Windows.
 :::
 
 ## macOS

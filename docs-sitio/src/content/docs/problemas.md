@@ -32,6 +32,15 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 **«Captura la cantidad, el precio y el tipo de cambio para exportar».** La liquidación necesita un valor en aduana. Completa esos campos e inténtalo de nuevo.
 
-## Al abrir la app en Windows
+## Al iniciar sesión
 
-SmartScreen puede mostrar un aviso porque el ejecutable no tiene firma digital. Ábrelo solo si lo obtuviste de una fuente en la que confías.
+| Aviso | Solución |
+|---|---|
+| El correo o la contraseña no coinciden. | Revisa ambos o usa **¿Olvidaste tu contraseña?**. |
+| Falta confirmar tu correo. | Abre el vínculo que te enviamos. Revisa también el correo no deseado. |
+| No hay conexión con el servidor de cuentas. | Elige **Usar sin cuenta** y sigue trabajando. |
+| Sin llavero en este equipo. | En Linux, instala GNOME Keyring o KWallet para conservar la sesión. |
+
+## Al instalar en Windows
+
+SmartScreen puede mostrar un aviso porque el instalador no tiene firma digital. Ábrelo solo si lo obtuviste de una fuente en la que confías.

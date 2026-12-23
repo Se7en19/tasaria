@@ -11,7 +11,7 @@
   <img src="landing/capturas/calculo-claro.webp" alt="Una operación en Tasaria con su liquidación de nueve renglones">
 </picture>
 
-Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo: no hay cuenta, servidor ni telemetría.
+Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría, y la cuenta es opcional.
 
 > [!WARNING]
 > Es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad, y se entrega sin garantía. Ningún agente aduanal ha validado el cálculo todavía.
@@ -23,6 +23,7 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 - **Cuotas compensatorias**, Incoterms, aduanas y fracciones favoritas.
 - **Operaciones** guardadas, con filtros, duplicado y exportación a CSV.
 - **Liquidación imprimible** en HTML.
+- **Cuenta opcional** con [Better Auth](https://better-auth.com), administrado por AWS Amplify. Solo guarda nombre, correo y sesiones.
 - Tema claro y oscuro, y uso completo con teclado.
 
 ## Instalar
@@ -33,9 +34,13 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 herramientas/instalar_linux.sh
 ```
 
-**Windows.** Copia `dist/windows/Tasaria.exe` y ábrelo. No tiene firma digital y falta probarlo en un equipo con Windows.
+**Windows.** Abre `Tasaria-Setup-x.y.z.exe`. Instala Tasaria solo para tu usuario y no pide permisos de administrador. No tiene firma digital y falta probarlo en un equipo con Windows.
 
 `dist/` no se guarda en el repositorio. [Compilar los ejecutables](#compilar-los-ejecutables) explica cómo generarlos.
+
+## Versiones
+
+Tasaria usa números `x.y.z`: `x` cambia si algo deja de ser compatible, `y` si hay funciones nuevas y `z` si solo hay correcciones. El número se cambia en `Cargo.toml`; la app, el instalador y la página lo toman de ahí.
 
 ## Desarrollar
 
@@ -62,10 +67,19 @@ herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con f
 RUSTFLAGS="--remap-path-prefix=$HOME=/build" cargo build --release --target-dir target/dist
 install -D target/dist/release/tasaria dist/linux/tasaria
 
-# Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig y LLVM.
+# Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig, LLVM y NSIS o Docker.
 rustup target add x86_64-pc-windows-gnu
-RUSTFLAGS="--remap-path-prefix=$HOME=/build" CROSS_COMPILE=llvm- cargo zigbuild --release --target x86_64-pc-windows-gnu
-install -D target/x86_64-pc-windows-gnu/release/tasaria.exe dist/windows/Tasaria.exe
+herramientas/instalador_windows.sh
+```
+
+### Servidor de cuentas
+
+`amplify.jsonc` define el inicio de sesión y `recursos/cuenta.json` guarda su dirección pública y su clave publicable, que no es secreta. Con `"servidor": ""`, la app se compila sin cuentas.
+
+Para probar el ciclo completo de una cuenta, levanta un servidor local con `aws amplifygen3 local run` y ejecuta:
+
+```sh
+TASARIA_PRUEBA_CUENTA=http://localhost:3001 TASARIA_PRUEBA_CORREO=http://localhost:8025 cargo test --release cuenta
 ```
 
 ### Publicar el sitio
@@ -104,4 +118,4 @@ La letra es Inter. IBM Plex Mono se usa solo para claves. Las reglas completas e
 
 ## Licencias
 
-La licencia del proyecto está por decidir. La app usa Slint con su licencia gratuita, que pide mostrar su crédito. Inter e IBM Plex Mono tienen licencia OFL, y los iconos Lucide, licencia ISC.
+El código de Tasaria tiene licencia [Apache 2.0](LICENSE), que excluye garantía y responsabilidad. Los créditos de terceros están en [NOTICE](NOTICE). La app usa Slint con su licencia gratuita, que pide mostrar su crédito. Inter e IBM Plex Mono tienen licencia OFL, y los iconos Lucide, licencia ISC.

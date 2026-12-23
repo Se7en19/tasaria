@@ -6,6 +6,7 @@ mod calculo;
 #[cfg(test)]
 mod captura;
 mod catalogo;
+mod cuenta;
 mod exportar;
 mod operacion;
 
@@ -25,12 +26,13 @@ fn main() -> Result<(), slint::PlatformError> {
     let ventana = Ventana::new()?;
     // Une la ventana con el icono de tasaria.desktop. Falla si aún no hay plataforma: va después de crearla.
     slint::set_xdg_app_id("tasaria")?;
-    app::conectar(
-        &ventana,
-        Catalogo::cargar(),
-        Almacen::abrir(datos.join("operaciones.json")),
-        dirs::download_dir().unwrap_or(casa),
-    );
+    let almacen = Almacen::abrir(datos.join("operaciones.json"));
+    // Con el archivo dañado no se sabe si ya la vio: no estorba.
+    let bienvenida = almacen.1.is_none() && !almacen.0.datos.bienvenida;
+    app::conectar(&ventana, Catalogo::cargar(), almacen, dirs::download_dir().unwrap_or(casa));
+    if let Some(servidor) = cuenta::Servidor::incluido() {
+        cuenta::conectar(&ventana, servidor, bienvenida);
+    }
     ventana.run()
 }
 
@@ -189,6 +191,38 @@ pub mod pruebas {
         t.invoke_borrar(fila.id);
         aviso.invoke_confirmar();
         assert_eq!(t.get_todas(), "1");
+    }
+
+    /// La pantalla de acceso no deja pasar el teclado a la operación, y se puede usar la app sin cuenta.
+    #[test]
+    fn acceso_con_teclado() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("acceso");
+        let v = ventana(&c);
+        let cuenta = v.global::<Cuenta>();
+        cuenta.set_abierta(true);
+        let envios = std::rc::Rc::new(std::cell::Cell::new(0));
+        let n = envios.clone();
+        cuenta.on_enviar(move || n.set(n.get() + 1));
+        escribe(&v, "ana@prueba.mx");
+        pulsa(&v, Key::Tab);
+        escribe(&v, "una clave");
+        assert_eq!((cuenta.get_correo(), cuenta.get_contrasena()), ("ana@prueba.mx".into(), "una clave".into()));
+        pulsa(&v, Key::Return);
+        assert_eq!(envios.get(), 1);
+        control(&v, 'n');
+        assert_eq!(v.global::<Nav>().get_pagina(), 0);
+        // Una vuelta completa con Tab no toca lo que está debajo.
+        for _ in 0..12 {
+            pulsa(&v, Key::Tab);
+            assert_eq!(v.global::<Nav>().get_pagina(), 0);
+        }
+        pulsa(&v, Key::Escape);
+        assert!(!cuenta.get_abierta());
+        control(&v, 'n');
+        assert_eq!(v.global::<Nav>().get_pagina(), 2);
+        let (a, _) = Almacen::abrir(c.0.join("datos.json"));
+        assert!(a.datos.bienvenida);
     }
 
     #[test]

@@ -3,7 +3,7 @@ title: Privacidad y archivos
 description: Dónde se guardan tus operaciones, cómo respaldarlas y qué no hace la app con ellas.
 ---
 
-Tasaria no tiene servidor, cuentas ni telemetría. La app no envía tus operaciones a ningún lado.
+La app no envía tus operaciones a ningún lado y no tiene telemetría. Solo se conecta a internet si usas una [cuenta](/documentacion/cuenta/), que es opcional.
 
 ## Dónde están
 
@@ -17,6 +17,17 @@ Tasaria no tiene servidor, cuentas ni telemetría. La app no envía tus operacio
 :::caution
 El archivo no está cifrado. En Linux solo tu usuario puede leerlo. Si compartes el equipo o guardas datos de clientes, cifra el disco.
 :::
+
+## Qué guarda la cuenta
+
+| Dato | Dónde |
+|---|---|
+| Nombre y correo | Servidor de cuentas, en AWS (Estados Unidos) |
+| Contraseña | El mismo servidor, cifrada de forma que no se puede leer |
+| Sesiones: fecha, dirección IP y versión de la app | El mismo servidor |
+| Sesión de este equipo | Llavero del sistema: Secret Service en Linux, Administrador de credenciales en Windows |
+
+Tus operaciones, tus favoritas y tus preferencias no forman parte de la cuenta. Para borrar estos datos, usa **Ajustes > Borrar cuenta**.
 
 ## Respaldar
 

@@ -74,6 +74,36 @@ export global Aviso {
     callback cancelar();
 }
 
+// Inicio de sesión opcional.
+export global Cuenta {
+    // Falso si esta copia de la app no tiene servidor de cuentas.
+    in property <bool> disponible;
+    in-out property <bool> abierta;
+    // 0 entrar, 1 crear, 2 recuperar la contraseña.
+    in-out property <int> modo;
+    in-out property <string> nombre;
+    in-out property <string> correo;
+    in-out property <string> contrasena;
+    in-out property <bool> ocupada;
+    in property <string> error-nombre;
+    in property <string> error-correo;
+    in property <string> error-contrasena;
+    in property <string> error;
+    in property <string> nota;
+
+    in property <bool> activa;
+    in property <string> de-nombre;
+    in property <string> de-correo;
+
+    callback enviar();
+    callback cambiar(int);
+    callback cerrar();
+    callback salir();
+    callback salir-otros();
+    callback pedir-borrar();
+    callback borrar();
+}
+
 // La operación que se está capturando.
 export global Op {
     in-out property <string> nombre;

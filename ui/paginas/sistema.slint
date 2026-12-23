@@ -2,7 +2,7 @@
 import { ScrollView, AboutSlint } from "std-widgets.slint";
 import { Tema, Nota } from "../controles.slint";
 import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca } from "../piezas.slint";
-import { Tablero } from "../estado.slint";
+import { Tablero, Cuenta } from "../estado.slint";
 
 export component Datos inherits Rectangle {
     ScrollView {
@@ -119,6 +119,36 @@ export component Ajustes inherits Rectangle {
                                 activo <=> Tablero.quieto;
                                 cambiado(si) => { Tablero.elegir-quieto(si); }
                             }
+                        }
+                    }
+                }
+                if Cuenta.disponible: Caja {
+                    VerticalLayout {
+                        Ajuste {
+                            nombre: Cuenta.activa ? Cuenta.de-nombre : "Sin cuenta";
+                            detalle: Cuenta.activa ? Cuenta.de-correo : "La app funciona igual sin ella.";
+                            if !Cuenta.activa: Boton {
+                                texto: "Iniciar sesión";
+                                pulsado => { Cuenta.cambiar(0); Cuenta.abierta = true; }
+                            }
+                            if Cuenta.activa: Boton {
+                                con-icono: true;
+                                icono: @image-url("../iconos/log-out.svg");
+                                texto: "Cerrar sesión";
+                                pulsado => { Cuenta.salir(); }
+                            }
+                        }
+                        if Cuenta.activa: Divisor { }
+                        if Cuenta.activa: Ajuste {
+                            nombre: "Otros equipos";
+                            detalle: "Cierra tu sesión en todos los demás.";
+                            Boton { texto: "Cerrar las demás"; pulsado => { Cuenta.salir-otros(); } }
+                        }
+                        if Cuenta.activa: Divisor { }
+                        if Cuenta.activa: Ajuste {
+                            nombre: "Borrar la cuenta";
+                            detalle: "Tus operaciones se quedan en este equipo.";
+                            Boton { texto: "Borrar cuenta"; tipo: 3; pulsado => { Cuenta.pedir-borrar(); } }
                         }
                     }
                 }

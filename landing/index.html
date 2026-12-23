@@ -35,7 +35,8 @@
   "description": "App de escritorio para calcular las contribuciones de una importación a México.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Linux, Windows",
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "__VERSION__",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "inLanguage": "es-MX",
   "softwareHelp": "__SITIO__/documentacion/"
 }
@@ -187,7 +188,7 @@
 <section id="privacidad" class="ancho privacidad">
   <div class="centro" data-entra>
     <h2>Tus operaciones viven en un archivo de tu equipo</h2>
-    <p>Sin cuenta, sin servidor y sin telemetría. La app funciona sin conexión.</p>
+    <p>La cuenta es opcional y nunca lleva tus operaciones. Sin ella, la app funciona igual y sin conexión.</p>
     <code>~/.local/share/tasaria/operaciones.json</code>
   </div>
   <div class="columnas" data-entra>
@@ -214,14 +215,14 @@
 
 <section id="descargar" class="ancho">
   <div class="descargar" data-entra>
-    <h2>Descarga la versión 0.1.0</h2>
+    <h2>Descarga la versión __VERSION__</h2>
     <div class="opcion">
-      <a class="boton" href="descargas/tasaria" download>Descargar para Linux</a>
+      <a class="boton" href="descargas/tasaria-__VERSION__-linux-x86_64" download>Descargar para Linux</a>
       <p>Programa de 64 bits. El instalador del proyecto lo agrega a tu menú de aplicaciones.</p>
     </div>
     <div class="opcion">
-      <a class="boton" href="descargas/Tasaria.exe" download>Descargar para Windows</a>
-      <p>Un solo archivo, sin instalador ni firma digital. Falta probarlo en un equipo con Windows.</p>
+      <a class="boton" href="descargas/Tasaria-Setup-__VERSION__.exe" download>Instalar para Windows</a>
+      <p>Instalador en español, sin permisos de administrador. No tiene firma digital: Windows puede mostrar un aviso. Falta probarlo en un equipo con Windows.</p>
     </div>
   </div>
 </section>
@@ -239,7 +240,7 @@
       <a href="documentacion/calculo/">Cómo se calcula</a>
       <a href="documentacion/instalar/">Instalar</a>
     </nav>
-    <p class="creditos">Las pantallas muestran operaciones de ejemplo. Hecha con <a href="https://slint.dev">Slint</a>. Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC.</p>
+    <p class="creditos">Las pantallas muestran operaciones de ejemplo. Código con licencia <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. Hecha con <a href="https://slint.dev">Slint</a>. Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC.</p>
   </div>
 </footer>
 

@@ -2,7 +2,7 @@
 use crate::almacen::{Almacen, Captura, Operacion};
 use crate::calculo::{Liquidacion, pesos};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
-use crate::{Aviso, Barra, Fila, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Tablero, Tema, Ventana, exportar};
+use crate::{Aviso, Barra, Cuenta, Fila, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Tablero, Tema, Ventana, exportar};
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::{
@@ -31,6 +31,7 @@ pub enum Accion {
     Abrir(i32),
     Duplicar(i32),
     Borrar(i32),
+    BorrarCuenta,
     Salir,
 }
 
@@ -107,6 +108,7 @@ impl App {
             Accion::Abrir(id) => self.abrir(v, id, false),
             Accion::Duplicar(id) => self.abrir(v, id, true),
             Accion::Borrar(id) => self.borrar(v, id),
+            Accion::BorrarCuenta => v.global::<Cuenta>().invoke_borrar(),
             Accion::Salir => {
                 let _ = slint::quit_event_loop();
             }
@@ -501,6 +503,20 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Tablero, on_buscar_aduanas, |app, v, texto| app.buscar_aduanas(&v, &texto));
     al!(Tablero, on_elegir_tema, |app, v, modo| app.elegir_tema(&v, modo));
     al!(Tablero, on_elegir_quieto, |app, v, quieto| app.elegir_quieto(&v, quieto));
+
+    al!(Cuenta, on_cerrar, |app, v| {
+        v.global::<Cuenta>().set_abierta(false);
+        v.invoke_enfocar();
+        if !app.almacen.borrow().datos.bienvenida
+            && let Err(e) = app.almacen.borrow_mut().cambiar(|d| d.bienvenida = true)
+        {
+            app.avisar(&v, &e, true);
+        }
+    });
+    al!(Cuenta, on_pedir_borrar, |app, v| {
+        let texto = "Se borran tu nombre, tu correo y tus sesiones. Las operaciones de este equipo se conservan.";
+        app.preguntar(&v, "¿Borrar tu cuenta?", texto, "Enviar correo de confirmación", Accion::BorrarCuenta);
+    });
 
     al!(Aviso, on_cancelar, |app, v| {
         app.pendiente.set(None);

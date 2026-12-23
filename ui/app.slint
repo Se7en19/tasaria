@@ -1,16 +1,17 @@
 // Ventana principal: barra lateral, barra superior, páginas, avisos y diálogo.
 import { Tema, Foco, Linea, Nota } from "controles.slint";
 import { Icono, Boton, Marca, Divisor } from "piezas.slint";
-import { Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato } from "estado.slint";
+import { Nav, Aviso, Cuenta, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
 import { Tarifa, Cuotas, Referencias, Favoritas } from "paginas/consulta.slint";
 import { Datos, Ajustes } from "paginas/sistema.slint";
+import { Acceso } from "paginas/cuenta.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato }
+export { Tema, Linea, Nav, Aviso, Cuenta, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -189,6 +190,8 @@ export component Ventana inherits Window {
                 }
                 return accept;
             }
+            // La pantalla de acceso tiene su propio teclado.
+            if (Cuenta.abierta) { return reject; }
             if (e.modifiers.control && !e.modifiers.alt) {
                 if (e.text == "k") { Nav.ir(3); return accept; }
                 if (e.text == "n") { Op.nueva(); return accept; }
@@ -205,6 +208,7 @@ export component Ventana inherits Window {
             x: lateral.width;
             width: root.width - lateral.width;
             height: root.height;
+            visible: !Cuenta.abierta;
 
             // Barra superior
             HorizontalLayout {
@@ -288,10 +292,13 @@ export component Ventana inherits Window {
             x: 0;
             width: root.plegada ? 60px : 232px;
             height: root.height;
+            visible: !Cuenta.abierta;
             plegada: self.width < 160px;
             animate width { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
         }
     }
+
+    if Cuenta.abierta: Acceso { }
 
     // Aviso breve
     Rectangle {
