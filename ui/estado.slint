@@ -72,8 +72,11 @@ export struct GrupoPedimento {
 
 export global Nav {
     // 0 Inicio, 1 Operaciones, 2 Cálculo, 3 Tarifa, 4 Cuotas, 5 Incoterms y aduanas,
-    // 6 Favoritas, 7 Datos, 8 Ajustes.
+    // 6 Favoritas, 7 Datos. Con 8 se abre la ventana de Ajustes sobre la página actual.
     in-out property <int> pagina;
+    in-out property <bool> ajustes;
+    // 0 Apariencia, 1 Cuenta, 2 Operaciones, 3 Acerca de.
+    in-out property <int> seccion;
     callback ir(int);
 }
 

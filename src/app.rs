@@ -118,6 +118,8 @@ impl App {
     }
 
     pub fn ir(&self, v: &Ventana, pagina: i32) {
+        let nav = v.global::<Nav>();
+        nav.set_ajustes(pagina == 8);
         let op = v.global::<Op>();
         op.set_abierto_fraccion(false);
         op.set_abierto_pais(false);
@@ -126,7 +128,11 @@ impl App {
         if pagina == 3 && self.tarifa.row_count() == 0 {
             self.buscar_tarifa(v, &v.global::<Tablero>().get_consulta_tarifa());
         }
-        v.global::<Nav>().set_pagina(pagina);
+        if pagina == 8 {
+            nav.set_seccion(0);
+        } else {
+            nav.set_pagina(pagina);
+        }
     }
 
     pub fn operacion(&self, id: i32) -> Option<Operacion> {

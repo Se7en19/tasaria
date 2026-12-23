@@ -15,7 +15,7 @@ description: Todas las combinaciones de teclas de Tasaria.
 | <kbd>Tab</kbd> | Siguiente campo o control |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Moverse por una lista |
 | <kbd>Enter</kbd> | Elegir |
-| <kbd>Esc</kbd> | Cancelar un diálogo |
+| <kbd>Esc</kbd> | Cancelar un diálogo o cerrar Ajustes |
 
 ## Reducir movimiento
 

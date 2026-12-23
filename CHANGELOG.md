@@ -2,6 +2,11 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## Sin publicar
+
+### Cambios
+- Ajustes se abre en una ventana centrada, con secciones. Se cierra con Esc, con la X o con un clic afuera.
+
 ## [0.5.0] - 2026-12-23
 
 ### Nuevo

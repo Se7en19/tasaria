@@ -22,6 +22,7 @@ export component Boton inherits Rectangle {
     // El icono va después del texto.
     in property <bool> icono-final;
     callback pulsado();
+    public function enfocar() { foco.focus(); }
 
     property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
 

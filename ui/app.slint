@@ -261,7 +261,6 @@ export component Ventana inherits Window {
                 if Nav.pagina == 5: Referencias { }
                 if Nav.pagina == 6: Favoritas { }
                 if Nav.pagina == 7: Datos { }
-                if Nav.pagina == 8: Ajustes { }
             }
 
             // Barra de estado
@@ -299,6 +298,11 @@ export component Ventana inherits Window {
     }
 
     if Cuenta.abierta: Acceso { }
+
+    // Al terminar en la pantalla de acceso, la ventana vuelve a la sección de la cuenta.
+    if Nav.ajustes && !Cuenta.abierta: Ajustes {
+        cerrar => { Nav.ajustes = false; atajos.focus(); }
+    }
 
     // Aviso breve
     Rectangle {

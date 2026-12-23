@@ -204,7 +204,12 @@ fn captura() {
     c.set_activa(true);
     c.set_de_nombre("Ana Prueba".into());
     c.set_de_correo("ana@prueba.mx".into());
-    e.guarda(&carpeta, "ajustes-cuenta");
+    let nav = e.v.global::<Nav>();
+    nav.invoke_ir(8);
+    for (i, seccion) in ["cuenta", "operaciones", "acerca"].iter().enumerate() {
+        e.v.global::<Nav>().set_seccion(i as i32 + 1);
+        e.guarda(&carpeta, &format!("ajustes-{seccion}"));
+    }
     let c = e.v.global::<Cuenta>();
     c.set_modo(1);
     c.set_error_nombre("Escribe tu nombre.".into());

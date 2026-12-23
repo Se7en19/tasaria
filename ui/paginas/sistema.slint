@@ -2,7 +2,7 @@
 import { ScrollView, AboutSlint } from "std-widgets.slint";
 import { Tema, Nota } from "../controles.slint";
 import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo } from "../piezas.slint";
-import { Tablero, Cuenta } from "../estado.slint";
+import { Nav, Aviso, Tablero, Cuenta } from "../estado.slint";
 
 export component Datos inherits Rectangle {
     ScrollView {
@@ -71,7 +71,8 @@ export component Datos inherits Rectangle {
 component Ajuste inherits HorizontalLayout {
     in property <string> nombre;
     in property <string> detalle;
-    padding: 16px;
+    padding-top: 16px;
+    padding-bottom: 16px;
     spacing: 16px;
     VerticalLayout {
         alignment: center;
@@ -86,127 +87,253 @@ component Ajuste inherits HorizontalLayout {
     }
 }
 
-export component Ajustes inherits Rectangle {
-    ScrollView {
-        HorizontalLayout {
-            alignment: start;
+component Seccion inherits Text {
+    color: Tema.texto;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+// Secciones de Ajustes. Un solo punto de Tab; las flechas cambian de sección.
+component Secciones inherits Rectangle {
+    property <[string]> nombres: ["Apariencia", "Cuenta", "Operaciones", "Acerca de"];
+    public function enfocar() { foco.focus(); }
+    function mover(paso: int) {
+        // Sin servidor de cuentas, la sección 1 no existe.
+        Nav.seccion = max(0, min(3, Nav.seccion + (Nav.seccion + paso == 1 && !Cuenta.disponible ? 2 * paso : paso)));
+    }
+    background: Tema.lateral;
+    foco := FocusScope {
+        accessible-role: tab-list;
+        accessible-label: "Secciones de Ajustes";
+        key-pressed(e) => {
+            if (e.text == Key.DownArrow) { root.mover(1); return accept; }
+            if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+            reject
+        }
+    }
+    VerticalLayout {
+        alignment: start;
+        padding: 12px;
+        spacing: 2px;
+        for nombre[i] in root.nombres: Rectangle {
+            property <bool> aqui: i == Nav.seccion;
+            visible: i != 1 || Cuenta.disponible;
+            height: self.visible ? 34px : 0px;
+            border-radius: 8px;
+            background: self.aqui ? (Tema.oscuro ? #2B3042 : #FFFFFF) : toque.has-hover ? Tema.encima : transparent;
+            border-width: self.aqui && foco.has-focus ? 2px : 0px;
+            border-color: Tema.acento;
+            animate background { duration: Tema.breve; }
+            accessible-role: tab;
+            accessible-label: nombre;
+            accessible-item-selected: self.aqui;
+            accessible-action-default => { Nav.seccion = i; }
+            Text {
+                x: 10px;
+                width: parent.width - 20px;
+                text: nombre;
+                color: parent.aqui ? Tema.texto : Tema.texto-2;
+                font-size: 13px;
+                font-weight: parent.aqui ? 600 : 500;
+                overflow: elide;
+            }
+            toque := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { Nav.seccion = i; }
+            }
+        }
+    }
+}
+
+// Ventana de Ajustes: centrada, con la página detrás. Se cierra con Esc, la X o un clic afuera.
+export component Ajustes inherits FocusScope {
+    callback cerrar();
+    property <bool> visto;
+    // Un diálogo se lleva el foco; al cerrarse, vuelve aquí.
+    property <bool> dialogo: Aviso.abierto;
+    changed dialogo => { if (!self.dialogo) { root.focus(); } }
+
+    focus-on-tab-navigation: false;
+    init => { self.visto = true; self.focus(); }
+    capture-key-pressed(e) => {
+        if (e.text == Key.Escape) { root.cerrar(); return accept; }
+        reject
+    }
+
+    // Los dos topes dan la vuelta: Tab no sale a la página de atrás.
+    FocusScope { width: 0; height: 0; focus-gained => { cierre.enfocar(); } }
+
+    Rectangle {
+        background: #00000073;
+        opacity: root.visto ? 1 : 0;
+        animate opacity { duration: Tema.medio; }
+        TouchArea {
+            clicked => { root.cerrar(); }
+            scroll-event(e) => { accept }
+        }
+    }
+
+    ventana := Rectangle {
+        width: min(760px, root.width - 64px);
+        height: min(520px, root.height - 64px);
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2 + (root.visto ? 0px : 8px);
+        opacity: root.visto ? 1 : 0;
+        animate opacity, y { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+        border-radius: 16px;
+        background: Tema.superficie;
+        drop-shadow-blur: 40px;
+        drop-shadow-offset-y: 16px;
+        drop-shadow-color: #00000059;
+        accessible-role: groupbox;
+        accessible-label: "Ajustes";
+        // Un clic adentro no llega al fondo.
+        TouchArea { scroll-event(e) => { accept } }
+
+        Rectangle {
+            border-radius: parent.border-radius;
+            clip: true;
             VerticalLayout {
-                width: min(720px, root.width);
-                padding: 24px;
-                padding-top: 8px;
-                spacing: 16px;
-                alignment: start;
                 HorizontalLayout {
-                    height: 48px;
-                    Titulo { texto: "Ajustes"; }
+                    height: 52px;
+                    padding-left: 22px;
+                    Text { text: "Ajustes"; color: Tema.texto; font-size: 15px; font-weight: 600; vertical-alignment: center; }
                 }
-                Caja {
-                    VerticalLayout {
-                        Ajuste {
-                            nombre: "Tema";
-                            Segmentos {
-                                nombre: "Tema";
-                                opciones: ["Sistema", "Claro", "Oscuro"];
-                                actual <=> Tablero.tema;
-                                cambiado(i) => { Tablero.elegir-tema(i); }
-                            }
-                        }
-                        Divisor { }
-                        Ajuste {
-                            nombre: "Reducir movimiento";
-                            Interruptor {
-                                nombre: "Reducir movimiento";
-                                activo <=> Tablero.quieto;
-                                cambiado(si) => { Tablero.elegir-quieto(si); }
-                            }
-                        }
-                    }
-                }
-                if Cuenta.disponible: Caja {
-                    VerticalLayout {
-                        Ajuste {
-                            nombre: Cuenta.activa ? Cuenta.de-nombre : "Sin cuenta";
-                            detalle: Cuenta.activa ? Cuenta.de-correo : (Cuenta.registro ? "La app funciona igual sin ella." : "El registro está cerrado por ahora. La app funciona igual.");
-                            if !Cuenta.activa: Boton {
-                                texto: "Iniciar sesión";
-                                pulsado => { Cuenta.cambiar(0); Cuenta.abierta = true; }
-                            }
-                            if Cuenta.activa: Boton {
-                                con-icono: true;
-                                icono: @image-url("../iconos/log-out.svg");
-                                texto: "Cerrar sesión";
-                                pulsado => { Cuenta.salir(); }
-                            }
-                        }
-                        if Cuenta.activa: Divisor { }
-                        if Cuenta.activa: Ajuste {
-                            nombre: "Otros equipos";
-                            detalle: "Cierra tu sesión en todos los demás.";
-                            Boton { texto: "Cerrar las demás"; pulsado => { Cuenta.salir-otros(); } }
-                        }
-                        if Cuenta.activa: Divisor { }
-                        if Cuenta.activa: Ajuste {
-                            nombre: "Borrar la cuenta";
-                            detalle: "Tus operaciones se quedan en este equipo.";
-                            Boton { texto: "Borrar cuenta"; tipo: 3; pulsado => { Cuenta.pedir-borrar(); } }
-                        }
-                    }
-                }
-                Caja {
-                    VerticalLayout {
-                        Ajuste {
-                            nombre: "Tus operaciones están en este equipo";
-                            detalle: Tablero.ruta-datos;
-                        }
-                        Divisor { }
-                        Ajuste {
-                            nombre: "Exportar todas las operaciones";
-                            detalle: "Se guarda en " + Tablero.carpeta-exportar;
-                            Boton {
-                                con-icono: true;
-                                icono: @image-url("../iconos/download.svg");
-                                texto: "Exportar CSV";
-                                pulsado => { Tablero.exportar-csv(); }
-                            }
-                        }
-                    }
-                }
-                Caja {
-                    VerticalLayout {
-                        padding: 20px;
-                        spacing: 16px;
-                        HorizontalLayout {
-                            spacing: 12px;
-                            VerticalLayout { alignment: center; Marca { lado: 44px; } }
-                            VerticalLayout {
-                                alignment: center;
-                                horizontal-stretch: 1;
-                                Text { text: "Tasaria"; color: Tema.texto; font-size: 18px; font-weight: 600; }
-                                Nota { text: "Versión " + Tablero.version; }
-                            }
-                        }
-                        Text {
-                            text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.";
-                            color: Tema.texto-2;
-                            font-size: 13px;
-                            wrap: word-wrap;
-                        }
-                        Nota { text: "Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC."; }
-                        if Cuenta.sitio != "": HorizontalLayout {
+                Divisor { }
+                HorizontalLayout {
+                    vertical-stretch: 1;
+                    secciones := Secciones { width: 200px; }
+                    Rectangle { width: 1px; background: Tema.linea; }
+                    zona := ScrollView {
+                        horizontal-stretch: 1;
+                        VerticalLayout {
+                            width: zona.width;
                             alignment: start;
-                            spacing: 8px;
-                            padding-left: -4px;
-                            Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/terminos/"); } }
-                            Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/aviso-de-privacidad/"); } }
-                            Vinculo { texto: "Licencias"; pulsado => { Platform.open-url(Cuenta.sitio + "licencias.txt"); } }
-                        }
-                        HorizontalLayout {
-                            alignment: start;
-                            AboutSlint { width: 112px; height: 90px; }
+                            padding: 24px;
+                            padding-top: 20px;
+                            if Nav.seccion == 0: VerticalLayout {
+                                Seccion { text: "Apariencia"; }
+                                Ajuste {
+                                    nombre: "Tema";
+                                    Segmentos {
+                                        nombre: "Tema";
+                                        opciones: ["Sistema", "Claro", "Oscuro"];
+                                        actual <=> Tablero.tema;
+                                        cambiado(i) => { Tablero.elegir-tema(i); }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Reducir movimiento";
+                                    Interruptor {
+                                        nombre: "Reducir movimiento";
+                                        activo <=> Tablero.quieto;
+                                        cambiado(si) => { Tablero.elegir-quieto(si); }
+                                    }
+                                }
+                            }
+                            if Nav.seccion == 1: VerticalLayout {
+                                Seccion { text: "Cuenta"; }
+                                Ajuste {
+                                    nombre: Cuenta.activa ? Cuenta.de-nombre : "Sin cuenta";
+                                    detalle: Cuenta.activa ? Cuenta.de-correo : (Cuenta.registro ? "La app funciona igual sin ella." : "El registro está cerrado por ahora. La app funciona igual.");
+                                    if !Cuenta.activa: Boton {
+                                        texto: "Iniciar sesión";
+                                        pulsado => { Cuenta.cambiar(0); Cuenta.abierta = true; }
+                                    }
+                                    if Cuenta.activa: Boton {
+                                        con-icono: true;
+                                        icono: @image-url("../iconos/log-out.svg");
+                                        texto: "Cerrar sesión";
+                                        pulsado => { Cuenta.salir(); }
+                                    }
+                                }
+                                if Cuenta.activa: Divisor { }
+                                if Cuenta.activa: Ajuste {
+                                    nombre: "Otros equipos";
+                                    detalle: "Cierra tu sesión en todos los demás.";
+                                    Boton { texto: "Cerrar las demás"; pulsado => { Cuenta.salir-otros(); } }
+                                }
+                                if Cuenta.activa: Divisor { }
+                                if Cuenta.activa: Ajuste {
+                                    nombre: "Borrar la cuenta";
+                                    detalle: "Tus operaciones se quedan en este equipo.";
+                                    Boton { texto: "Borrar cuenta"; tipo: 3; pulsado => { Cuenta.pedir-borrar(); } }
+                                }
+                            }
+                            if Nav.seccion == 2: VerticalLayout {
+                                Seccion { text: "Operaciones"; }
+                                Ajuste {
+                                    nombre: "Tus operaciones están en este equipo";
+                                    detalle: Tablero.ruta-datos;
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Exportar todas las operaciones";
+                                    detalle: "Se guarda en " + Tablero.carpeta-exportar;
+                                    Boton {
+                                        con-icono: true;
+                                        icono: @image-url("../iconos/download.svg");
+                                        texto: "Exportar CSV";
+                                        pulsado => { Tablero.exportar-csv(); }
+                                    }
+                                }
+                            }
+                            if Nav.seccion == 3: VerticalLayout {
+                                spacing: 16px;
+                                Seccion { text: "Acerca de"; }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    VerticalLayout { alignment: center; Marca { lado: 44px; } }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Text { text: "Tasaria"; color: Tema.texto; font-size: 18px; font-weight: 600; }
+                                        Nota { text: "Versión " + Tablero.version; }
+                                    }
+                                }
+                                Text {
+                                    text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.";
+                                    color: Tema.texto-2;
+                                    font-size: 13px;
+                                    wrap: word-wrap;
+                                }
+                                Nota { text: "Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC."; }
+                                if Cuenta.sitio != "": HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    padding-left: -4px;
+                                    Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/terminos/"); } }
+                                    Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/aviso-de-privacidad/"); } }
+                                    Vinculo { texto: "Licencias"; pulsado => { Platform.open-url(Cuenta.sitio + "licencias.txt"); } }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    AboutSlint { width: 112px; height: 90px; }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+        // Va al final para que Tab llegue a la X después del contenido.
+        cierre := Boton {
+            x: parent.width - self.width - 8px;
+            y: 8px;
+            width: 36px;
+            tipo: 2;
+            con-icono: true;
+            icono: @image-url("../iconos/x.svg");
+            nombre: "Cerrar Ajustes";
+            pulsado => { root.cerrar(); }
+        }
+        Rectangle {
+            border-radius: parent.border-radius;
+            border-width: 1px;
+            border-color: Tema.linea;
+        }
     }
+
+    FocusScope { width: 0; height: 0; focus-gained => { secciones.enfocar(); } }
 }

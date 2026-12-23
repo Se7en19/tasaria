@@ -244,6 +244,38 @@ pub mod pruebas {
         }
     }
 
+    /// Ajustes se abre sobre la página y se cierra con Esc o con un clic afuera, no con uno adentro.
+    #[test]
+    fn ajustes_en_ventana() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("ajustes");
+        let v = ventana(&c);
+        v.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+        let nav = v.global::<Nav>();
+        let clic = |x: f32, y: f32| {
+            let position = slint::LogicalPosition::new(x, y);
+            let button = slint::platform::PointerEventButton::Left;
+            v.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+            v.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+        };
+        nav.invoke_ir(1);
+        nav.invoke_ir(8);
+        assert!(nav.get_ajustes() && nav.get_pagina() == 1);
+        clic(640.0, 600.0);
+        clic(640.0, 166.0);
+        assert!(nav.get_ajustes());
+        clic(1200.0, 700.0);
+        assert!(!nav.get_ajustes() && nav.get_pagina() == 1);
+        // Tab da vueltas dentro de la ventana: Enter nunca cambia la página de atrás.
+        nav.invoke_ir(8);
+        for _ in 0..12 {
+            pulsa(&v, Key::Tab);
+        }
+        assert!(nav.get_ajustes());
+        pulsa(&v, Key::Escape);
+        assert!(!nav.get_ajustes() && nav.get_pagina() == 1);
+    }
+
     /// Se captura con teclado, se guarda, vuelve al abrir y genera sus cuatro archivos sin inventar datos.
     #[test]
     fn pedimento_en_cuatro_archivos() {

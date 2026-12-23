@@ -254,6 +254,7 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Lista desplegable.** Se dibuja propia; un `ComboBox` invisible encima da teclado, menú y accesibilidad.
 - **Tabla.** Encabezado fijo, filas de 40px, líneas horizontales. Selección y foco se distinguen.
 - **Resultado de fracción.** Bajo la descripción, en 12px y `text-muted`, los niveles superiores de la ley, del más cercano a la partida.
+- **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Secciones a la izquierda, en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
 - **Vista vacía.** Una frase y una acción. Sin ilustraciones.
 - **Estados.** Todo control: normal, puntero encima, presionado, foco, desactivado y error. Toda vista con datos: cargando, vacía, error y llena.
 - **Foco.** Contorno de 2px en `accent`, separado 2px.

@@ -3,7 +3,7 @@ title: Ajustes
 description: Cambia el tema, reduce el movimiento y encuentra la carpeta de tus operaciones.
 ---
 
-Abre **Ajustes** al final de la barra lateral.
+Abre **Ajustes** al final de la barra lateral. Aparece una ventana con cuatro secciones: **Apariencia**, **Cuenta**, **Operaciones** y **Acerca de**. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
 
 ## Tema
 
