@@ -1,29 +1,36 @@
 ---
 title: Ajustes
-description: Cambia el tema, reduce el movimiento y encuentra la carpeta de tus operaciones.
+description: Cambia el tema, el color y el tamaño del texto, guarda valores iniciales y respalda tus operaciones.
 ---
 
-Abre **Ajustes** al final de la barra lateral. Aparece una ventana con cuatro secciones: **Apariencia**, **Cuenta**, **Operaciones** y **Acerca de**. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
+Abre **Ajustes** al final de la barra lateral. Aparece una ventana con cinco secciones. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
 
-## Tema
+## Apariencia
 
-Elige **Claro**, **Oscuro** o **Sistema**. Con **Sistema**, la app sigue el tema de tu computadora. El botón de la barra superior también cambia el tema.
+- **Tema:** claro, oscuro o el de tu sistema. El botón de la barra superior también lo cambia.
+- **Color:** Añil, Bosque, Petróleo, Ciruela o Grafito. Todos cumplen el contraste mínimo de lectura.
+- **Tamaño del texto:** normal, grande o mayor.
+- **Reducir movimiento:** quita las animaciones.
 
-## Reducir movimiento
+## Valores iniciales
 
-Este interruptor quita las animaciones de la app.
+Elige la página que aparece al abrir la app. También puedes elegir la moneda de la factura, el Incoterm y el país de origen de cada operación nueva. Las operaciones guardadas no cambian.
 
-## Cuenta
+## Importador
 
-Inicia o cierra sesión, y cierra tu sesión en otros equipos. Consulta [Cuenta](/documentacion/cuenta/).
+Escribe una vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La app los pone en el [pedimento](/documentacion/pedimento/) de cada operación nueva. Se guardan solo en tu equipo, sin cifrar.
 
-## Tus operaciones
+## Archivos
 
-Aquí aparece la ruta del archivo de tu equipo. Úsala para [hacer un respaldo](/documentacion/privacidad/#respaldar).
+- **Abrir carpeta** muestra dónde están tus operaciones.
+- **Carpeta para exportar** cambia el destino de los archivos. De inicio es tu carpeta de descargas.
+- **Exportar CSV** crea [una hoja de cálculo](/documentacion/exportar/#hoja-de-cálculo) con todas las operaciones.
+- **Respaldar** y **Restaurar** guardan y recuperan [tus datos](/documentacion/privacidad/#respaldar).
+- **Borrar todo** elimina las operaciones guardadas. Pide confirmación.
 
-## Exportar todas las operaciones
+## Acerca de
 
-**Exportar CSV** crea un archivo con todas las operaciones guardadas. La pantalla muestra la carpeta de destino. Consulta [qué contiene el archivo](/documentacion/exportar/#hoja-de-cálculo).
+Muestra la versión, los términos de uso, el aviso de privacidad y las licencias.
 
 ## Barra lateral
 

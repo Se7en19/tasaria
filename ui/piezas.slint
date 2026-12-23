@@ -1,5 +1,5 @@
 // Piezas del tablero: iconos, botones, cifras, tablas.
-import { Tema } from "controles.slint";
+import { Tema, Foco } from "controles.slint";
 
 export component Icono inherits Image {
     in property <color> tono: Tema.tenue;
@@ -23,11 +23,12 @@ export component Boton inherits Rectangle {
     in property <bool> icono-final;
     callback pulsado();
     public function enfocar() { foco.focus(); }
+    out property <bool> enfocado: foco.has-focus;
 
     property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
 
     min-width: fila.preferred-width;
-    height: 36px;
+    height: 36px * Tema.letra;
     horizontal-stretch: 0;
     border-radius: 8px;
     background: tipo == 1 ? (toque.has-hover ? Tema.acento-encima : Tema.acento)
@@ -52,7 +53,7 @@ export component Boton inherits Rectangle {
         if root.texto != "": Text {
             text: root.texto;
             color: root.frente;
-            font-size: 13px;
+            font-size: 13px * Tema.letra;
             font-weight: 500;
             vertical-alignment: center;
         }
@@ -67,6 +68,7 @@ export component Boton inherits Rectangle {
         accessible-action-default => { root.pulsado(); }
         focus-on-tab-navigation: root.tabulable;
         focus-on-click: root.tabulable;
+        changed has-focus => { if (self.has-focus) { Foco.boton-y = self.absolute-position.y; } }
         key-pressed(e) => {
             if (e.text == Key.Return || e.text == " ") {
                 root.pulsado();
@@ -85,7 +87,7 @@ export component Boton inherits Rectangle {
 export component Segmentos inherits Rectangle {
     in property <[string]> opciones;
     in property <string> nombre;
-    in property <length> ancho: 92px;
+    in property <length> ancho: 92px * Tema.letra;
     in-out property <int> actual;
     callback cambiado(int);
 
@@ -95,16 +97,16 @@ export component Segmentos inherits Rectangle {
     }
 
     width: root.ancho * root.opciones.length + 6px;
-    height: 32px;
+    height: 32px * Tema.letra;
     border-radius: 8px;
     background: Tema.encima;
-    border-width: foco.has-focus ? 2px : 0px;
+    border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
     border-color: Tema.acento;
     Rectangle {
         x: 3px + root.actual * root.ancho;
         y: 3px;
         width: root.ancho;
-        height: 26px;
+        height: parent.height - 6px;
         border-radius: 6px;
         background: Tema.oscuro ? #3A3D47 : #FFFFFF;
         drop-shadow-blur: 3px;
@@ -115,6 +117,7 @@ export component Segmentos inherits Rectangle {
     // Un solo punto de Tab; las flechas cambian la opción.
     foco := FocusScope {
         accessible-role: tab-list;
+        changed has-focus => { if (self.has-focus) { Foco.boton-y = self.absolute-position.y; } }
         accessible-label: root.nombre + ": " + root.opciones[root.actual];
         key-pressed(e) => {
             if (e.text == Key.LeftArrow && root.actual > 0) { root.elegir(root.actual - 1); return accept; }
@@ -133,7 +136,7 @@ export component Segmentos inherits Rectangle {
             width: parent.width;
             text: opcion;
             color: i == root.actual ? Tema.texto : Tema.texto-2;
-            font-size: 13px;
+            font-size: 13px * Tema.letra;
             font-weight: i == root.actual ? 500 : 400;
             horizontal-alignment: center;
             overflow: elide;
@@ -176,6 +179,7 @@ export component Interruptor inherits Rectangle {
         border-color: Tema.acento;
     }
     foco := FocusScope {
+        changed has-focus => { if (self.has-focus) { Foco.boton-y = self.absolute-position.y; } }
         accessible-role: switch;
         accessible-label: root.nombre;
         accessible-checked: root.activo;
@@ -191,12 +195,84 @@ export component Interruptor inherits Rectangle {
     }
 }
 
+// Casilla para marcar una fila. La fila responde al teclado por ella.
+export component Casilla inherits Rectangle {
+    in property <bool> marcada;
+    in property <string> nombre;
+    callback alternada();
+    width: 32px;
+    accessible-role: checkbox;
+    accessible-label: root.nombre;
+    accessible-checkable: true;
+    accessible-checked: root.marcada;
+    accessible-action-default => { root.alternada(); }
+    Rectangle {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: root.marcada ? Tema.acento : Tema.superficie;
+        border-width: root.marcada ? 0px : 1px;
+        border-color: toque.has-hover ? Tema.acento : Tema.borde;
+        if root.marcada: Icono { width: 14px; height: 14px; source: @image-url("iconos/check.svg"); tono: Tema.sobre-acento; }
+    }
+    toque := TouchArea { mouse-cursor: pointer; clicked => { root.alternada(); } }
+}
+
+// Muestras de los temas de color. Un solo punto de Tab; las flechas cambian el tema.
+export component Muestras inherits VerticalLayout {
+    callback cambiado(int);
+    function elegir(i: int) {
+        Tema.paleta = i;
+        root.cambiado(i);
+    }
+    spacing: 4px;
+    foco := FocusScope {
+        height: 32px;
+        width: 36px * Tema.nombres.length;
+        accessible-role: tab-list;
+        accessible-label: "Color: " + Tema.nombres[Tema.paleta];
+        changed has-focus => { if (self.has-focus) { Foco.boton-y = self.absolute-position.y; } }
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow && Tema.paleta > 0) { root.elegir(Tema.paleta - 1); return accept; }
+            if (e.text == Key.RightArrow && Tema.paleta < Tema.nombres.length - 1) { root.elegir(Tema.paleta + 1); return accept; }
+            reject
+        }
+        for nombre[i] in Tema.nombres: Rectangle {
+            x: i * 36px;
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            // La elegida lleva un aro separado; con foco, el aro es más grueso.
+            border-width: i != Tema.paleta ? 0px : foco.has-focus ? 3px : 1.5px;
+            border-color: Tema.texto;
+            accessible-role: tab;
+            accessible-label: nombre;
+            accessible-item-selected: i == Tema.paleta;
+            accessible-action-default => { root.elegir(i); }
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 10px;
+                background: Tema.muestra(i);
+                opacity: toque.pressed ? 0.7 : 1;
+            }
+            toque := TouchArea { mouse-cursor: pointer; clicked => { root.elegir(i); } }
+        }
+    }
+    Text {
+        text: Tema.nombres[Tema.paleta];
+        color: Tema.tenue;
+        font-size: 12px * Tema.letra;
+        horizontal-alignment: center;
+    }
+}
+
 // Estado de una operación: icono y texto, nunca solo color. 0 completa, 1 parcial, 2 sin total.
 export component Insignia inherits Rectangle {
     in property <int> estado;
     property <color> frente: estado == 0 ? Tema.acento : estado == 1 ? Tema.aviso : Tema.texto-2;
-    width: 96px;
-    height: 24px;
+    width: 96px * Tema.letra;
+    height: 24px * Tema.letra;
     border-radius: 6px;
     background: estado == 0 ? Tema.seleccion : estado == 1 ? Tema.aviso-fondo : Tema.lienzo;
     HorizontalLayout {
@@ -217,7 +293,7 @@ export component Insignia inherits Rectangle {
         Text {
             text: root.estado == 0 ? "Completa" : root.estado == 1 ? "Parcial" : "Sin total";
             color: root.frente;
-            font-size: 12px;
+            font-size: 12px * Tema.letra;
             font-weight: 500;
             vertical-alignment: center;
         }
@@ -233,8 +309,8 @@ export component Cifra inherits Rectangle {
     in property <color> tono: Tema.texto;
 
     horizontal-stretch: 1;
-    min-width: 140px;
-    preferred-width: 180px;
+    min-width: 140px * Tema.letra;
+    preferred-width: 180px * Tema.letra;
     background: Tema.superficie;
     border-radius: 12px;
     border-width: 1px;
@@ -246,24 +322,24 @@ export component Cifra inherits Rectangle {
         spacing: 8px;
         HorizontalLayout {
             spacing: 8px;
-            Text { text: root.titulo; color: Tema.tenue; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
+            Text { text: root.titulo; color: Tema.tenue; font-size: 13px * Tema.letra; horizontal-stretch: 1; overflow: elide; }
             Icono { source: root.icono; tono: root.tono == Tema.texto ? Tema.tenue : root.tono; }
         }
-        Text { text: root.valor; color: root.tono; font-size: 26px; font-weight: 600; letter-spacing: -0.5px; overflow: elide; }
-        Text { text: root.nota; color: Tema.tenue; font-size: 12px; overflow: elide; }
+        Text { text: root.valor; color: root.tono; font-size: 26px * Tema.letra; font-weight: 600; letter-spacing: -0.5px; overflow: elide; }
+        Text { text: root.nota; color: Tema.tenue; font-size: 12px * Tema.letra; overflow: elide; }
     }
 }
 
 export component Celda inherits Text {
     color: Tema.texto;
-    font-size: 14px;
+    font-size: 14px * Tema.letra;
     vertical-alignment: center;
     overflow: elide;
 }
 
 export component Encabezado inherits Celda {
     color: Tema.tenue;
-    font-size: 12px;
+    font-size: 12px * Tema.letra;
     font-weight: 500;
 }
 
@@ -293,8 +369,8 @@ export component Titulo inherits VerticalLayout {
     horizontal-stretch: 1;
     alignment: center;
     spacing: 2px;
-    Text { text: root.texto; color: Tema.texto; font-size: 24px; font-weight: 600; letter-spacing: -0.4px; overflow: elide; }
-    if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px; overflow: elide; }
+    Text { text: root.texto; color: Tema.texto; font-size: 24px * Tema.letra; font-weight: 600; letter-spacing: -0.4px; overflow: elide; }
+    if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px * Tema.letra; overflow: elide; }
 }
 
 export component Vacio inherits VerticalLayout {
@@ -356,7 +432,7 @@ export component FilaTabla inherits Rectangle {
     in property <string> nombre;
     callback tocada();
     callback doble();
-    height: 48px;
+    height: 48px * Tema.letra;
     background: root.elegida ? Tema.seleccion : toque.has-hover ? Tema.encima : transparent;
     accessible-role: list-item;
     accessible-label: root.nombre;
@@ -388,14 +464,14 @@ export component Vinculo inherits Rectangle {
     in property <string> texto;
     callback pulsado();
     width: rotulo.preferred-width + 8px;
-    height: 24px;
+    height: 24px * Tema.letra;
     border-radius: 6px;
-    border-width: foco.has-focus ? 2px : 0px;
+    border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
     border-color: Tema.acento;
     rotulo := Text {
         text: root.texto;
         color: toque.has-hover ? Tema.acento-encima : Tema.acento;
-        font-size: 13px;
+        font-size: 13px * Tema.letra;
         font-weight: 500;
     }
     foco := FocusScope {

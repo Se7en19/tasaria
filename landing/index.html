@@ -143,7 +143,7 @@
       <button class="pausa" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-seguir" d="M8 5v14l11-7z"/></svg></button>
     </figure>
       <h3>Operaciones con su estado</h3>
-      <p>Filtra por completas, parciales o sin total. Duplica una operación para no capturarla otra vez.</p>
+      <p>Filtra por completas, parciales o sin total. Compara hasta tres, renglón por renglón, para ver dónde cambia el total.</p>
       <a href="documentacion/operaciones/">Cómo manejar tus operaciones</a>
     </article>
   </div>
@@ -153,6 +153,8 @@
     <tbody>
       <tr><th scope="row">Tarifa LIGIE con NICO</th><td>11,556</td><td>14/10/2026</td></tr>
       <tr><th scope="row">Listado de cuotas compensatorias de la SE</th><td>167</td><td>06/01/2026</td></tr>
+      <tr><th scope="row">Tasas del T-MEC, el TLCUEM y el TIPAT</th><td>9,362</td><td>22/06/2026</td></tr>
+      <tr><th scope="row">Permisos y NOM de la Secretaría de Economía</th><td>2,895</td><td>24/11/2026</td></tr>
       <tr><th scope="row">Textos de partida y subpartida de la ley</th><td>8,183</td><td>29/12/2025</td></tr>
     </tbody>
   </table>
@@ -188,11 +190,11 @@
 <section id="privacidad" class="ancho privacidad">
   <div class="centro" data-entra>
     <h2>Tus operaciones viven en un archivo de tu equipo</h2>
-    <p>La cuenta es opcional y nunca lleva tus operaciones. Sin ella, la app funciona igual y sin conexión.</p>
+    <p>No hay cuentas, telemetría ni conexión con un servidor. La app funciona completa sin internet.</p>
     <code>~/.local/share/tasaria/operaciones.json</code>
   </div>
   <div class="columnas" data-entra>
-    <p><strong>Respáldalo</strong> El archivo es tuyo. Cópialo a otro lugar cuando quieras.</p>
+    <p><strong>Respáldalo</strong> Un botón guarda una copia y otro la recupera en este u otro equipo.</p>
     <p><strong>Protégelo</strong> No está cifrado. Cifra el disco si guardas datos de clientes.</p>
     <p><strong>Expórtalo</strong> Imprime una liquidación o saca todas tus operaciones a CSV.</p>
   </div>
@@ -205,9 +207,9 @@
     <p><a href="documentacion/limites/">Leer todos los límites</a></p>
   </div>
   <dl data-entra>
-    <div><dt>Tratados</dt><dd>No aplica tasas preferenciales. Puedes capturar el IGI.</dd></div>
+    <div><dt>Tratados</dt><dd>Trae las tasas del T-MEC, el TLCUEM y el TIPAT. Las demás se capturan.</dd></div>
     <div><dt>IEPS</dt><dd>Tú eliges el bien gravado. Gasolinas y diésel se capturan.</dd></div>
-    <div><dt>RRNA y NOM</dt><dd>No las incluye.</dd></div>
+    <div><dt>Permisos y NOM</dt><dd>Solo los de la Secretaría de Economía. Faltan las demás dependencias.</dd></div>
     <div><dt>DTA</dt><dd>Falta la cuota mínima de 2027, que influye en importes pequeños.</dd></div>
     <div><dt>Pedimento</dt><dd>Prepara un borrador en PDF. No lo valida ni lo transmite.</dd></div>
   </dl>

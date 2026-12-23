@@ -5,7 +5,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 
 ## Decidido
 - App nativa y rápida para Windows, macOS y Linux (Debian, Ubuntu, Arch, CachyOS, Omarchy).
-- **Confidencial:** lo que genera el usuario se queda en su equipo. Sin telemetría. Desde el 23/12/2026 hay una cuenta **opcional** (pedida por el usuario): solo guarda nombre, correo, contraseña y sesiones. Las operaciones nunca se envían y la app debe funcionar completa sin cuenta.
+- **Confidencial:** lo que genera el usuario se queda en su equipo. Sin telemetría, sin cuentas y sin conexión a internet. Hubo una cuenta opcional; el usuario la quitó en la 1.0.0 (23/12/2026) para no publicar su domicilio.
 - **Configurable:** cada usuario adapta la app a su trabajo. No está hecha por expertos en comercio exterior.
 - **Alcance inicial:** solo lo indispensable, con datos oficiales y actualizados.
 - **Colaborativo:** el objetivo es que quienes trabajan en el área aporten.
@@ -15,15 +15,14 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
 - **Repositorio:** `Se7en19/tasaria` en GitHub, público desde el 23/12/2026. El anterior quedó privado como `Se7en19/tasaria-archivo`. Los commits usan el correo privado de GitHub de la cuenta, sin líneas de coautoría: no pongas otro correo.
 - **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
-- **Publicación (23/12/2026, pedida por el usuario):** el sitio y el servidor de cuentas están en AWS Amplify, app `tasaria`, región `us-east-1`, entornos `production` (https://tasaria.amplify.app) y `preview` (https://preview-fsz3--tasaria.amplify.app). Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
+- **Publicación (23/12/2026, pedida por el usuario):** el sitio está en AWS Amplify, app `tasaria`, región `us-east-1`, entornos `production` (https://tasaria.amplify.app) y `preview` (https://preview-fsz3--tasaria.amplify.app). Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
 
 ## Por decidir (hablar antes de programar)
-1. Si el repositorio será público. La licencia ya es Apache 2.0 (23/12/2026), con `LICENSE` y `NOTICE`.
-2. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
-3. Cómo se actualizan los datos y quién los revisa.
-4. Si el archivo de operaciones se cifra.
-5. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
-6. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
+1. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
+2. Cómo se actualizan los datos y quién los revisa.
+3. Si el archivo de operaciones se cifra.
+4. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
+5. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
 
 ## Reglas para los datos
 - Nunca inventar tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
@@ -36,7 +35,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/descripciones.json`: textos de partida y niveles superiores de cada fracción. Ley con última reforma 29/12/2025.
 - `datos/ieps.json`: 25 bienes gravados con tasa y cuotas de 2026 y 2027, tomados de la LIEPS y del Acuerdo 189/2026. La persona elige el bien: la fracción no basta. Cada diciembre hay cuotas nuevas.
 - `datos/cuotas-listado.json`: 167 fracciones del listado oficial de la SE (06/01/2026). Lo genera `herramientas/extraer_listado_cuotas.py`.
-- `datos/{incoterms,paises,tratados}.json`: curados a mano, sin validar por un experto.
+- `datos/preferencias.json`: tasas del T-MEC, el TLCUEM y el TIPAT por fracción y año. Lo genera `herramientas/extraer_preferencias.py` con los textos del DOF en `datos/fuentes/`. Si cambia un decreto o empieza un año con otra desgravación, vuelve a generarlo.
+- `datos/regulaciones.json`: permisos, avisos y NOM de la Secretaría de Economía. Corte 24/11/2026. Lo genera `herramientas/extraer_regulaciones.py`. No incluye otras dependencias.
+- `datos/{incoterms,paises}.json`: curados a mano, sin validar por un experto. `datos/tratados.json` ya no lo usa la app.
 - `datos/fuentes/`: documentos oficiales originales.
 - `referencia/`: código web anterior, solo en el equipo local (en `.gitignore`). Sirve para consultar la lógica, no como base.
 - `docs/`: marca, diseños aprobados, prompts y captura de la web.
@@ -66,10 +67,12 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `herramientas/instalador_windows.sh` compila `Tasaria.exe` y arma `Tasaria-Setup-x.y.z.exe` con NSIS (`recursos/instalador/`). No se ha probado en Windows real.
 - La versión x.y.z vive solo en `Cargo.toml`; la app, el instalador y la página la toman de ahí.
 - **Pedimento:** `src/pedimento.rs` arma un borrador A1/IMD de una partida y escribe tres PDF y un CSV en una carpeta nueva. `src/pdf.rs` es un generador propio, sin dependencias. `datos/anexo22.json` sale de `herramientas/extraer_anexo22.py` (Anexo 22, DOF 23/11/2026); 11 aduanas no traen clave en la fuente. Las claves de `GRUPOS` se guardan en el archivo: no las renombres. Los nombres y direcciones de importadores se guardan solo en el equipo. **Pendiente:** que lo revise un agente aduanal, y separar PRV de IVA/PRV.
-- **Cuenta:** `src/cuenta.rs` y `ui/paginas/cuenta.slint`, contra Better Auth administrado por Amplify (`backend.auth` en `amplify.jsonc`). `recursos/cuenta.json` apunta al entorno `production`; cada entorno tiene sus propios usuarios. La sesión va en el llavero del sistema. Amplify limita 600 intentos de acceso por minuto y dirección, sin límite por cuenta, y envía hasta 100 correos de cuenta al día. **Registro cerrado** (decisión del usuario, 23/12/2026) hasta publicar identidad, domicilio y correo del responsable, que exige el art. 15 de la LFPDPPP. Para abrirlo: completa `aviso-de-privacidad.md`, su nota y la de `cuenta.md`; agrega la identidad y el domicilio al aviso simplificado de `ui/paginas/cuenta.slint` (art. 16); quita `disableSignUp`; pon `"registro": true` y publica una versión.
-- **Legal:** `terminos.md` y `aviso-de-privacidad.md` adaptan las plantillas CC0 de General Legal a la LFPDPPP (DOF 20/03/2025, reforma 14/11/2025) y a la LFPC (art. 90: no admite tribunales extranjeros, renuncia de derechos ni excluir toda la responsabilidad civil). **Pendiente:** que los revise un abogado mexicano. Si cambia qué datos se tratan, actualiza el aviso.
+- **Tratados:** la app nunca aplica un trato sola; la persona lo elige porque exige certificación de origen. T-MEC exenta del DTA (regla 5.1.4 RGCE); TLCUEM y TIPAT pagan la cuota fija (art. 49 fr. IV LFD, regla 5.1.5). Cupo o tasa dudosa: "Falta", nunca 0.
+- **Respaldo:** `Almacen::restaurar` guarda antes una copia en `Antes de restaurar.json`.
+- **Temas y tamaño de texto:** `Tema` en `ui/controles.slint`. Las reglas están en `DESIGN.md`.
+- **Legal:** `terminos.md` y `aviso-de-privacidad.md` adaptan las plantillas CC0 de General Legal a la LFPDPPP (DOF 20/03/2025, reforma 14/11/2025) y a la LFPC (art. 90: no admite tribunales extranjeros, renuncia de derechos ni excluir toda la responsabilidad civil). **Pendiente:** que los revise un abogado mexicano. Si cambia qué datos se tratan, actualiza el aviso. El aviso da nombre y correo, sin domicilio, por decisión del usuario: el art. 15 fr. I de la LFPDPPP lo pide, así que falta que un abogado lo confirme. Nunca publiques su domicilio.
 - **Releases:** `CHANGELOG.md`, etiqueta `vx.y.z` y `herramientas/lanzar.sh`. Los pasos están en "Versiones" del README. Nunca reemplaces los archivos de un release publicado: sube la versión.
-- La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
+- La app no aplica el estímulo fronterizo de IVA.
 
 ## Caso de regresión (no es un cálculo validado)
 7304.19.01, China, FOB, 1000 × 28.50 USD, incrementables 1500 + 220 + 80 USD, TC 17.2450:

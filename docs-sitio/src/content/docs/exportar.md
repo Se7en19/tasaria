@@ -6,7 +6,7 @@ head:
     content: "Exportar la liquidación a HTML y CSV | Tasaria"
 ---
 
-La app guarda los archivos en tu carpeta de descargas. Si ya existe un archivo con el mismo nombre, agrega un número y no lo reemplaza.
+La app guarda los archivos en tu carpeta de descargas, o en la que elijas en [Ajustes](/documentacion/ajustes/#archivos). Si ya existe un archivo con el mismo nombre, agrega un número y no lo reemplaza.
 
 ## Liquidación imprimible
 

@@ -1,8 +1,9 @@
 // Sistema: estado de los datos y ajustes.
 import { ScrollView, AboutSlint } from "std-widgets.slint";
-import { Tema, Nota } from "../controles.slint";
-import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo } from "../piezas.slint";
-import { Nav, Aviso, Tablero, Cuenta } from "../estado.slint";
+import { Tema, Foco, Nota, Lista } from "../controles.slint";
+import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo, Muestras } from "../piezas.slint";
+import { Nav, Aviso, Tablero, Op } from "../estado.slint";
+import { Dato } from "pedimento.slint";
 
 export component Datos inherits Rectangle {
     ScrollView {
@@ -12,27 +13,27 @@ export component Datos inherits Rectangle {
             spacing: 16px;
             alignment: start;
             HorizontalLayout {
-                height: 48px;
+                height: 48px * Tema.letra;
                 Titulo { texto: "Datos"; detalle: "Catálogos incluidos en esta versión"; }
             }
             Caja {
                 VerticalLayout {
                     Columnas {
-                        height: 36px;
+                        height: 36px * Tema.letra;
                         Encabezado { text: "Catálogo"; horizontal-stretch: 1; }
-                        Encabezado { text: "Corte"; width: 100px; }
-                        Encabezado { text: "Registros"; width: 90px; horizontal-alignment: right; }
-                        Encabezado { text: "Estado"; width: 200px; }
+                        Encabezado { text: "Corte"; width: 100px * Tema.letra; }
+                        Encabezado { text: "Registros"; width: 90px * Tema.letra; horizontal-alignment: right; }
+                        Encabezado { text: "Estado"; width: 200px * Tema.letra; }
                     }
                     Divisor { }
                     for fila in Tablero.catalogos: VerticalLayout {
                         Columnas {
-                            height: 44px;
+                            height: 44px * Tema.letra;
                             Celda { text: fila.nombre; horizontal-stretch: 1; }
-                            Celda { text: fila.corte; width: 100px; color: Tema.texto-2; }
-                            Celda { text: fila.registros; width: 90px; horizontal-alignment: right; color: Tema.texto-2; }
+                            Celda { text: fila.corte; width: 100px * Tema.letra; color: Tema.texto-2; }
+                            Celda { text: fila.registros; width: 90px * Tema.letra; horizontal-alignment: right; color: Tema.texto-2; }
                             HorizontalLayout {
-                                width: 200px;
+                                width: 200px * Tema.letra;
                                 spacing: 6px;
                                 VerticalLayout {
                                     alignment: center;
@@ -41,7 +42,7 @@ export component Datos inherits Rectangle {
                                         tono: fila.revisar ? Tema.aviso : Tema.acento;
                                     }
                                 }
-                                Celda { text: fila.estado; horizontal-stretch: 1; color: fila.revisar ? Tema.aviso : Tema.texto; font-size: 13px; }
+                                Celda { text: fila.estado; horizontal-stretch: 1; color: fila.revisar ? Tema.aviso : Tema.texto; font-size: 13px * Tema.letra; }
                             }
                         }
                         Divisor { }
@@ -52,7 +53,7 @@ export component Datos inherits Rectangle {
                 VerticalLayout {
                     padding: 20px;
                     spacing: 12px;
-                    Text { text: "Por revisar"; color: Tema.texto; font-size: 15px; font-weight: 600; }
+                    Text { text: "Por revisar"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; }
                     for texto in Tablero.pendientes: HorizontalLayout {
                         spacing: 8px;
                         VerticalLayout {
@@ -60,7 +61,7 @@ export component Datos inherits Rectangle {
                             padding-top: 2px;
                             Icono { source: @image-url("../iconos/triangle-alert.svg"); tono: Tema.aviso; }
                         }
-                        Text { text: texto; color: Tema.texto-2; font-size: 14px; wrap: word-wrap; horizontal-stretch: 1; }
+                        Text { text: texto; color: Tema.texto-2; font-size: 14px * Tema.letra; wrap: word-wrap; horizontal-stretch: 1; }
                     }
                 }
             }
@@ -78,7 +79,7 @@ component Ajuste inherits HorizontalLayout {
         alignment: center;
         horizontal-stretch: 1;
         spacing: 2px;
-        Text { text: root.nombre; color: Tema.texto; font-size: 14px; }
+        Text { text: root.nombre; color: Tema.texto; font-size: 14px * Tema.letra; }
         if root.detalle != "": Nota { text: root.detalle; }
     }
     VerticalLayout {
@@ -89,17 +90,16 @@ component Ajuste inherits HorizontalLayout {
 
 component Seccion inherits Text {
     color: Tema.texto;
-    font-size: 18px;
+    font-size: 18px * Tema.letra;
     font-weight: 600;
 }
 
 // Secciones de Ajustes. Un solo punto de Tab; las flechas cambian de sección.
 component Secciones inherits Rectangle {
-    property <[string]> nombres: ["Apariencia", "Cuenta", "Operaciones", "Acerca de"];
+    property <[string]> nombres: ["Apariencia", "Valores iniciales", "Importador", "Archivos", "Acerca de"];
     public function enfocar() { foco.focus(); }
     function mover(paso: int) {
-        // Sin servidor de cuentas, la sección 1 no existe.
-        Nav.seccion = max(0, min(3, Nav.seccion + (Nav.seccion + paso == 1 && !Cuenta.disponible ? 2 * paso : paso)));
+        Nav.seccion = max(0, min(root.nombres.length - 1, Nav.seccion + paso));
     }
     background: Tema.lateral;
     foco := FocusScope {
@@ -117,10 +117,9 @@ component Secciones inherits Rectangle {
         spacing: 2px;
         for nombre[i] in root.nombres: Rectangle {
             property <bool> aqui: i == Nav.seccion;
-            visible: i != 1 || Cuenta.disponible;
-            height: self.visible ? 34px : 0px;
+            height: 34px * Tema.letra;
             border-radius: 8px;
-            background: self.aqui ? (Tema.oscuro ? #2B3042 : #FFFFFF) : toque.has-hover ? Tema.encima : transparent;
+            background: self.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
             border-width: self.aqui && foco.has-focus ? 2px : 0px;
             border-color: Tema.acento;
             animate background { duration: Tema.breve; }
@@ -133,7 +132,7 @@ component Secciones inherits Rectangle {
                 width: parent.width - 20px;
                 text: nombre;
                 color: parent.aqui ? Tema.texto : Tema.texto-2;
-                font-size: 13px;
+                font-size: 13px * Tema.letra;
                 font-weight: parent.aqui ? 600 : 500;
                 overflow: elide;
             }
@@ -153,9 +152,28 @@ export component Ajustes inherits FocusScope {
     property <bool> dialogo: Aviso.abierto;
     changed dialogo => { if (!self.dialogo) { root.focus(); } }
 
+    // El ScrollView no sigue al foco.
+    function seguir(y: length) {
+        if (y - 40px < zona.absolute-position.y) {
+            zona.content-y = min(0px, zona.content-y + zona.absolute-position.y - y + 40px);
+        } else if (y + 60px * Tema.letra > zona.absolute-position.y + zona.height) {
+            zona.content-y -= y + 60px * Tema.letra - zona.absolute-position.y - zona.height;
+        }
+    }
+    property <length> foco-y: Foco.y;
+    changed foco-y => { root.seguir(self.foco-y); }
+    property <length> boton-y: Foco.boton-y;
+    changed boton-y => {
+        // La X está fuera de la zona que se desplaza.
+        if (!cierre.enfocado) { root.seguir(self.boton-y); }
+    }
+    property <int> seccion: Nav.seccion;
+    changed seccion => { zona.content-y = 0px; }
+
     focus-on-tab-navigation: false;
     init => { self.visto = true; self.focus(); }
     capture-key-pressed(e) => {
+        if (Aviso.abierto) { Aviso.tecla(e); return accept; }
         if (e.text == Key.Escape) { root.cerrar(); return accept; }
         reject
     }
@@ -174,8 +192,8 @@ export component Ajustes inherits FocusScope {
     }
 
     ventana := Rectangle {
-        width: min(760px, root.width - 64px);
-        height: min(520px, root.height - 64px);
+        width: min(760px * Tema.letra, root.width - 64px);
+        height: min(520px * Tema.letra, root.height - 64px);
         x: (root.width - self.width) / 2;
         y: (root.height - self.height) / 2 + (root.visto ? 0px : 8px);
         opacity: root.visto ? 1 : 0;
@@ -195,14 +213,14 @@ export component Ajustes inherits FocusScope {
             clip: true;
             VerticalLayout {
                 HorizontalLayout {
-                    height: 52px;
+                    height: 52px * Tema.letra;
                     padding-left: 22px;
-                    Text { text: "Ajustes"; color: Tema.texto; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+                    Text { text: "Ajustes"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; vertical-alignment: center; }
                 }
                 Divisor { }
                 HorizontalLayout {
                     vertical-stretch: 1;
-                    secciones := Secciones { width: 200px; }
+                    secciones := Secciones { width: 200px * Tema.letra; }
                     Rectangle { width: 1px; background: Tema.linea; }
                     zona := ScrollView {
                         horizontal-stretch: 1;
@@ -224,6 +242,21 @@ export component Ajustes inherits FocusScope {
                                 }
                                 Divisor { }
                                 Ajuste {
+                                    nombre: "Color";
+                                    Muestras { cambiado(i) => { Tablero.elegir-paleta(i); } }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Tamaño del texto";
+                                    Segmentos {
+                                        nombre: "Tamaño del texto";
+                                        opciones: ["Normal", "Grande", "Mayor"];
+                                        actual <=> Tema.talla;
+                                        cambiado(i) => { Tablero.elegir-letra(i); }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
                                     nombre: "Reducir movimiento";
                                     Interruptor {
                                         nombre: "Reducir movimiento";
@@ -233,53 +266,104 @@ export component Ajustes inherits FocusScope {
                                 }
                             }
                             if Nav.seccion == 1: VerticalLayout {
-                                Seccion { text: "Cuenta"; }
+                                Seccion { text: "Valores iniciales"; }
                                 Ajuste {
-                                    nombre: Cuenta.activa ? Cuenta.de-nombre : "Sin cuenta";
-                                    detalle: Cuenta.activa ? Cuenta.de-correo : (Cuenta.registro ? "La app funciona igual sin ella." : "El registro está cerrado por ahora. La app funciona igual.");
-                                    if !Cuenta.activa: Boton {
-                                        texto: "Iniciar sesión";
-                                        pulsado => { Cuenta.cambiar(0); Cuenta.abierta = true; }
+                                    nombre: "Página al abrir";
+                                    Lista {
+                                        width: 190px * Tema.letra;
+                                        nombre: "Página al abrir";
+                                        model: ["Inicio", "Operaciones", "Nueva operación", "Tarifa"];
+                                        current-index <=> Tablero.pagina-inicial;
+                                        selected => { Tablero.elegir-iniciales(); }
                                     }
-                                    if Cuenta.activa: Boton {
-                                        con-icono: true;
-                                        icono: @image-url("../iconos/log-out.svg");
-                                        texto: "Cerrar sesión";
-                                        pulsado => { Cuenta.salir(); }
-                                    }
-                                }
-                                if Cuenta.activa: Divisor { }
-                                if Cuenta.activa: Ajuste {
-                                    nombre: "Otros equipos";
-                                    detalle: "Cierra tu sesión en todos los demás.";
-                                    Boton { texto: "Cerrar las demás"; pulsado => { Cuenta.salir-otros(); } }
-                                }
-                                if Cuenta.activa: Divisor { }
-                                if Cuenta.activa: Ajuste {
-                                    nombre: "Borrar la cuenta";
-                                    detalle: "Tus operaciones se quedan en este equipo.";
-                                    Boton { texto: "Borrar cuenta"; tipo: 3; pulsado => { Cuenta.pedir-borrar(); } }
-                                }
-                            }
-                            if Nav.seccion == 2: VerticalLayout {
-                                Seccion { text: "Operaciones"; }
-                                Ajuste {
-                                    nombre: "Tus operaciones están en este equipo";
-                                    detalle: Tablero.ruta-datos;
                                 }
                                 Divisor { }
                                 Ajuste {
-                                    nombre: "Exportar todas las operaciones";
-                                    detalle: "Se guarda en " + Tablero.carpeta-exportar;
-                                    Boton {
-                                        con-icono: true;
-                                        icono: @image-url("../iconos/download.svg");
-                                        texto: "Exportar CSV";
-                                        pulsado => { Tablero.exportar-csv(); }
+                                    nombre: "Moneda de la factura";
+                                    detalle: "Para cada operación nueva.";
+                                    Lista {
+                                        width: 190px * Tema.letra;
+                                        nombre: "Moneda de la factura";
+                                        model: Op.monedas;
+                                        current-index <=> Tablero.moneda-inicial;
+                                        selected => { Tablero.elegir-iniciales(); }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Incoterm";
+                                    Lista {
+                                        width: 190px * Tema.letra;
+                                        nombre: "Incoterm";
+                                        model: Op.incoterms;
+                                        current-index <=> Tablero.incoterm-inicial;
+                                        selected => { Tablero.elegir-iniciales(); }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "País de origen";
+                                    Lista {
+                                        width: 190px * Tema.letra;
+                                        nombre: "País de origen";
+                                        model: Tablero.paises;
+                                        current-index <=> Tablero.pais-inicial;
+                                        selected => { Tablero.elegir-iniciales(); }
+                                    }
+                                }
+                            }
+                            if Nav.seccion == 2: VerticalLayout {
+                                spacing: 16px;
+                                Seccion { text: "Importador"; }
+                                Nota { text: "Llena el pedimento de cada operación nueva. Se guarda solo en este equipo, sin cifrar."; }
+                                FlexboxLayout {
+                                    alignment: stretch;
+                                    spacing: 16px;
+                                    for campo[i] in Tablero.importador: Dato {
+                                        campo: campo;
+                                        editado(texto, indice) => { Tablero.editar-importador(i, texto, indice); }
                                     }
                                 }
                             }
                             if Nav.seccion == 3: VerticalLayout {
+                                Seccion { text: "Archivos"; }
+                                Ajuste {
+                                    nombre: "Tus operaciones están en este equipo";
+                                    detalle: Tablero.ruta-datos;
+                                    Boton { texto: "Abrir carpeta"; pulsado => { Tablero.abrir-datos(); } }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Carpeta para exportar";
+                                    detalle: Tablero.carpeta-exportar;
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        if Tablero.carpeta-propia: Boton { texto: "Usar Descargas"; pulsado => { Tablero.usar-descargas(); } }
+                                        Boton { texto: "Cambiar"; pulsado => { Tablero.elegir-carpeta(); } }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Exportar todas las operaciones";
+                                    Boton { texto: "Exportar CSV"; pulsado => { Tablero.exportar-csv(); } }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Respaldo";
+                                    detalle: "Un archivo con operaciones, favoritas, valores iniciales e importador. No va cifrado.";
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        Boton { texto: "Restaurar"; pulsado => { Tablero.restaurar(); } }
+                                        Boton { texto: "Respaldar"; pulsado => { Tablero.respaldar(); } }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Borrar todas las operaciones";
+                                    Boton { texto: "Borrar todo"; tipo: 3; pulsado => { Tablero.borrar-todo(); } }
+                                }
+                            }
+                            if Nav.seccion == 4: VerticalLayout {
                                 spacing: 16px;
                                 Seccion { text: "Acerca de"; }
                                 HorizontalLayout {
@@ -288,28 +372,28 @@ export component Ajustes inherits FocusScope {
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
-                                        Text { text: "Tasaria"; color: Tema.texto; font-size: 18px; font-weight: 600; }
+                                        Text { text: "Tasaria"; color: Tema.texto; font-size: 18px * Tema.letra; font-weight: 600; }
                                         Nota { text: "Versión " + Tablero.version; }
                                     }
                                 }
                                 Text {
                                     text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.";
                                     color: Tema.texto-2;
-                                    font-size: 13px;
+                                    font-size: 13px * Tema.letra;
                                     wrap: word-wrap;
                                 }
                                 Nota { text: "Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC."; }
-                                if Cuenta.sitio != "": HorizontalLayout {
+                                HorizontalLayout {
                                     alignment: start;
                                     spacing: 8px;
                                     padding-left: -4px;
-                                    Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/terminos/"); } }
-                                    Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/aviso-de-privacidad/"); } }
-                                    Vinculo { texto: "Licencias"; pulsado => { Platform.open-url(Cuenta.sitio + "licencias.txt"); } }
+                                    Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Tablero.sitio + "documentacion/terminos/"); } }
+                                    Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Tablero.sitio + "documentacion/aviso-de-privacidad/"); } }
+                                    Vinculo { texto: "Licencias"; pulsado => { Platform.open-url(Tablero.sitio + "licencias.txt"); } }
                                 }
                                 HorizontalLayout {
                                     alignment: start;
-                                    AboutSlint { width: 112px; height: 90px; }
+                                    AboutSlint { width: 112px * Tema.letra; height: 90px * Tema.letra; }
                                 }
                             }
                         }
@@ -321,7 +405,7 @@ export component Ajustes inherits FocusScope {
         cierre := Boton {
             x: parent.width - self.width - 8px;
             y: 8px;
-            width: 36px;
+            width: 36px * Tema.letra;
             tipo: 2;
             con-icono: true;
             icono: @image-url("../iconos/x.svg");

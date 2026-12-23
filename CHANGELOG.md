@@ -2,10 +2,24 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
-## Sin publicar
+## [1.0.0] - 2026-12-23
+
+### Nuevo
+- Tasas preferenciales del T-MEC, el TLCUEM y el TIPAT, con las tasas publicadas en el DOF. Tú eliges el trato, porque exige una certificación de origen. También ajusta el DTA. Con cupo o tasa dudosa dice «Falta».
+- Permisos, avisos y NOM de la Secretaría de Economía por fracción, con corte 24/11/2026. No incluye otras dependencias.
+- Comparación de dos o tres operaciones, renglón por renglón.
+- Respaldo y restauración de todos los datos. Restaurar pide confirmación y guarda una copia de lo anterior.
+- Ajustes: cinco colores, tamaño del texto, valores iniciales, datos del importador, carpeta para exportar y borrar todas las operaciones.
 
 ### Cambios
+- La app ya no tiene cuentas ni se conecta a internet. Tus operaciones se conservan.
+- Aviso de privacidad 2.0 y términos de uso 2.0, sin cuentas y con correo de contacto.
 - Ajustes se abre en una ventana centrada, con secciones. Se cierra con Esc, con la X o con un clic afuera.
+- El CSV de operaciones tiene una columna nueva al final: trato preferencial.
+
+### Correcciones
+- El desglose de Inicio ya no muestra $0.00 cuando el importe se desconoce.
+- Con un diálogo abierto sobre Ajustes, el teclado responde al diálogo.
 
 ## [0.5.0] - 2026-12-23
 

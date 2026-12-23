@@ -24,22 +24,20 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 1. Cierra la app.
 2. Mueve `operaciones.json` a otra carpeta.
-3. Copia tu respaldo en su lugar. Sin respaldo, la app empieza con una lista vacía.
+3. Abre la app. Empieza con una lista vacía.
+4. En **Ajustes > Archivos**, pulsa **Restaurar** y elige tu respaldo.
 
 **«El archivo de operaciones es de una versión más nueva.»** Abriste el archivo con una versión anterior de la app. Instala la más reciente.
+
+## Al restaurar
+
+**El archivo no es un respaldo de Tasaria.** Elige el archivo `Respaldo de Tasaria.json`. Tus operaciones no cambiaron.
+
+**No se abre la ventana para elegir archivos.** En Linux, instala `xdg-desktop-portal` o `zenity`.
 
 ## Al exportar
 
 **«Captura la cantidad, el precio y el tipo de cambio para exportar».** La liquidación necesita un valor en aduana. Completa esos campos e inténtalo de nuevo.
-
-## Al iniciar sesión
-
-| Aviso | Solución |
-|---|---|
-| El correo o la contraseña no coinciden. | Revisa ambos o usa **¿Olvidaste tu contraseña?**. |
-| Falta confirmar tu correo. | Abre el vínculo que te enviamos. Revisa también el correo no deseado. |
-| No hay conexión con el servidor de cuentas. | Elige **Usar sin cuenta** y sigue trabajando. |
-| Sin llavero en este equipo. | En Linux, instala GNOME Keyring o KWallet para conservar la sesión. |
 
 ## Al instalar en Windows
 

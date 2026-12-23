@@ -40,7 +40,7 @@ pub fn csv(operaciones: &[Operacion]) -> String {
     ];
     let fila = |campos: Vec<String>| campos.join(",") + "\r\n";
     s += &fila(
-        titulos.iter().chain(&CONCEPTOS).chain(&["Total", "Estado", "Falta"]).map(|t| celda(t)).collect(),
+        titulos.iter().chain(&CONCEPTOS).chain(&["Total", "Estado", "Falta", "Trato preferencial"]).map(|t| celda(t)).collect(),
     );
     for o in operaciones {
         let c = &o.captura;
@@ -55,9 +55,20 @@ pub fn csv(operaciones: &[Operacion]) -> String {
         campos.extend(o.renglones.iter().chain([&o.total]).map(|n| n.map_or(String::new(), |n| n.round_dp(2).to_string())));
         campos.push(["Completa", "Parcial", "Sin total"][o.estado() as usize].into());
         campos.push(celda(&o.falta));
+        campos.push(celda(nombre_tratado(&c.tratado)));
         s += &fila(campos);
     }
     s
+}
+
+/// El nombre del acuerdo guardado por su clave.
+pub fn nombre_tratado(clave: &str) -> &str {
+    match clave {
+        "tmec" => "T-MEC",
+        "ue" => "TLCUEM",
+        "tipat" => "TIPAT",
+        otra => otra,
+    }
 }
 
 fn html(texto: &str) -> String {
@@ -185,7 +196,7 @@ mod pruebas {
         let s = csv(&[o]);
         let fila = s.lines().nth(1).unwrap();
         assert!(fila.starts_with("\"'=HYPERLINK(\"\"x\"\"),1\","), "{fila}");
-        assert!(fila.ends_with(",,,,,,,,,,,Sin total,\"Falta: IEPS, DTA\""), "{fila}");
+        assert!(fila.ends_with(",,,,,,,,,,,Sin total,\"Falta: IEPS, DTA\","), "{fila}");
     }
 
     #[test]

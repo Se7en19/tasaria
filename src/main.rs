@@ -6,7 +6,6 @@ mod calculo;
 #[cfg(test)]
 mod captura;
 mod catalogo;
-mod cuenta;
 mod exportar;
 mod operacion;
 mod pdf;
@@ -29,14 +28,7 @@ fn main() -> Result<(), slint::PlatformError> {
     // Une la ventana con el icono de tasaria.desktop. Falla si aún no hay plataforma: va después de crearla.
     slint::set_xdg_app_id("tasaria")?;
     let almacen = Almacen::abrir(datos.join("operaciones.json"));
-    // Con el archivo dañado no se sabe si ya la vio: no estorba.
-    let bienvenida = almacen.1.is_none() && !almacen.0.datos.bienvenida;
     app::conectar(&ventana, Catalogo::cargar(), almacen, dirs::download_dir().unwrap_or(casa));
-    let servidor = cuenta::Servidor::incluido();
-    ventana.global::<Cuenta>().set_sitio(servidor.sitio.as_str().into());
-    if servidor.disponible() {
-        cuenta::conectar(&ventana, servidor, bienvenida);
-    }
     ventana.run()
 }
 
@@ -363,36 +355,150 @@ pub mod pruebas {
         assert_eq!((op.get_cantidad(), op.get_precio()), Default::default());
     }
 
-    /// La pantalla de acceso no deja pasar el teclado a la operación, y se puede usar la app sin cuenta.
+    /// El trato cambia IGI y DTA, se guarda, vuelve al abrir y se quita al cambiar de país.
     #[test]
-    fn acceso_con_teclado() {
+    fn trato_preferencial() {
         i_slint_backend_testing::init_no_event_loop();
-        let c = Carpeta::nueva("acceso");
+        let c = Carpeta::nueva("trato");
         let v = ventana(&c);
-        let cuenta = v.global::<Cuenta>();
-        cuenta.set_abierta(true);
-        let envios = std::rc::Rc::new(std::cell::Cell::new(0));
-        let n = envios.clone();
-        cuenta.on_enviar(move || n.set(n.get() + 1));
-        escribe(&v, "ana@prueba.mx");
-        pulsa(&v, Key::Tab);
-        escribe(&v, "una clave");
-        assert_eq!((cuenta.get_correo(), cuenta.get_contrasena()), ("ana@prueba.mx".into(), "una clave".into()));
-        pulsa(&v, Key::Return);
-        assert_eq!(envios.get(), 1);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
         control(&v, 'n');
-        assert_eq!(v.global::<Nav>().get_pagina(), 0);
-        // Una vuelta completa con Tab no toca lo que está debajo.
-        for _ in 0..12 {
-            pulsa(&v, Key::Tab);
-            assert_eq!(v.global::<Nav>().get_pagina(), 0);
-        }
+        captura_regresion(&v, || ());
+        assert_eq!(op.get_tratados().row_count(), 0, "China no tiene acuerdo");
+        let pais = |op: &Op, nombre: &str| {
+            op.set_pais(nombre.into());
+            op.invoke_buscar_pais(nombre.into());
+            op.invoke_usar_pais(0);
+        };
+        pais(&op, "Canadá");
+        assert_eq!(op.get_tratados().iter().collect::<Vec<_>>(), ["Tasa general", "T-MEC", "TIPAT"]);
+        // Nunca se aplica solo.
+        assert_eq!((op.get_tratado(), linea(&v, 3)), (0, "$182,883.23".into()));
+        op.set_tratado(1);
+        op.invoke_calcular();
+        assert_eq!((linea(&v, 3), linea(&v, 6)), ("$0.00".into(), "$0.00".into()));
+        op.invoke_guardar();
+        op.set_ver_pedimento(true);
+        op.invoke_exportar_pedimento();
+        let carpeta = std::fs::read_dir(&c.0).unwrap().map(|f| f.unwrap().path()).find(|p| p.is_dir()).unwrap();
+        let csv = std::fs::read_to_string(carpeta.join("4 Datos del pedimento.csv")).unwrap();
+        assert!(!csv.contains("CUADRO DE LIQUIDACION,DTA"), "exento: no se declara\n{csv}");
+        let id = t.get_operaciones().row_data(0).unwrap().id;
+
+        let v = ventana(&c);
+        let op = v.global::<Op>();
+        v.global::<Tablero>().invoke_abrir(id);
+        assert_eq!((op.get_tratado(), linea(&v, 3)), (1, "$0.00".into()));
+        op.set_tratado(2);
+        op.invoke_calcular();
+        assert_eq!(linea(&v, 6), "$462.00");
+        pais(&op, "China");
+        assert_eq!((op.get_tratado(), op.get_tratados().row_count(), linea(&v, 3)), (0, 0, "$182,883.23".into()));
+    }
+
+    /// Los valores iniciales llenan cada operación nueva, y dejarla así no cuenta como cambio.
+    #[test]
+    fn valores_iniciales_e_importador() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("iniciales");
+        let v = ventana(&c);
+        let t = v.global::<Tablero>();
+        t.set_moneda_inicial(1);
+        t.set_pais_inicial(t.get_paises().iter().position(|p| p == "Japón").unwrap() as i32);
+        t.set_pagina_inicial(2);
+        t.invoke_elegir_iniciales();
+        t.invoke_editar_importador(1, "EJE010203AB1".into(), 0);
+        t.invoke_editar_importador(4, "".into(), 1);
+        t.invoke_elegir_letra(1);
+        t.invoke_elegir_paleta(3);
+
+        let v = ventana(&c);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+        assert_eq!((v.global::<Nav>().get_pagina(), t.get_pagina_inicial(), t.get_moneda_inicial()), (2, 2, 1));
+        assert_eq!((v.global::<Tema>().get_talla(), v.global::<Tema>().get_paleta()), (1, 3));
+        assert_eq!((op.get_moneda(), op.get_pais()), (1, "Japón".into()));
+        assert_eq!(op.get_tratados().row_count(), 2);
+        let datos: Vec<String> =
+            op.get_pedimento().iter().flat_map(|g| g.campos.iter().map(|c| c.valor.to_string()).collect::<Vec<_>>()).collect();
+        assert!(datos.contains(&"EJE010203AB1".to_string()));
+        control(&v, 'n');
+        assert!(!v.global::<Aviso>().get_abierto());
+        op.set_cantidad("5".into());
+        control(&v, 'n');
+        assert!(v.global::<Aviso>().get_abierto());
+    }
+
+    /// Respaldar, borrar todo desde Ajustes con el teclado, restaurar y comparar.
+    #[test]
+    fn archivos_y_comparacion() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("archivos");
+        let v = Ventana::new().unwrap();
+        let app = app::conectar(&v, Catalogo::cargar(), Almacen::abrir(c.0.join("datos.json")), c.0.clone());
+        v.show().unwrap();
+        let (op, t, aviso) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Aviso>());
+        control(&v, 'n');
+        captura_regresion(&v, || ());
+        op.invoke_guardar();
+        let id = t.get_operaciones().row_data(0).unwrap().id;
+        // Cuota e IEPS faltan: el desglose no los suma como cero.
+        let valores: Vec<_> = t.get_desglose().iter().map(|b| b.valor).collect();
+        assert!(valores.contains(&"Falta".into()) && !valores.contains(&"$0.00".into()), "{valores:?}");
+        t.invoke_comparar();
+        assert!(!t.get_comparando(), "una sola no se compara");
+
+        t.invoke_duplicar(id);
+        op.set_cantidad("2000".into());
+        op.invoke_calcular();
+        op.set_captura_cuota("10".into());
+        op.invoke_calcular();
+        op.invoke_guardar();
+        let copia = t.get_operaciones().iter().find(|o| o.id != id).unwrap().id;
+        t.invoke_marcar_comparar(id);
+        t.invoke_marcar_comparar(copia);
+        v.global::<Nav>().invoke_ir(1);
+        t.invoke_comparar();
+        assert!(t.get_comparando());
+        let fila = |concepto: &str| {
+            let f = t.get_comparacion().iter().find(|f| f.concepto == concepto).unwrap();
+            f.valores.iter().map(|v| (v.texto.to_string(), v.diferencia.to_string(), v.falta)).collect::<Vec<_>>()
+        };
+        assert_eq!(fila("Cuota compensatoria"), [("Falta".into(), "".into(), true), ("$10.00".into(), "".into(), false)]);
+        assert_eq!(fila("PRV y CNT")[1].1, "Igual");
+        assert!(fila("Total")[1].1.starts_with('+'));
         pulsa(&v, Key::Escape);
-        assert!(!cuenta.get_abierta());
-        control(&v, 'n');
-        assert_eq!(v.global::<Nav>().get_pagina(), 2);
-        let (a, _) = Almacen::abrir(c.0.join("datos.json"));
-        assert!(a.datos.bienvenida);
+        assert!(!t.get_comparando());
+
+        t.invoke_respaldar();
+        assert!(!aviso.get_es_error(), "{}", aviso.get_texto());
+        let respaldo = c.0.join("Respaldo de Tasaria.json");
+        // El diálogo se abre sobre Ajustes: cancelar no borra ni cierra la ventana.
+        v.global::<Nav>().invoke_ir(8);
+        t.invoke_borrar_todo();
+        assert!(aviso.get_abierto());
+        pulsa(&v, Key::Escape);
+        assert!(!aviso.get_abierto() && v.global::<Nav>().get_ajustes());
+        assert_eq!(t.get_todas(), "2");
+        t.invoke_borrar_todo();
+        pulsa(&v, Key::Tab);
+        pulsa(&v, Key::Return);
+        assert_eq!((t.get_todas(), t.get_marcadas(), op.get_guardada()), ("0".into(), 0, false));
+        assert_eq!(op.get_cantidad(), "2000", "lo que está en pantalla no se pierde");
+        assert!(v.global::<Nav>().get_ajustes());
+        pulsa(&v, Key::Escape);
+        assert!(!v.global::<Nav>().get_ajustes(), "el teclado vuelve a Ajustes al cerrar el diálogo");
+
+        // Un archivo ajeno se rechaza; cancelar no cambia nada; confirmar trae todo de vuelta.
+        std::fs::write(c.0.join("otro.json"), "{}").unwrap();
+        app.pedir_restaurar(&v, &c.0.join("otro.json"));
+        assert!(aviso.get_es_error() && !aviso.get_abierto());
+        app.pedir_restaurar(&v, &respaldo);
+        aviso.invoke_cancelar();
+        assert_eq!(t.get_todas(), "0");
+        app.pedir_restaurar(&v, &respaldo);
+        aviso.invoke_confirmar();
+        assert_eq!(t.get_todas(), "2");
+        assert!(c.0.join("Antes de restaurar.json").exists());
     }
 
     #[test]

@@ -1,10 +1,10 @@
 //! Catálogos incluidos en el programa y búsqueda de fracciones.
 use crate::Fila;
-use crate::calculo::{Bien, CuotaPais, Igi, Mercancia};
+use crate::calculo::{Bien, CuotaPais, Igi, Mercancia, Preferencia, Trato};
 use rust_decimal::Decimal;
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -70,6 +70,57 @@ struct Pais {
     saai: String,
 }
 
+/// Tasas preferenciales. Las genera `herramientas/extraer_preferencias.py`.
+#[derive(Deserialize)]
+struct Preferencias {
+    /// Primer año de las listas de tasas.
+    desde: i32,
+    /// Fracciones creadas después de los acuerdos.
+    nuevas: HashSet<String>,
+    acuerdos: Vec<Acuerdo>,
+}
+
+#[derive(Deserialize)]
+struct Acuerdo {
+    id: String,
+    nombre: String,
+    paises: Vec<String>,
+    dta: String,
+    fuente: String,
+    /// Tasas, modalidad y condición. Lo que no aparece está exento.
+    fracciones: HashMap<String, Vec<(Tasas, String, String)>>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Tasas {
+    /// Una por año; la última sigue vigente.
+    Anuales(Vec<f64>),
+    /// "G" es la tasa general; "?" es un arancel que no es un porcentaje.
+    Otra(String),
+}
+
+/// Permisos y NOM. Los genera `herramientas/extraer_regulaciones.py`.
+#[derive(Deserialize)]
+struct Regulaciones {
+    reglas: Vec<Regla>,
+    /// Número de regla, NICO sujetos (vacío: todos) y acotación.
+    fracciones: HashMap<String, Vec<(usize, Vec<String>, String)>>,
+}
+
+#[derive(Deserialize)]
+struct Regla {
+    tipo: String,
+    titulo: String,
+    aplica: String,
+    donde: String,
+}
+
+pub struct Regulacion {
+    pub titulo: String,
+    pub detalle: String,
+}
+
 /// Claves del Anexo 22 de las RGCE: clave y descripción.
 #[derive(Deserialize)]
 pub struct Anexo22 {
@@ -123,7 +174,8 @@ pub struct Catalogo {
     pub anexo22: Anexo22,
     /// Nombre del país en la app y su clave SAAI M3.
     saai: HashMap<String, String>,
-    pub tratados: usize,
+    preferencias: Preferencias,
+    regulaciones: Regulaciones,
     cuotas: HashMap<String, CuotaJson>,
     listado: HashSet<String>,
     pub bienes: Vec<Bien>,
@@ -239,8 +291,6 @@ impl Catalogo {
                 ((codigo, [i.fletes_inc, i.seguros_inc, i.otros_inc]), i.desc)
             })
             .unzip();
-        let tratados: Map<String, Value> =
-            leer("tratados.json", include_str!("../datos/tratados.json"));
 
         let listado: Listado =
             leer("cuotas-listado.json", include_str!("../datos/cuotas-listado.json"));
@@ -252,7 +302,8 @@ impl Catalogo {
             incoterms_detalle,
             anexo22: leer("anexo22.json", include_str!("../datos/anexo22.json")),
             saai,
-            tratados: tratados.len(),
+            preferencias: leer("preferencias.json", include_str!("../datos/preferencias.json")),
+            regulaciones: leer("regulaciones.json", include_str!("../datos/regulaciones.json")),
             cuotas: leer(
                 "cuotas-compensatorias.json",
                 include_str!("../datos/cuotas-compensatorias.json"),
@@ -267,13 +318,103 @@ impl Catalogo {
         self.saai.get(nombre).map(String::as_str)
     }
 
-    /// Lo que el cálculo necesita saber de una fracción y un país de origen.
-    pub fn mercancia(&self, i: usize, pais: Option<&str>) -> Mercancia {
+    /// Clave y nombre de los acuerdos que cubren a un país.
+    pub fn tratados(&self, pais: &str) -> Vec<(&str, &str)> {
+        let cubren = |a: &&Acuerdo| a.paises.iter().any(|p| p == pais);
+        self.preferencias.acuerdos.iter().filter(cubren).map(|a| (a.id.as_str(), a.nombre.as_str())).collect()
+    }
+
+    /// Tasas preferenciales listadas y fracciones con alguna regulación.
+    pub fn conteo_reglas(&self) -> [usize; 2] {
+        let tasas = self.preferencias.acuerdos.iter().map(|a| a.fracciones.len()).sum();
+        [tasas, self.regulaciones.fracciones.len()]
+    }
+
+    fn preferencia(&self, a: &Acuerdo, fraccion: &str, anio: Option<i32>) -> Preferencia {
+        let falta = |t: &str| Preferencia::Falta(t.into());
+        let p = &self.preferencias;
+        let Some(anio) = anio else { return falta("falta la fecha de la operación.") };
+        let Ok(desde_el_primero) = usize::try_from(anio - p.desde) else {
+            return falta("la app solo tiene tasas desde 2026.");
+        };
+        let del_anio = |t: &[f64]| t.get(desde_el_primero).or(t.last()).map(|t| decimal(*t));
+        match a.fracciones.get(fraccion).map(Vec::as_slice) {
+            None if p.nuevas.contains(fraccion) => falta("la fracción es posterior al acuerdo y la app no tiene su tasa."),
+            // Las operaciones especiales no siguen la regla general de los acuerdos.
+            None if fraccion.starts_with("98") => falta("la app no tiene tasas para el capítulo 98."),
+            None => Preferencia::Tasa(Decimal::ZERO),
+            Some([(tasas, modalidad, condicion)]) if modalidad.is_empty() && condicion.is_empty() => match tasas {
+                Tasas::Anuales(t) => del_anio(t).map_or_else(|| falta("la app no tiene su tasa."), Preferencia::Tasa),
+                Tasas::Otra(t) if t == "G" => Preferencia::General,
+                Tasas::Otra(_) => falta("la tasa no es un porcentaje simple. Consulta el acuerdo en el DOF."),
+            },
+            Some(filas) => {
+                let opciones: Vec<String> = filas
+                    .iter()
+                    .map(|(tasas, modalidad, condicion)| {
+                        let tasa = match tasas {
+                            Tasas::Anuales(t) => del_anio(t).map_or("sin dato".into(), |t| format!("{t} %")),
+                            Tasas::Otra(t) if t == "G" => "tasa general".into(),
+                            Tasas::Otra(_) => "otra forma de arancel".into(),
+                        };
+                        let caso = [modalidad, condicion].map(|t| t.trim().trim_end_matches('.'));
+                        let caso: Vec<&str> = caso.into_iter().filter(|t| !t.is_empty()).collect();
+                        let caso = if caso.is_empty() { "Sin condición".into() } else { caso.join(". ") };
+                        format!("{caso}: {tasa}.")
+                    })
+                    .collect();
+                falta(&format!("la tasa depende de la mercancía o de un cupo. {}", opciones.join(" ")))
+            }
+        }
+    }
+
+    /// El trato que da un acuerdo a una fracción. `None` si no cubre al país.
+    fn trato(&self, id: &str, pais: &str, fraccion: &str, anio: Option<i32>) -> Option<Trato> {
+        let a = self.preferencias.acuerdos.iter().find(|a| a.id == id && a.paises.iter().any(|p| p == pais))?;
+        Some(Trato {
+            tratado: a.nombre.clone(),
+            tasa: self.preferencia(a, fraccion, anio),
+            sin_dta: a.dta == "exento",
+            fuente: a.fuente.clone(),
+        })
+    }
+
+    /// Permisos, avisos y NOM de la Secretaría de Economía para una fracción con su NICO.
+    pub fn regulaciones(&self, fraccion: &str, nico: &str) -> Vec<Regulacion> {
+        let r = &self.regulaciones;
+        let filas = r.fracciones.get(fraccion).map(Vec::as_slice).unwrap_or_default();
+        filas
+            .iter()
+            .filter(|(_, nicos, _)| nicos.is_empty() || nicos.iter().any(|n| n == nico))
+            .map(|(i, _, acotacion)| {
+                let regla = &r.reglas[*i];
+                // Las NOM del punto de entrada vienen en la acotación.
+                let normas: BTreeSet<&str> = acotacion
+                    .split_whitespace()
+                    .filter(|p| p.starts_with("NOM-"))
+                    .map(|p| p.trim_end_matches([',', '.', ':', ';', ')']))
+                    .collect();
+                let titulo = match (regla.titulo.as_str(), normas.is_empty()) {
+                    ("", true) => regla.tipo.clone(),
+                    ("", false) => normas.into_iter().collect::<Vec<_>>().join(", "),
+                    (t, _) => format!("{}: {t}", regla.tipo),
+                };
+                let partes = [acotacion.as_str(), &regla.aplica, &regla.donde];
+                let detalle: Vec<&str> =
+                    partes.iter().map(|t| t.trim().trim_end_matches(['.', ':'])).filter(|t| !t.is_empty()).collect();
+                Regulacion { titulo, detalle: detalle.join(". ") + "." }
+            })
+            .collect()
+    }
+
+    /// Lo que el cálculo necesita saber de una fracción, un país de origen y el trato elegido.
+    pub fn mercancia(&self, i: usize, pais: Option<&str>, tratado: &str, anio: Option<i32>) -> Mercancia {
         let r = &self.registros[i];
         let clave = r.fila.fraccion.as_str();
         let cuota = self.cuotas.get(clave);
         Mercancia {
             igi: r.igi.clone(),
+            trato: pais.and_then(|p| self.trato(tratado, p, clave, anio)),
             // Los dos listados difieren: basta con figurar en uno para pedir revisión.
             con_cuota: cuota.is_some() || self.listado.contains(clave),
             cuota: cuota.zip(pais).and_then(|(c, pais)| {
@@ -463,11 +604,60 @@ mod pruebas {
             }
         }
         let i = c.buscar("7304.19.01")[0];
-        let china = c.mercancia(i, Some("China"));
+        let china = c.mercancia(i, Some("China"), "", None);
         assert!(china.con_cuota);
         assert!(china.cuota.is_some_and(|q| q.tasa.is_none()));
         // En el PDF de la SE pero no en el JSON heredado: se pide revisión, nunca 0.
         let i = c.buscar("7209.26.01")[0];
-        assert!(c.mercancia(i, Some("China")).con_cuota);
+        assert!(c.mercancia(i, Some("China"), "", None).con_cuota);
+    }
+
+    #[test]
+    fn tasas_preferenciales() {
+        let c = Catalogo::cargar();
+        let tasa = |f: &str, pais: &str, id: &str, anio: i32| {
+            let i = c.buscar(f)[0];
+            c.mercancia(i, Some(pais), id, Some(anio)).trato.map(|t| t.tasa)
+        };
+        let por = |t: &str| Some(Preferencia::Tasa(t.parse().unwrap()));
+        // Todo país de un acuerdo está en la lista de la app.
+        for a in &c.preferencias.acuerdos {
+            for p in &a.paises {
+                assert!(c.paises.contains(p), "{}: {p}", a.nombre);
+            }
+        }
+        assert_eq!(c.tratados("Canadá").len(), 2);
+        assert!(c.tratados("China").is_empty());
+        // Fuera de la lista del acuerdo: exenta. El acuerdo no cubre a otro país.
+        assert_eq!(tasa("7304.19.01", "Estados Unidos", "tmec", 2026), por("0"));
+        assert_eq!(tasa("7304.19.01", "China", "tmec", 2026), None);
+        assert_eq!(tasa("2905.44.01", "Alemania", "ue", 2026), por("2.5"));
+        assert_eq!(tasa("0105.94.01", "Canadá", "tmec", 2026), Some(Preferencia::General));
+        // La tasa baja por año y la última sigue vigente.
+        assert_eq!(tasa("8701.21.99", "Japón", "tipat", 2026), por("7.75"));
+        assert_eq!(tasa("8701.21.99", "Japón", "tipat", 2027), por("7.5"));
+        assert_eq!(tasa("8701.21.99", "Japón", "tipat", 2090), por("7.5"));
+        // Modalidades, fracciones nuevas, capítulo 98 y años sin dato: nunca 0.
+        for (f, pais, id, anio) in [
+            ("0306.16.01", "Vietnam", "tipat", 2026),
+            ("0302.89.02", "Canadá", "tmec", 2026),
+            ("9801.00.01", "Canadá", "tmec", 2026),
+            ("7304.19.01", "Canadá", "tmec", 2025),
+        ] {
+            assert!(matches!(tasa(f, pais, id, anio), Some(Preferencia::Falta(_))), "{f} {pais} {anio}");
+        }
+    }
+
+    #[test]
+    fn permisos_y_nom() {
+        let c = Catalogo::cargar();
+        let titulos = |f: &str, n: &str| c.regulaciones(f, n).into_iter().map(|r| r.titulo).collect::<Vec<_>>();
+        assert_eq!(titulos("7304.19.01", "01"), ["Aviso automático: Secretaría de Economía"]);
+        assert!(titulos("7304.19.01", "99").is_empty(), "solo los NICO sujetos");
+        assert!(titulos("8471.30.01", "01")[0].starts_with("NOM-019-SCFI-1998, NOM-196-SCFI-2016"));
+        assert!(titulos("7204.21.01", "00").is_empty());
+        for f in c.regulaciones.fracciones.keys() {
+            assert!(c.registros.iter().any(|r| r.fila.fraccion == *f), "{f} no está en la tarifa");
+        }
     }
 }

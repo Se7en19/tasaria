@@ -1,17 +1,16 @@
 // Ventana principal: barra lateral, barra superior, páginas, avisos y diálogo.
 import { Tema, Foco, Linea, Nota } from "controles.slint";
 import { Icono, Boton, Marca, Divisor } from "piezas.slint";
-import { Nav, Aviso, Cuenta, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato } from "estado.slint";
+import { Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
 import { Tarifa, Cuotas, Referencias, Favoritas } from "paginas/consulta.slint";
 import { Datos, Ajustes } from "paginas/sistema.slint";
-import { Acceso } from "paginas/cuenta.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Cuenta, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato }
+export { Tema, Linea, Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -21,24 +20,23 @@ component Entrada inherits Rectangle {
     in property <bool> plegada;
     property <bool> aqui: Nav.pagina == root.indice;
 
-    height: 34px;
+    height: 34px * Tema.letra;
     border-radius: 8px;
-    background: root.aqui ? (Tema.oscuro ? #2B3042 : #FFFFFF) : toque.has-hover ? Tema.encima : transparent;
-    border-width: foco.has-focus ? 2px : 0px;
+    background: root.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
+    border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
     border-color: Tema.acento;
     animate background { duration: Tema.breve; }
     Icono {
         x: 10px;
-        y: 9px;
         source: root.icono;
         tono: root.aqui ? Tema.acento : Tema.texto-2;
     }
     if !root.plegada: Text {
         x: 36px;
-        width: parent.width - (root.conteo == "" || root.conteo == "0" ? 40px : 72px);
+        width: parent.width - (root.conteo == "" || root.conteo == "0" ? 40px : 72px * Tema.letra);
         text: root.texto;
         color: root.aqui ? Tema.texto : Tema.texto-2;
-        font-size: 13px;
+        font-size: 13px * Tema.letra;
         font-weight: root.aqui ? 600 : 500;
         overflow: elide;
     }
@@ -46,7 +44,7 @@ component Entrada inherits Rectangle {
         x: parent.width - self.width - 12px;
         text: root.conteo;
         color: Tema.tenue;
-        font-size: 12px;
+        font-size: 12px * Tema.letra;
     }
     foco := FocusScope {
         accessible-role: button;
@@ -65,22 +63,22 @@ component Entrada inherits Rectangle {
     if root.plegada && toque.has-hover: Rectangle {
         x: root.width + 10px;
         width: rotulo.preferred-width + 20px;
-        height: 28px;
+        height: 28px * Tema.letra;
         border-radius: 6px;
         background: Tema.tinta;
-        rotulo := Text { text: root.texto; color: Tema.sobre-tinta; font-size: 12px; font-weight: 500; }
+        rotulo := Text { text: root.texto; color: Tema.sobre-tinta; font-size: 12px * Tema.letra; font-weight: 500; }
     }
 }
 
 component Grupo inherits Rectangle {
     in property <string> texto;
-    height: 30px;
+    height: 30px * Tema.letra;
     Text {
         x: 10px;
         y: 10px;
         text: root.texto;
         color: Tema.tenue;
-        font-size: 12px;
+        font-size: 12px * Tema.letra;
         font-weight: 500;
     }
 }
@@ -92,14 +90,14 @@ component Lateral inherits Rectangle {
         padding: 12px;
         spacing: 2px;
         HorizontalLayout {
-            height: 40px;
+            height: 40px * Tema.letra;
             padding-left: 2px;
             spacing: 10px;
             VerticalLayout { alignment: center; Marca { lado: 28px; } }
             if !root.plegada: Text {
                 text: "Tasaria";
                 color: Tema.texto;
-                font-size: 17px;
+                font-size: 17px * Tema.letra;
                 font-weight: 600;
                 letter-spacing: -0.2px;
                 vertical-alignment: center;
@@ -127,7 +125,7 @@ component Dialogo inherits Rectangle {
     // El fondo no deja pasar clics.
     TouchArea { }
     Rectangle {
-        width: 400px;
+        width: 400px * Tema.letra;
         height: caja.preferred-height;
         border-radius: 16px;
         background: Tema.superficie;
@@ -141,8 +139,8 @@ component Dialogo inherits Rectangle {
         caja := VerticalLayout {
             padding: 24px;
             spacing: 8px;
-            Text { text: Aviso.titulo; color: Tema.texto; font-size: 17px; font-weight: 600; wrap: word-wrap; }
-            Text { text: Aviso.pregunta; color: Tema.texto-2; font-size: 14px; wrap: word-wrap; }
+            Text { text: Aviso.titulo; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 600; wrap: word-wrap; }
+            Text { text: Aviso.pregunta; color: Tema.texto-2; font-size: 14px * Tema.letra; wrap: word-wrap; }
             HorizontalLayout {
                 padding-top: 16px;
                 spacing: 8px;
@@ -159,11 +157,12 @@ export component Ventana inherits Window {
     icon: @image-url("../docs/marca/icono-app.svg");
     preferred-width: 1280px;
     preferred-height: 800px;
-    min-width: 900px;
+    // Con letra más grande hace falta más ancho; el alto se desplaza.
+    min-width: 900px * Tema.letra;
     min-height: 600px;
     background: Tema.lienzo;
     default-font-family: "Inter";
-    default-font-size: 14px;
+    default-font-size: 14px * Tema.letra;
     forward-focus: atajos;
 
     // 0 automática, 1 plegada, 2 abierta.
@@ -171,7 +170,7 @@ export component Ventana inherits Window {
     // Se copia al cambiar: un enlace directo forma un ciclo de medidas.
     property <length> ancho: 1280px;
     changed width => { self.ancho = self.width; }
-    property <bool> plegada: forzar == 1 || (forzar == 0 && (ancho < 1120px || (Nav.pagina == 2 && ancho < 1440px)));
+    property <bool> plegada: forzar == 1 || (forzar == 0 && (ancho < 1120px * Tema.letra || (Nav.pagina == 2 && ancho < 1440px * Tema.letra)));
 
     public function enfocar() { atajos.focus(); }
 
@@ -181,17 +180,9 @@ export component Ventana inherits Window {
         focus-on-tab-navigation: false;
         capture-key-pressed(e) => {
             if (Aviso.abierto) {
-                if (e.text == Key.Escape) { Aviso.cancelar(); }
-                if (e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.LeftArrow || e.text == Key.RightArrow) {
-                    Aviso.marcado = 1 - Aviso.marcado;
-                }
-                if (e.text == Key.Return || e.text == " ") {
-                    if (Aviso.marcado == 1) { Aviso.confirmar(); } else { Aviso.cancelar(); }
-                }
+                Aviso.tecla(e);
                 return accept;
             }
-            // La pantalla de acceso tiene su propio teclado.
-            if (Cuenta.abierta) { return reject; }
             if (e.modifiers.control && !e.modifiers.alt) {
                 if (e.text == "k") { Nav.ir(3); return accept; }
                 if (e.text == "n") { Op.nueva(); return accept; }
@@ -208,11 +199,10 @@ export component Ventana inherits Window {
             x: lateral.width;
             width: root.width - lateral.width;
             height: root.height;
-            visible: !Cuenta.abierta;
 
             // Barra superior
             HorizontalLayout {
-                height: 52px;
+                height: 52px * Tema.letra;
                 padding-left: 16px;
                 padding-right: 16px;
                 spacing: 4px;
@@ -236,7 +226,7 @@ export component Ventana inherits Window {
                         pulsado => { Nav.ir(3); }
                     }
                 }
-                Text { text: "Ctrl K"; color: Tema.tenue; font-size: 12px; vertical-alignment: center; }
+                Text { text: "Ctrl K"; color: Tema.tenue; font-size: 12px * Tema.letra; vertical-alignment: center; }
                 Rectangle { horizontal-stretch: 1; }
                 VerticalLayout {
                     alignment: center;
@@ -265,21 +255,21 @@ export component Ventana inherits Window {
 
             // Barra de estado
             HorizontalLayout {
-                height: 28px;
+                height: 28px * Tema.letra;
                 padding-left: 24px;
                 padding-right: 24px;
                 spacing: 16px;
                 Text {
                     text: "Tarifa con corte 14/10/2026. Textos de la ley al 29/12/2025.";
                     color: Tema.tenue;
-                    font-size: 12px;
+                    font-size: 12px * Tema.letra;
                     vertical-alignment: center;
                     overflow: elide;
                 }
                 Text {
                     text: "Herramienta de apoyo. No sustituye al agente aduanal.";
                     color: Tema.tenue;
-                    font-size: 12px;
+                    font-size: 12px * Tema.letra;
                     horizontal-alignment: right;
                     vertical-alignment: center;
                     overflow: elide;
@@ -289,18 +279,14 @@ export component Ventana inherits Window {
 
         lateral := Lateral {
             x: 0;
-            width: root.plegada ? 60px : 232px;
+            width: root.plegada ? 60px : 232px * Tema.letra;
             height: root.height;
-            visible: !Cuenta.abierta;
-            plegada: self.width < 160px;
+            plegada: self.width < 160px * Tema.letra;
             animate width { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
         }
     }
 
-    if Cuenta.abierta: Acceso { }
-
-    // Al terminar en la pantalla de acceso, la ventana vuelve a la sección de la cuenta.
-    if Nav.ajustes && !Cuenta.abierta: Ajustes {
+    if Nav.ajustes: Ajustes {
         cerrar => { Nav.ajustes = false; atajos.focus(); }
     }
 
@@ -310,7 +296,7 @@ export component Ventana inherits Window {
         x: (root.width - self.width) / 2;
         y: self.visible-aviso ? root.height - self.height - 44px : root.height + 8px;
         width: min(mensaje.preferred-width, root.width - 48px);
-        height: 40px;
+        height: 40px * Tema.letra;
         opacity: self.visible-aviso ? 1 : 0;
         border-radius: 10px;
         background: Aviso.es-error ? Tema.error-fondo : Tema.tinta;
@@ -328,7 +314,7 @@ export component Ventana inherits Window {
             Text {
                 text: Aviso.texto;
                 color: Aviso.es-error ? Tema.error : Tema.sobre-tinta;
-                font-size: 13px;
+                font-size: 13px * Tema.letra;
                 font-weight: 500;
                 vertical-alignment: center;
                 overflow: elide;

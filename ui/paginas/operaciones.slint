@@ -1,14 +1,14 @@
 // Operaciones guardadas: cifras, filtros y tabla.
-import { ListView } from "std-widgets.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Campo, Lista } from "../controles.slint";
-import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, Tabla, FilaTabla, Vacio, Segmentos } from "../piezas.slint";
+import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, Tabla, FilaTabla, Vacio, Segmentos, Casilla } from "../piezas.slint";
 import { Tablero, Op } from "../estado.slint";
 
-export component Operaciones inherits Rectangle {
+component Listado inherits Rectangle {
     property <int> sel: -1;
     property <bool> compacto: true;
-    changed width => { self.compacto = self.width < 1000px; }
-    init => { self.compacto = self.width < 1000px; }
+    changed width => { self.compacto = self.width < 1000px * Tema.letra; }
+    init => { self.compacto = self.width < 1000px * Tema.letra; }
 
     VerticalLayout {
         width: root.width;
@@ -19,8 +19,15 @@ export component Operaciones inherits Rectangle {
         spacing: 16px;
         HorizontalLayout {
             spacing: 12px;
-            height: 48px;
+            height: 48px * Tema.letra;
             Titulo { texto: "Operaciones"; }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: Tablero.marcadas > 0 ? "Comparar (" + Tablero.marcadas + ")" : "Comparar";
+                    pulsado => { Tablero.comparar(); }
+                }
+            }
             VerticalLayout {
                 alignment: center;
                 Boton {
@@ -67,7 +74,7 @@ export component Operaciones inherits Rectangle {
             Campo {
                 accesible: "Buscar operaciones";
                 marcador: root.compacto ? "Buscar" : "Nombre, fracción o país";
-                ancho: root.compacto ? 120px : 220px;
+                ancho: (root.compacto ? 120px : 220px) * Tema.letra;
                 texto <=> Tablero.filtro-texto;
                 editado => { root.sel = -1; Tablero.filtrar(); }
             }
@@ -75,7 +82,7 @@ export component Operaciones inherits Rectangle {
                 alignment: center;
                 Segmentos {
                     nombre: "Estado";
-                    ancho: root.compacto ? 78px : 86px;
+                    ancho: (root.compacto ? 78px : 86px) * Tema.letra;
                     opciones: ["Todas", "Completas", "Parciales", "Sin total"];
                     actual <=> Tablero.filtro-estado;
                     cambiado => { root.sel = -1; Tablero.filtrar(); }
@@ -83,14 +90,14 @@ export component Operaciones inherits Rectangle {
             }
             Rectangle { horizontal-stretch: 1; }
             Lista {
-                width: root.compacto ? 130px : 170px;
+                width: (root.compacto ? 130px : 170px) * Tema.letra;
                 nombre: "País de origen";
                 model: Tablero.paises-filtro;
                 current-index <=> Tablero.filtro-pais;
                 selected => { root.sel = -1; Tablero.filtrar(); }
             }
             Lista {
-                width: root.compacto ? 130px : 150px;
+                width: (root.compacto ? 130px : 150px) * Tema.letra;
                 nombre: "Orden";
                 model: ["Recientes", "Por fecha", "Mayor total"];
                 current-index <=> Tablero.orden;
@@ -101,14 +108,15 @@ export component Operaciones inherits Rectangle {
             vertical-stretch: 1;
             VerticalLayout {
                 Columnas {
-                    height: 36px;
-                    Encabezado { text: "Estado"; width: 96px; }
+                    height: 36px * Tema.letra;
+                    Rectangle { width: 32px * Tema.letra; }
+                    Encabezado { text: "Estado"; width: 96px * Tema.letra; }
                     Encabezado { text: "Operación"; horizontal-stretch: 1; }
-                    Encabezado { text: "Origen"; width: 110px; }
-                    Encabezado { text: "Fecha"; width: 84px; }
-                    if !root.compacto: Encabezado { text: "Valor en aduana"; width: 130px; horizontal-alignment: right; }
-                    Encabezado { text: "Total"; width: 120px; horizontal-alignment: right; }
-                    Rectangle { width: 68px; }
+                    Encabezado { text: "Origen"; width: 110px * Tema.letra; }
+                    Encabezado { text: "Fecha"; width: 84px * Tema.letra; }
+                    if !root.compacto: Encabezado { text: "Valor en aduana"; width: 130px * Tema.letra; horizontal-alignment: right; }
+                    Encabezado { text: "Total"; width: 120px * Tema.letra; horizontal-alignment: right; }
+                    Rectangle { width: 68px * Tema.letra; }
                 }
                 Divisor { }
                 Tabla {
@@ -125,6 +133,7 @@ export component Operaciones inherits Rectangle {
                         if (root.sel >= 0 && root.sel < Tablero.operaciones.length) {
                             if (e.text == Key.Delete) { Tablero.borrar(Tablero.operaciones[root.sel].id); return accept; }
                             if (e.text == "d") { Tablero.duplicar(Tablero.operaciones[root.sel].id); return accept; }
+                            if (e.text == "c") { Tablero.marcar-comparar(Tablero.operaciones[root.sel].id); return accept; }
                         }
                         reject
                     }
@@ -134,27 +143,32 @@ export component Operaciones inherits Rectangle {
                             if (self.objetivo >= 0) { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
                         }
                         for fila[i] in Tablero.operaciones: FilaTabla {
-                            height: 52px;
+                            height: 52px * Tema.letra;
                             elegida: i == root.sel;
                             nombre: fila.nombre + ", " + fila.origen + ", " + fila.total;
                             tocada => { root.sel = i; }
                             doble => { Tablero.abrir(fila.id); }
                             Columnas {
+                                Casilla {
+                                    marcada: fila.marcada;
+                                    nombre: "Comparar " + fila.nombre;
+                                    alternada => { Tablero.marcar-comparar(fila.id); }
+                                }
                                 VerticalLayout { alignment: center; Insignia { estado: fila.estado; } }
                                 VerticalLayout {
                                     alignment: center;
                                     horizontal-stretch: 1;
                                     Celda { text: fila.nombre; }
-                                    Celda { text: fila.detalle; color: Tema.tenue; font-size: 12px; }
+                                    Celda { text: fila.detalle; color: Tema.tenue; font-size: 12px * Tema.letra; }
                                 }
-                                Celda { text: fila.origen; width: 110px; font-size: 13px; color: Tema.texto-2; }
-                                Celda { text: fila.fecha; width: 84px; font-size: 13px; color: Tema.texto-2; }
-                                if !root.compacto: Celda { text: fila.aduana; width: 130px; horizontal-alignment: right; color: Tema.texto-2; }
-                                Celda { text: fila.total; width: 120px; horizontal-alignment: right; font-weight: 500; }
+                                Celda { text: fila.origen; width: 110px * Tema.letra; font-size: 13px * Tema.letra; color: Tema.texto-2; }
+                                Celda { text: fila.fecha; width: 84px * Tema.letra; font-size: 13px * Tema.letra; color: Tema.texto-2; }
+                                if !root.compacto: Celda { text: fila.aduana; width: 130px * Tema.letra; horizontal-alignment: right; color: Tema.texto-2; }
+                                Celda { text: fila.total; width: 120px * Tema.letra; horizontal-alignment: right; font-weight: 500; }
                                 VerticalLayout {
                                     alignment: center;
                                     HorizontalLayout {
-                                        width: 68px;
+                                        width: 68px * Tema.letra;
                                         Boton {
                                             tipo: 2;
                                             tabulable: false;
@@ -183,4 +197,92 @@ export component Operaciones inherits Rectangle {
             }
         }
     }
+}
+
+// Las operaciones marcadas, una por columna. Bajo cada importe, la diferencia contra la primera.
+component Comparacion inherits FocusScope {
+    focus-on-tab-navigation: false;
+    capture-key-pressed(e) => {
+        if (e.text == Key.Escape) { Tablero.comparando = false; return accept; }
+        reject
+    }
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px * Tema.letra;
+            Titulo { texto: "Comparar operaciones"; }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: "Volver a operaciones";
+                    init => { self.enfocar(); }
+                    pulsado => { Tablero.comparando = false; }
+                }
+            }
+        }
+        Caja {
+            vertical-stretch: 1;
+            VerticalLayout {
+                Columnas {
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    Rectangle { width: 170px * Tema.letra; }
+                    for op in Tablero.comparadas: Rectangle {
+                        preferred-width: 0px;
+                        horizontal-stretch: 1;
+                        VerticalLayout {
+                            spacing: 6px;
+                            Celda { text: op.nombre; font-weight: 600; horizontal-alignment: right; }
+                            HorizontalLayout { alignment: end; Insignia { estado: op.estado; } }
+                        }
+                    }
+                }
+                Divisor { }
+                ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        for fila in Tablero.comparacion: Rectangle {
+                            background: fila.suma ? Tema.lienzo : transparent;
+                            VerticalLayout {
+                                Columnas {
+                                    padding-top: 9px;
+                                    padding-bottom: 9px;
+                                    Celda { text: fila.concepto; width: 170px * Tema.letra; color: fila.suma ? Tema.texto : Tema.texto-2; font-weight: fila.suma ? 500 : 400; vertical-alignment: top; }
+                                    for valor in fila.valores: Rectangle {
+                                        preferred-width: 0px;
+                                        horizontal-stretch: 1;
+                                        accessible-role: text;
+                                        accessible-label: fila.concepto + ": " + valor.texto + " " + valor.diferencia;
+                                        VerticalLayout {
+                                            alignment: start;
+                                            spacing: 1px;
+                                            Celda {
+                                                text: valor.texto;
+                                                color: valor.falta ? Tema.aviso : Tema.texto;
+                                                font-weight: fila.suma || valor.falta ? 500 : 400;
+                                                horizontal-alignment: right;
+                                            }
+                                            if valor.diferencia != "": Celda { text: valor.diferencia; color: Tema.tenue; font-size: 12px * Tema.letra; horizontal-alignment: right; }
+                                        }
+                                    }
+                                }
+                                Divisor { }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Operaciones inherits Rectangle {
+    if !Tablero.comparando: Listado { width: root.width; height: root.height; }
+    if Tablero.comparando: Comparacion { width: root.width; height: root.height; }
 }

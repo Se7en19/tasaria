@@ -3,7 +3,7 @@
 //! Lo que la app no sabe se marca "Falta". Lo que solo pone el agente aduanal o la aduana, también se dice.
 //! Un solo armado (`Pedimento`) alimenta los cuatro archivos: así no pueden contradecirse.
 use crate::almacen::Captura;
-use crate::calculo::{ANIO_DTA, DTA_MINIMO, Entrada, Estado, Igi, Liquidacion, Renglon, anio, miles, numero};
+use crate::calculo::{ANIO_DTA, DTA_MINIMO, Entrada, Estado, Liquidacion, Renglon, anio, miles, numero};
 use crate::catalogo::{Anexo22, Catalogo};
 use crate::exportar::{CONCEPTOS, celda, crear_carpeta, escribir};
 use crate::pdf::{Celda, Pdf, Tinta, legible};
@@ -356,8 +356,13 @@ pub fn armar(o: &Origen) -> Pedimento {
         }
     };
 
-    // La tasa del DTA depende de cuál de las dos reglas ganó.
+    let trato = e.mercancia.as_ref().and_then(|m| m.trato.as_ref());
+    // La tasa del DTA depende de cuál de las reglas ganó.
     let (dta_tipo, dta_tasa) = match dta.importe {
+        Some(_) if !dta.capturado && trato.is_some_and(|t| t.sin_dta) => {
+            (dato("CVE. T. TASA", Situacion::Vacio, ""), dato("TASA", Situacion::Vacio, ""))
+        }
+        Some(n) if !dta.capturado && trato.is_some() => (listo("CVE. T. TASA", "4"), listo("TASA", miles(n, 2))),
         Some(_) if dta.capturado => (dato("CVE. T. TASA", Situacion::Falta, ""), dato("TASA", Situacion::Falta, "")),
         Some(n) if e.anio == Some(ANIO_DTA) && n == Decimal::from(DTA_MINIMO) => {
             (listo("CVE. T. TASA", "3"), listo("TASA", miles(n, 2)))
@@ -370,7 +375,10 @@ pub fn armar(o: &Origen) -> Pedimento {
     // Un cero conocido no se declara; un dato que falta sí se muestra.
     let causa = |r: &Renglon| !(r.estado == Estado::Completo && r.importe.is_some_and(|n| n.is_zero()));
     let pago = |campo| ficha("pago", campo);
-    let mut cuadro = vec![("DTA", dta)];
+    let mut cuadro = Vec::new();
+    if causa(dta) {
+        cuadro.push(("DTA", dta));
+    }
     if causa(cuota) {
         cuadro.push(("C.C.", cuota));
     }
@@ -422,10 +430,7 @@ pub fn armar(o: &Origen) -> Pedimento {
         vec![listo("CON.", concepto), tasa, tipo, pago("F.P."), importe("IMPORTE", r).peso(2.0)]
     };
     let mercancia = e.mercancia.as_ref();
-    let tasa_igi = mercancia.and_then(|m| match &m.igi {
-        Igi::Tasa(t) => Some((t.to_string(), "1")),
-        _ => None,
-    });
+    let tasa_igi = mercancia.and_then(|m| m.tasa_igi()).map(|t| (t.to_string(), "1"));
     let tasa_cuota = mercancia.and_then(|m| m.cuota.as_ref()?.tasa).map(|t| (t.to_string(), "1"));
     let mut partida = vec![
         vec![
@@ -646,13 +651,21 @@ pub fn armar(o: &Origen) -> Pedimento {
 
     revisar.push("Supone una importación definitiva: clave A1 y régimen IMD. Con otra clave cambian los campos y las contribuciones.".into());
     revisar.push("Tiene una sola partida. Si la factura trae más mercancías, cada una necesita la suya.".into());
-    revisar.push("La app no identifica permisos, NOM ni otras regulaciones no arancelarias. Consúltalas por fracción.".into());
+    for r in o.catalogo.regulaciones(&c.fraccion, &c.nico) {
+        revisar.push(format!("{}. {}", r.titulo, r.detalle));
+    }
+    revisar.push("Permisos y NOM: la app solo tiene los de la Secretaría de Economía, al 24/11/2026. Consulta los de Salud, SADER, SEMARNAT, SEDENA y demás dependencias.".into());
     revisar.push("La app no llena los identificadores del Apéndice 8, a nivel pedimento ni partida.".into());
     revisar.push("Los importes llevan centavos y el total va en pesos. Confirma el redondeo de cada contribución.".into());
     revisar.push("PRV y CNT: $696 sin fuente citada. El Apéndice 12 pide PRV e IVA/PRV por separado.".into());
     revisar.push("Decrementables y embalajes: la app no los pide. Si los hay, cambian el valor en aduana.".into());
-    if !igi.capturado {
-        revisar.push("El IGI usa la tasa general. Con un tratado, captura el importe preferencial y su identificador.".into());
+    match trato {
+        Some(t) => revisar.push(format!(
+            "Con el {}, declara el identificador del tratado en la partida y conserva la certificación de origen válida y vigente. Sin ella no procede la preferencia.",
+            t.tratado
+        )),
+        None if !igi.capturado => revisar.push("El IGI usa la tasa general. Si la mercancía es originaria de un país con tratado, elige el trato preferencial.".into()),
+        None => {}
     }
     if e.suma[..2].contains(&false) && !e.incoterm.is_empty() {
         revisar.push(format!("Con {} el precio incluye gastos. El Anexo 22 pide el precio pagado sin fletes ni seguros cuando la factura los separa.", e.incoterm));

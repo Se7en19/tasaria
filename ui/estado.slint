@@ -21,6 +21,27 @@ export struct FilaOp {
     aduana: string,
     total: string,
     estado: int,
+    // Elegida para comparar.
+    marcada: bool,
+}
+
+// Un permiso, aviso o NOM de una fracción.
+export struct FilaRegla {
+    titulo: string,
+    detalle: string,
+}
+
+export struct ValorComparado {
+    texto: string,
+    // Contra la primera operación.
+    diferencia: string,
+    falta: bool,
+}
+
+export struct FilaComparada {
+    concepto: string,
+    valores: [ValorComparado],
+    suma: bool,
 }
 
 export struct Barra {
@@ -75,7 +96,7 @@ export global Nav {
     // 6 Favoritas, 7 Datos. Con 8 se abre la ventana de Ajustes sobre la página actual.
     in-out property <int> pagina;
     in-out property <bool> ajustes;
-    // 0 Apariencia, 1 Cuenta, 2 Operaciones, 3 Acerca de.
+    // 0 Apariencia, 1 Valores iniciales, 2 Importador, 3 Archivos, 4 Acerca de.
     in-out property <int> seccion;
     callback ir(int);
 }
@@ -92,40 +113,16 @@ export global Aviso {
     in-out property <int> marcado;
     callback confirmar();
     callback cancelar();
-}
-
-// Inicio de sesión opcional.
-export global Cuenta {
-    // Falso si esta copia de la app no tiene servidor de cuentas.
-    in property <bool> disponible;
-    // Falso mientras no se pueden crear cuentas.
-    in property <bool> registro;
-    // Dirección del sitio, con diagonal al final.
-    in property <string> sitio;
-    in-out property <bool> abierta;
-    // 0 entrar, 1 crear, 2 recuperar la contraseña.
-    in-out property <int> modo;
-    in-out property <string> nombre;
-    in-out property <string> correo;
-    in-out property <string> contrasena;
-    in-out property <bool> ocupada;
-    in property <string> error-nombre;
-    in property <string> error-correo;
-    in property <string> error-contrasena;
-    in property <string> error;
-    in property <string> nota;
-
-    in property <bool> activa;
-    in property <string> de-nombre;
-    in property <string> de-correo;
-
-    callback enviar();
-    callback cambiar(int);
-    callback cerrar();
-    callback salir();
-    callback salir-otros();
-    callback pedir-borrar();
-    callback borrar();
+    // El diálogo no toma el foco: quien lo tiene le pasa sus teclas.
+    public function tecla(e: KeyEvent) {
+        if (e.text == Key.Escape) { Aviso.cancelar(); }
+        if (e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.LeftArrow || e.text == Key.RightArrow) {
+            Aviso.marcado = 1 - Aviso.marcado;
+        }
+        if (e.text == Key.Return || e.text == " ") {
+            if (Aviso.marcado == 1) { Aviso.confirmar(); } else { Aviso.cancelar(); }
+        }
+    }
 }
 
 // La operación que se está capturando.
@@ -145,6 +142,7 @@ export global Op {
     in property <string> sel-descripcion;
     in property <string> sel-contexto;
     in property <string> unidad;
+    in property <[FilaRegla]> regulaciones;
 
     // País de origen
     in property <[string]> paises;
@@ -175,6 +173,9 @@ export global Op {
     in-out property <string> captura-cuota;
     in-out property <string> captura-ieps;
     in-out property <string> captura-dta;
+    // Acuerdos del país de origen. El índice 0 es la tasa general; vacía si no hay ninguno.
+    in property <[string]> tratados;
+    in-out property <int> tratado;
     // Bien que causa IEPS. El índice 0 es "Elegir".
     in property <[string]> bienes;
     in-out property <int> bien;
@@ -248,12 +249,21 @@ export global Tablero {
     callback borrar(int);
     callback exportar-csv();
 
+    // Comparar
+    in property <int> marcadas;
+    in-out property <bool> comparando;
+    in property <[FilaOp]> comparadas;
+    in property <[FilaComparada]> comparacion;
+    callback marcar-comparar(int);
+    callback comparar();
+
     // Tarifa
     in property <[Fila]> tarifa;
     in-out property <string> consulta-tarifa;
     in-out property <int> sel-tarifa;
     in property <Fila> detalle;
     in property <string> detalle-cuota;
+    in property <[FilaRegla]> detalle-reglas;
     callback buscar-tarifa(string);
     callback ver-fraccion(int);
     callback usar-fraccion(string, string);
@@ -280,8 +290,33 @@ export global Tablero {
     in property <string> ruta-datos;
     in property <string> carpeta-exportar;
     in property <string> version;
+    // Páginas legales y licencias.
+    out property <string> sitio: "https://tasaria.amplify.app/";
     in-out property <int> tema;
     callback elegir-tema(int);
     in-out property <bool> quieto;
     callback elegir-quieto(bool);
+    callback elegir-paleta(int);
+    callback elegir-letra(int);
+
+    // Valores iniciales. En las listas, el índice 0 es "sin elegir".
+    in property <[string]> paises: ["Ninguno"];
+    in-out property <int> moneda-inicial;
+    in-out property <int> incoterm-inicial;
+    in-out property <int> pais-inicial;
+    in-out property <int> pagina-inicial;
+    callback elegir-iniciales();
+
+    // Importador: campo, texto e índice de la opción.
+    in property <[CampoPedimento]> importador;
+    callback editar-importador(int, string, int);
+
+    // Archivos
+    in property <bool> carpeta-propia;
+    callback elegir-carpeta();
+    callback usar-descargas();
+    callback abrir-datos();
+    callback respaldar();
+    callback restaurar();
+    callback borrar-todo();
 }

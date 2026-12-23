@@ -1,26 +1,8 @@
 {
-  // Sitio estático y servidor de cuentas. La app de escritorio no se ejecuta en AWS y no envía operaciones.
+  // Sitio estático. La app de escritorio no se ejecuta en AWS y no envía operaciones.
   // Se publica con herramientas/publicar.sh, que sube solo dist/sitio ya armado.
   "name": "tasaria",
   "deploy": {
     "output_directory": "dist/sitio"
-  },
-  // Inicio de sesión opcional de la app, con Better Auth administrado por Amplify.
-  "backend": {
-    "auth": {
-      "appName": "Tasaria",
-      "emailAndPassword": {
-        "enabled": true,
-        "requireEmailVerification": true,
-        // Cerrado hasta publicar identidad, domicilio y contacto en el aviso de privacidad.
-        // Para abrirlo: quita esta línea y pon "registro": true en recursos/cuenta.json.
-        "disableSignUp": true,
-        "minPasswordLength": 12
-      },
-      // Pide confirmar por correo.
-      "user": { "deleteUser": { "enabled": true } },
-      // Páginas en español para restablecer la contraseña.
-      "platform": { "hostedUi": { "enabled": true } }
-    }
   }
 }

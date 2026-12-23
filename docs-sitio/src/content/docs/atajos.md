@@ -15,8 +15,9 @@ description: Todas las combinaciones de teclas de Tasaria.
 | <kbd>Tab</kbd> | Siguiente campo o control |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Moverse por una lista |
 | <kbd>Enter</kbd> | Elegir |
+| <kbd>C</kbd> | En Operaciones, marcar para comparar |
 | <kbd>Esc</kbd> | Cancelar un diálogo o cerrar Ajustes |
 
 ## Reducir movimiento
 
-En **Ajustes** puedes quitar las animaciones. Ahí mismo eliges el tema claro, el oscuro o el de tu sistema.
+En **Ajustes** puedes quitar las animaciones. Ahí mismo eliges el tema, el color y el tamaño del texto.

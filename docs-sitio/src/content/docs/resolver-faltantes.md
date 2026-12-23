@@ -16,6 +16,7 @@ El recuadro del total nombra lo que falta. Empieza por ahí: «Falta: cuota comp
 | Falta la moneda de un gasto | Elígela al final del mismo campo. |
 | Falta el tipo de cambio de un gasto | Escribe el tipo de cambio de ese gasto. |
 | Arancel especial | Calcula el IGI con el texto de la tarifa y captura el importe. |
+| La tasa preferencial tiene cupo o no es clara | Consulta el decreto del tratado y captura el importe del IGI. |
 | La fracción figura en el listado. Elige el país de origen | Elige el país. La app revisa si la cuota aplica. |
 | La app no tiene la cuota de este país | Consulta el DOF y captura el importe. Escribe `0` si no aplica. |
 | Depende del producto. Elige el bien | Elige el bien gravado. Escribe `0` si no causa IEPS. |

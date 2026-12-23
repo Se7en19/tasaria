@@ -73,12 +73,49 @@ pub struct CuotaPais {
     pub texto: String,
 }
 
+/// Lo que el acuerdo dice de una fracción en un año.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Preferencia {
+    Tasa(Decimal),
+    /// El acuerdo mantiene la tasa general.
+    General,
+    /// No hay una sola tasa posible: el texto dice por qué.
+    Falta(String),
+}
+
+/// Trato preferencial que eligió la persona. La app nunca lo aplica por su cuenta.
+#[derive(Clone)]
+pub struct Trato {
+    pub tratado: String,
+    pub tasa: Preferencia,
+    /// Exento del DTA. Si no, paga la cuota fija.
+    pub sin_dta: bool,
+    pub fuente: String,
+}
+
 #[derive(Clone)]
 pub struct Mercancia {
     pub igi: Igi,
+    pub trato: Option<Trato>,
     /// La fracción figura en el listado de cuotas compensatorias.
     pub con_cuota: bool,
     pub cuota: Option<CuotaPais>,
+}
+
+impl Mercancia {
+    /// El porcentaje de IGI que se aplica, si hay uno solo.
+    pub fn tasa_igi(&self) -> Option<Decimal> {
+        let general = match &self.igi {
+            Igi::Tasa(t) => Some(*t),
+            _ => None,
+        };
+        match (&self.igi, self.trato.as_ref().map(|t| &t.tasa)) {
+            (Igi::Prohibida, _) | (_, Some(Preferencia::Falta(_))) => None,
+            // Nadie paga más por usar el tratado.
+            (_, Some(Preferencia::Tasa(p))) => Some(general.map_or(*p, |g| g.min(*p))),
+            _ => general,
+        }
+    }
 }
 
 /// Un bien que causa IEPS (LIEPS art. 2o., fracción I). Lo elige la persona: la fracción no basta.
@@ -285,15 +322,31 @@ fn incrementables(e: &Entrada, faltan: &mut Vec<String>) -> Renglon {
 }
 
 fn igi(m: &Mercancia, aduana: Decimal) -> Renglon {
-    match &m.igi {
-        Igi::Tasa(t) => renglon(
-            Estado::Completo,
-            Some(aduana * (*t / Decimal::ONE_HUNDRED)),
-            format!("{t} % × (3). Tasa general de la LIGIE, corte 14/10/2026. Con trato preferencial, captura el importe."),
-        ),
-        Igi::Especial(texto) => falta(format!("Arancel especial: {texto}. Captura el importe.")),
-        Igi::Prohibida => falta("La importación de esta fracción está prohibida."),
-    }
+    const GENERAL: &str = "Tasa general de la LIGIE, corte 14/10/2026.";
+    const ORIGEN: &str = "Exige una certificación de origen válida.";
+    let detalle = match (&m.igi, &m.trato) {
+        (Igi::Prohibida, _) => return falta("La importación de esta fracción está prohibida."),
+        (_, Some(Trato { tratado, tasa: Preferencia::Falta(motivo), .. })) => {
+            return falta(format!("{tratado}: {motivo} Captura el importe."));
+        }
+        (Igi::Especial(texto), None | Some(Trato { tasa: Preferencia::General, .. })) => {
+            return falta(format!("Arancel especial: {texto}. Captura el importe."));
+        }
+        (Igi::Tasa(_), None) => format!("{GENERAL} Con trato preferencial, elígelo aquí o captura el importe."),
+        (Igi::Tasa(_), Some(Trato { tratado, tasa: Preferencia::General, .. })) => {
+            format!("{GENERAL} El {tratado} no la reduce.")
+        }
+        (Igi::Tasa(g), Some(Trato { tratado, tasa: Preferencia::Tasa(p), .. })) if g < p => {
+            format!("{GENERAL} Es menor que la del {tratado}, de {p} %.")
+        }
+        (_, Some(t)) => format!("{}. {ORIGEN}", t.fuente),
+    };
+    let tasa = m.tasa_igi().expect("los casos sin tasa ya salieron");
+    renglon(
+        Estado::Completo,
+        Some(aduana * (tasa / Decimal::ONE_HUNDRED)),
+        format!("{} % × (3). {detalle}", tasa.normalize()),
+    )
 }
 
 fn cuota(e: &Entrada, m: &Mercancia, aduana: Decimal) -> Renglon {
@@ -332,6 +385,26 @@ fn dta(e: &Entrada, aduana: Decimal) -> Renglon {
     let ocho_al_millar =
         (aduana * Decimal::new(8, 3)).round_dp_with_strategy(0, RoundingStrategy::MidpointTowardZero);
     let minimo = Decimal::from(DTA_MINIMO);
+    match e.mercancia.as_ref().and_then(|m| m.trato.as_ref()) {
+        Some(t) if t.sin_dta => {
+            return renglon(
+                Estado::Completo,
+                Some(Decimal::ZERO),
+                format!("Exento con el {}: regla 5.1.4 de las RGCE 2026. Exige una certificación de origen válida.", t.tratado),
+            );
+        }
+        Some(t) if e.anio == Some(ANIO_DTA) => {
+            return renglon(
+                Estado::Completo,
+                Some(minimo),
+                format!("Cuota fija de {ANIO_DTA} con el {}: art. 49, fracción IV, LFD y regla 5.1.5 de las RGCE 2026.", t.tratado),
+            );
+        }
+        Some(_) if e.anio.is_some() => {
+            return falta("La app solo tiene la cuota fija de 2026. Captura el importe.");
+        }
+        _ => {}
+    }
     match e.anio {
         None => falta("Falta la fecha de la operación."),
         Some(ANIO_DTA) => renglon(
@@ -509,6 +582,7 @@ mod pruebas {
         Entrada {
             mercancia: Some(Mercancia {
                 igi: Igi::Tasa(Decimal::from(35)),
+                trato: None,
                 con_cuota: true,
                 cuota: Some(CuotaPais { aplica: true, tasa: None, texto: "USD por tonelada.".into() }),
             }),
@@ -617,6 +691,33 @@ mod pruebas {
         assert_eq!(dta("125062.50", 2027), (Estado::Completo, "$1,000.00".into()));
         assert_eq!(dta("100000", 2027).0, Estado::Falta);
         assert_eq!(dta("125062.50", 2025).0, Estado::Falta);
+    }
+
+    #[test]
+    fn el_trato_cambia_igi_y_dta() {
+        let mut e = regresion();
+        let calcula = |e: &mut Entrada, tasa, sin_dta| {
+            e.mercancia.as_mut().unwrap().trato =
+                Some(Trato { tratado: "T-MEC".into(), tasa, sin_dta, fuente: "Fuente".into() });
+            let l = liquidar(e);
+            [3, 6].map(|i| (l.renglones[i].estado, l.renglones[i].importe.map(pesos).unwrap_or_default()))
+        };
+        let igual = |importe: &str| (Estado::Completo, importe.to_string());
+        assert_eq!(calcula(&mut e, Preferencia::Tasa(Decimal::ZERO), true), [igual("$0.00"), igual("$0.00")]);
+        assert_eq!(calcula(&mut e, Preferencia::Tasa(Decimal::from(10)), false), [igual("$52,252.35"), igual("$462.00")]);
+        // Nunca más que la tasa general.
+        assert_eq!(calcula(&mut e, Preferencia::Tasa(Decimal::from(40)), false)[0], igual("$182,883.23"));
+        assert_eq!(calcula(&mut e, Preferencia::General, false)[0], igual("$182,883.23"));
+        // Varias tasas posibles: falta, nunca 0.
+        assert_eq!(calcula(&mut e, Preferencia::Falta("Hay varias.".into()), true)[0], (Estado::Falta, String::new()));
+        // Un arancel especial se queda sin dato, salvo que el tratado fije la tasa.
+        e.mercancia.as_mut().unwrap().igi = Igi::Especial("AMX".into());
+        assert_eq!(calcula(&mut e, Preferencia::General, false)[0].0, Estado::Falta);
+        assert_eq!(calcula(&mut e, Preferencia::Tasa(Decimal::ZERO), false)[0], igual("$0.00"));
+        e.mercancia.as_mut().unwrap().igi = Igi::Prohibida;
+        assert_eq!(calcula(&mut e, Preferencia::Tasa(Decimal::ZERO), true)[0].0, Estado::Falta);
+        e.anio = Some(2027);
+        assert_eq!(calcula(&mut e, Preferencia::General, false)[1].0, Estado::Falta);
     }
 
     #[test]

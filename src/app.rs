@@ -1,14 +1,17 @@
 //! Une la interfaz con los datos: navegación, avisos, diálogo y listas del tablero.
-use crate::almacen::{Almacen, Captura, Operacion};
+use crate::almacen::{Almacen, Captura, Datos, Iniciales, Operacion, leer_respaldo};
 use crate::calculo::{Liquidacion, pesos};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
-use crate::{Aviso, Barra, Cuenta, Fila, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Tablero, Tema, Ventana, exportar};
+use crate::{
+    Aviso, Barra, Fila, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Tablero, Tema, ValorComparado, Ventana,
+    exportar, pedimento,
+};
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::{
     cell::{Cell, RefCell},
     collections::BTreeMap,
-    path::PathBuf,
+    path::{Path, PathBuf},
     rc::Rc,
 };
 
@@ -24,6 +27,13 @@ pub struct Seleccion {
     pub aduana: Option<Decimal>,
 }
 
+/// Los datos del pedimento que casi nunca cambian entre operaciones.
+const IMPORTADOR: [&str; 6] = ["importador", "rfc", "curp", "domicilio", "aduana_entrada", "aduana_despacho"];
+
+fn campos_importador() -> impl Iterator<Item = &'static pedimento::Campo> {
+    IMPORTADOR.iter().filter_map(|clave| pedimento::campos().find(|c| c.clave == *clave))
+}
+
 /// Lo que espera la respuesta del diálogo.
 #[derive(Clone, Copy)]
 pub enum Accion {
@@ -31,15 +41,16 @@ pub enum Accion {
     Abrir(i32),
     Duplicar(i32),
     Borrar(i32),
-    BorrarCuenta,
+    BorrarTodo,
+    Restaurar,
     Salir,
 }
 
 pub struct App {
     pub catalogo: Catalogo,
     pub almacen: RefCell<Almacen>,
-    /// Dónde se guardan los archivos exportados.
-    pub carpeta: PathBuf,
+    /// Dónde se guardan los archivos exportados si no se eligió otra carpeta.
+    descargas: PathBuf,
     pub seleccion: RefCell<Seleccion>,
     pub filas: Rc<VecModel<Fila>>,
     pub liquidacion: RefCell<Option<Liquidacion>>,
@@ -49,6 +60,10 @@ pub struct App {
     /// Lo escrito en la pantalla del pedimento, por clave de campo.
     pub pedimento: RefCell<BTreeMap<String, String>>,
     pendiente: Cell<Option<Accion>>,
+    /// El respaldo leído, mientras se confirma.
+    respaldo: RefCell<Option<Datos>>,
+    /// Operaciones por comparar, en el orden en que se marcaron.
+    marcadas: RefCell<Vec<i32>>,
     tarifa: Rc<VecModel<Fila>>,
     cuotas: Vec<Cuota>,
 }
@@ -110,7 +125,8 @@ impl App {
             Accion::Abrir(id) => self.abrir(v, id, false),
             Accion::Duplicar(id) => self.abrir(v, id, true),
             Accion::Borrar(id) => self.borrar(v, id),
-            Accion::BorrarCuenta => v.global::<Cuenta>().invoke_borrar(),
+            Accion::BorrarTodo => self.borrar_todo(v),
+            Accion::Restaurar => self.restaurar(v),
             Accion::Salir => {
                 let _ = slint::quit_event_loop();
             }
@@ -120,6 +136,9 @@ impl App {
     pub fn ir(&self, v: &Ventana, pagina: i32) {
         let nav = v.global::<Nav>();
         nav.set_ajustes(pagina == 8);
+        if pagina != 8 {
+            v.global::<Tablero>().set_comparando(false);
+        }
         let op = v.global::<Op>();
         op.set_abierto_fraccion(false);
         op.set_abierto_pais(false);
@@ -145,13 +164,217 @@ impl App {
             return self.avisar(v, &e, true);
         }
         if self.editando.get() == Some(id) {
-            // Lo que está en pantalla sigue ahí, como operación nueva sin guardar.
-            self.editando.set(None);
-            *self.base.borrow_mut() = Captura::default();
-            v.global::<Op>().set_guardada(false);
+            self.soltar(v);
         }
         self.refrescar(v);
         self.avisar(v, "Operación borrada", false);
+    }
+
+    /// La operación en pantalla ya no existe en el archivo: sigue ahí, como nueva sin guardar.
+    fn soltar(&self, v: &Ventana) {
+        if self.editando.take().is_some() {
+            *self.base.borrow_mut() = Captura::default();
+            v.global::<Op>().set_guardada(false);
+        }
+    }
+
+    /// La carpeta elegida en Ajustes, o la de descargas.
+    pub fn carpeta(&self) -> PathBuf {
+        self.almacen.borrow().datos.carpeta.clone().unwrap_or_else(|| self.descargas.clone())
+    }
+
+    fn borrar_todo(&self, v: &Ventana) {
+        if let Err(e) = self.almacen.borrow_mut().cambiar(|d| d.operaciones.clear()) {
+            return self.avisar(v, &e, true);
+        }
+        self.soltar(v);
+        self.refrescar(v);
+        self.avisar(v, "Operaciones borradas", false);
+    }
+
+    fn respaldar(&self, v: &Ventana) {
+        let datos = self.almacen.borrow().respaldo();
+        self.avisar_exportado(v, datos.and_then(|d| exportar::escribir(&self.carpeta(), "Respaldo de Tasaria", "json", d)));
+    }
+
+    /// Lee el respaldo y pide permiso para cambiar lo guardado.
+    pub fn pedir_restaurar(&self, v: &Ventana, ruta: &Path) {
+        let datos = match leer_respaldo(ruta) {
+            Ok(d) => d,
+            Err(e) => return self.avisar(v, &e, true),
+        };
+        let cuantas = |n: usize| if n == 1 { "1 operación".into() } else { format!("{n} operaciones") };
+        let pregunta = format!(
+            "El respaldo tiene {}. Reemplaza lo guardado: {}, tus favoritas, los valores iniciales y el importador. Antes se copia lo actual en la carpeta de datos.",
+            cuantas(datos.operaciones.len()),
+            cuantas(self.almacen.borrow().datos.operaciones.len()),
+        );
+        *self.respaldo.borrow_mut() = Some(datos);
+        self.preguntar(v, "¿Restaurar este respaldo?", &pregunta, "Restaurar", Accion::Restaurar);
+    }
+
+    fn restaurar(&self, v: &Ventana) {
+        let Some(datos) = self.respaldo.take() else { return };
+        let intacta = self.editando.get().is_none() && !self.hay_cambios(v);
+        if let Err(e) = self.almacen.borrow_mut().restaurar(datos) {
+            return self.avisar(v, &e, true);
+        }
+        self.soltar(v);
+        if intacta {
+            self.empezar(v);
+        }
+        self.mostrar_ajustes(v);
+        self.refrescar(v);
+        self.avisar(v, "Respaldo restaurado", false);
+    }
+
+    /// Cambia un ajuste. Una operación nueva sin tocar toma los valores nuevos.
+    fn ajustar(&self, v: &Ventana, cambio: impl FnOnce(&mut Datos)) {
+        let intacta = self.editando.get().is_none() && !self.hay_cambios(v);
+        if let Err(e) = self.almacen.borrow_mut().cambiar(cambio) {
+            return self.avisar(v, &e, true);
+        }
+        if intacta {
+            self.empezar(v);
+        }
+    }
+
+    /// Pone en pantalla los ajustes guardados.
+    fn mostrar_ajustes(&self, v: &Ventana) {
+        let t = v.global::<Tablero>();
+        let op = v.global::<Op>();
+        let almacen = self.almacen.borrow();
+        let Iniciales { moneda, incoterm, pais, pagina } = &almacen.datos.iniciales;
+        let lugar = |m: ModelRc<SharedString>, x: &str| m.iter().position(|y| y == x).unwrap_or(0) as i32;
+        t.set_moneda_inicial(lugar(op.get_monedas(), moneda));
+        t.set_incoterm_inicial(lugar(op.get_incoterms(), incoterm));
+        t.set_pais_inicial(lugar(t.get_paises(), pais));
+        t.set_pagina_inicial((*pagina).clamp(0, 3));
+        t.set_importador(modelo(campos_importador().map(|c| {
+            // En Ajustes nada es obligatorio.
+            let mut campo = self.campo_pedimento(c, &almacen.datos.importador);
+            campo.etiqueta = c.etiqueta.into();
+            campo
+        })));
+        t.set_carpeta_propia(almacen.datos.carpeta.is_some());
+        drop(almacen);
+        t.set_carpeta_exportar(self.carpeta().display().to_string().into());
+    }
+
+    fn elegir_iniciales(&self, v: &Ventana) {
+        let (t, op) = (v.global::<Tablero>(), v.global::<Op>());
+        // El primer renglón de cada lista es "sin elegir".
+        let texto = |m: ModelRc<SharedString>, i: i32| {
+            if i > 0 { m.row_data(i as usize).unwrap_or_default().to_string() } else { String::new() }
+        };
+        let iniciales = Iniciales {
+            moneda: texto(op.get_monedas(), t.get_moneda_inicial()),
+            incoterm: texto(op.get_incoterms(), t.get_incoterm_inicial()),
+            pais: texto(t.get_paises(), t.get_pais_inicial()),
+            pagina: t.get_pagina_inicial(),
+        };
+        self.ajustar(v, |d| d.iniciales = iniciales);
+    }
+
+    // ponytail: guarda en cada tecla; si el archivo llega a pesar varios MB, guardar al salir del campo.
+    fn editar_importador(&self, v: &Ventana, i: i32, texto: &str, indice: i32) {
+        let Some(campo) = usize::try_from(i).ok().and_then(|i| campos_importador().nth(i)) else { return };
+        let mut importador = self.almacen.borrow().datos.importador.clone();
+        let campos = v.global::<Tablero>().get_importador();
+        self.anotar(campo, &mut importador, (campos, i as usize), (texto, indice));
+        self.ajustar(v, |d| d.importador = importador);
+    }
+
+    fn elegir_carpeta(&self, v: &Ventana, carpeta: Option<PathBuf>) {
+        if let Err(e) = self.almacen.borrow_mut().cambiar(|d| d.carpeta = carpeta) {
+            return self.avisar(v, &e, true);
+        }
+        self.mostrar_ajustes(v);
+    }
+
+    fn marcar_comparar(&self, v: &Ventana, id: i32) {
+        let mut marcadas = self.marcadas.borrow_mut();
+        if let Some(i) = marcadas.iter().position(|m| *m == id) {
+            marcadas.remove(i);
+        } else if marcadas.len() == 3 {
+            return self.avisar(v, "Puedes comparar hasta 3 operaciones", false);
+        } else {
+            marcadas.push(id);
+        }
+        v.global::<Tablero>().set_marcadas(marcadas.len() as i32);
+        drop(marcadas);
+        // Fila por fila: recrear la lista perdería el desplazamiento.
+        let filas = v.global::<Tablero>().get_operaciones();
+        for (i, mut fila) in filas.iter().enumerate() {
+            if fila.id == id {
+                fila.marcada = !fila.marcada;
+                filas.set_row_data(i, fila);
+            }
+        }
+    }
+
+    /// Las operaciones marcadas, línea por línea. La diferencia es contra la primera.
+    fn comparar(&self, v: &Ventana) {
+        let ops: Vec<Operacion> = self.marcadas.borrow().iter().filter_map(|id| self.operacion(*id)).collect();
+        if ops.len() < 2 {
+            return self.avisar(v, "Marca 2 o 3 operaciones para compararlas", false);
+        }
+        let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}").trim_end().to_string() };
+        let fila_texto = |concepto: &str, dato: &dyn Fn(&Captura) -> String| FilaComparada {
+            concepto: concepto.into(),
+            valores: modelo(ops.iter().map(|o| ValorComparado {
+                texto: Some(dato(&o.captura)).filter(|t| !t.is_empty()).unwrap_or("—".into()).into(),
+                ..Default::default()
+            })),
+            suma: false,
+        };
+        let mut filas = vec![
+            fila_texto("Fracción", &|c| c.fraccion.clone()),
+            fila_texto("País de origen", &|c| c.pais.clone()),
+            fila_texto("Fecha", &|c| c.fecha.clone()),
+            fila_texto("Trato preferencial", &|c| exportar::nombre_tratado(&c.tratado).to_string()),
+            fila_texto("Cantidad", &|c| c.cantidad.clone()),
+            fila_texto("Precio unitario", &|c| junto(&c.precio, &c.moneda)),
+            fila_texto("Tipo de cambio", &|c| c.tipo_cambio.clone()),
+            fila_texto("Incoterm", &|c| c.incoterm.clone()),
+        ];
+
+        let importes = |dato: &dyn Fn(&Operacion) -> Option<Decimal>, concepto: &str, suma| {
+            let primera = dato(&ops[0]);
+            FilaComparada {
+                concepto: concepto.into(),
+                valores: modelo(ops.iter().enumerate().map(|(i, o)| {
+                    let n = dato(o);
+                    let diferencia = match (n, primera) {
+                        (Some(n), Some(p)) if i > 0 => match n.saturating_sub(p) {
+                            d if d.is_zero() => "Igual".into(),
+                            d if d.is_sign_negative() => format!("−{}", pesos(d.abs())),
+                            d => format!("+{}", pesos(d)),
+                        },
+                        _ => String::new(),
+                    };
+                    ValorComparado {
+                        // Con valor en aduana, un renglón vacío es un dato que falta.
+                        texto: match n {
+                            Some(n) => pesos(n).into(),
+                            None if o.total.is_some() => "Falta".into(),
+                            None => "—".into(),
+                        },
+                        diferencia: diferencia.into(),
+                        falta: n.is_none() && o.total.is_some(),
+                    }
+                })),
+                suma,
+            }
+        };
+        for (i, concepto) in exportar::CONCEPTOS.iter().enumerate() {
+            filas.push(importes(&|o| o.renglones[i], concepto, i == 2));
+        }
+        filas.push(importes(&|o| o.total, "Total", true));
+        let t = v.global::<Tablero>();
+        t.set_comparadas(modelo(ops.iter().map(|o| self.fila_op(o))));
+        t.set_comparacion(modelo(filas));
+        t.set_comparando(true);
     }
 
     pub fn es_favorita(&self, fraccion: &str, nico: &str) -> bool {
@@ -190,6 +413,8 @@ impl App {
     /// Cifras y listas que dependen de lo guardado.
     pub fn refrescar(&self, v: &Ventana) {
         let t = v.global::<Tablero>();
+        // La comparación es una foto: con otras operaciones ya no vale.
+        t.set_comparando(false);
         let almacen = self.almacen.borrow();
         let ops = &almacen.datos.operaciones;
 
@@ -200,12 +425,18 @@ impl App {
         t.set_sin_total(cuantas(2).into());
         let suma = sumar(ops.iter().filter(|o| o.estado() == 0).filter_map(|o| o.total));
         t.set_suma_completas(pesos(suma).into());
+        {
+            let mut marcadas = self.marcadas.borrow_mut();
+            marcadas.retain(|id| ops.iter().any(|o| o.id == *id));
+            t.set_marcadas(marcadas.len() as i32);
+        }
 
         let mut recientes: Vec<&Operacion> = ops.iter().collect();
         recientes.sort_by_key(|o| std::cmp::Reverse((o.guardada, o.id)));
         t.set_recientes(modelo(recientes.iter().take(5).map(|o| self.fila_op(o))));
 
         // Solo operaciones con total: sin él, los renglones no están completos.
+        // Un renglón sin dato en alguna es una suma parcial, nunca un cero.
         let con_total: Vec<&Operacion> = ops.iter().filter(|o| o.total.is_some()).collect();
         t.set_desglose(if con_total.is_empty() {
             modelo([])
@@ -213,8 +444,14 @@ impl App {
             barras(
                 (3..9)
                     .map(|i| {
-                        let n = sumar(con_total.iter().filter_map(|o| o.renglones[i]));
-                        (exportar::CONCEPTOS[i].to_string(), n, pesos(n))
+                        let con_dato: Vec<Decimal> = con_total.iter().filter_map(|o| o.renglones[i]).collect();
+                        let n = sumar(con_dato.iter().copied());
+                        let valor = match con_dato.len() {
+                            0 => "Falta".into(),
+                            c if c < con_total.len() => format!("{} parcial", pesos(n)),
+                            _ => pesos(n),
+                        };
+                        (exportar::CONCEPTOS[i].to_string(), n, valor)
                     })
                     .collect(),
             )
@@ -264,6 +501,7 @@ impl App {
             aduana: o.renglones[2].map_or("—".into(), |n| pesos(n).into()),
             total: o.total.map_or("—".into(), |n| pesos(n).into()),
             estado: o.estado(),
+            marcada: self.marcadas.borrow().contains(&o.id),
         }
     }
 
@@ -306,6 +544,7 @@ impl App {
         t.set_sel_tarifa(i);
         let mut fila = self.tarifa.row_data(i.max(0) as usize).unwrap_or_default();
         fila.favorita = self.es_favorita(&fila.fraccion, &fila.nico);
+        t.set_detalle_reglas(self.filas_reglas(&fila.fraccion, &fila.nico));
         t.set_detalle_cuota(self.catalogo.resumen_cuota(&fila.fraccion).into());
         t.set_detalle(fila);
     }
@@ -375,7 +614,7 @@ impl App {
             }
             exportar::csv(&almacen.datos.operaciones)
         };
-        self.avisar_exportado(v, exportar::escribir(&self.carpeta, "Operaciones de Tasaria", "csv", &texto));
+        self.avisar_exportado(v, exportar::escribir(&self.carpeta(), "Operaciones de Tasaria", "csv", &texto));
     }
 
     fn elegir_tema(&self, v: &Ventana, modo: i32) {
@@ -393,6 +632,20 @@ impl App {
         }
     }
 
+    fn elegir_paleta(&self, v: &Ventana, paleta: i32) {
+        v.global::<Tema>().set_paleta(paleta);
+        if let Err(e) = self.almacen.borrow_mut().cambiar(|d| d.paleta = paleta) {
+            self.avisar(v, &e, true);
+        }
+    }
+
+    fn elegir_letra(&self, v: &Ventana, letra: i32) {
+        v.global::<Tema>().set_talla(letra);
+        if let Err(e) = self.almacen.borrow_mut().cambiar(|d| d.letra = letra) {
+            self.avisar(v, &e, true);
+        }
+    }
+
     /// Listas que no cambian mientras la app está abierta.
     fn poner_catalogos(&self, v: &Ventana) {
         let c = &self.catalogo;
@@ -402,6 +655,9 @@ impl App {
         ));
         v.global::<Op>().set_bienes(modelo(
             std::iter::once("Elegir").chain(c.bienes.iter().map(|b| b.nombre.as_str())).map(SharedString::from),
+        ));
+        t.set_paises(modelo(
+            std::iter::once("Ninguno").chain(c.paises.iter().map(String::as_str)).map(SharedString::from),
         ));
         t.set_incoterms(modelo(c.incoterms.iter().zip(&c.incoterms_detalle).map(
             |((codigo, [flete, seguro, otros]), detalle)| FilaIncoterm {
@@ -413,6 +669,7 @@ impl App {
             },
         )));
         let [con_cuota, listado, solo_listado, solo_app] = c.conteo_cuotas();
+        let [tasas, reguladas] = c.conteo_reglas();
         let fila = |nombre: &str, corte: &str, registros: usize, estado: &str, revisar| FilaDato {
             nombre: nombre.into(),
             corte: corte.into(),
@@ -425,35 +682,36 @@ impl App {
             fila("Listado de cuotas compensatorias", "06/01/2026", listado, "Fuente oficial", false),
             fila("Detalle de cuotas compensatorias", "06/01/2026", con_cuota, "Incompleto", true),
             fila("Tasas y cuotas de IEPS", "22/12/2026", c.bienes.len(), "Fuente oficial", false),
-            fila("Tratados", "Sin fecha", c.tratados, "Sin tasas preferenciales", true),
+            fila("Tasas de T-MEC, TLCUEM y TIPAT", "22/06/2026", tasas, "Fuente oficial", false),
+            fila("Permisos y NOM de Economía", "24/11/2026", reguladas, "Solo una dependencia", true),
             fila("Incoterms", "Sin fecha", c.incoterms.len(), "Sin validar", true),
             fila("Países", "Sin fecha", c.paises.len(), "Sin validar", true),
             fila("Aduanas y secciones", "23/11/2026", c.anexo22.aduanas.len() + c.anexo22.aduanas_sin_clave.len(), "Fuente oficial", false),
         ]));
         t.set_pendientes(modelo(
             [
-                "DTA: falta la cuota mínima de 2027.".to_string(),
+                "Permisos y NOM: solo los de la Secretaría de Economía. Faltan Salud, SADER, SEMARNAT, SEDENA y otras.".to_string(),
+                "DTA: falta la cuota mínima de 2027.".into(),
                 format!("Cuotas: {solo_listado} fracciones del listado de la SE no tienen detalle en la app."),
-                "Tratados: la app no aplica tasas preferenciales.".into(),
+                "Tratados: solo T-MEC, TLCUEM y TIPAT. Los demás se capturan.".into(),
                 format!("Cuotas: {solo_app} fracciones de la app no figuran en el listado de la SE."),
                 "IVA, PRV y CNT: falta que un agente aduanal los valide.".into(),
             ]
             .map(SharedString::from),
         ));
         t.set_version(env!("CARGO_PKG_VERSION").into());
-        t.set_carpeta_exportar(self.carpeta.display().to_string().into());
         t.set_ruta_datos(self.almacen.borrow().ruta().display().to_string().into());
         self.buscar_cuotas(v);
         self.buscar_aduanas(v, "");
     }
 }
 
-pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Option<String>), carpeta: PathBuf) {
+pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Option<String>), carpeta: PathBuf) -> Rc<App> {
     let app = Rc::new(App {
         cuotas: catalogo.lista_cuotas(),
         catalogo,
         almacen: RefCell::new(almacen),
-        carpeta,
+        descargas: carpeta,
         seleccion: RefCell::default(),
         filas: Rc::default(),
         liquidacion: RefCell::default(),
@@ -461,6 +719,8 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         editando: Cell::new(None),
         pedimento: RefCell::default(),
         pendiente: Cell::new(None),
+        respaldo: RefCell::default(),
+        marcadas: RefCell::default(),
         tarifa: Rc::default(),
     });
     let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
@@ -517,22 +777,51 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Tablero, on_elegir_tema, |app, v, modo| app.elegir_tema(&v, modo));
     al!(Tablero, on_elegir_quieto, |app, v, quieto| app.elegir_quieto(&v, quieto));
 
-    al!(Cuenta, on_cerrar, |app, v| {
-        v.global::<Cuenta>().set_abierta(false);
-        v.invoke_enfocar();
-        if !app.almacen.borrow().datos.bienvenida
-            && let Err(e) = app.almacen.borrow_mut().cambiar(|d| d.bienvenida = true)
-        {
-            app.avisar(&v, &e, true);
+    al!(Tablero, on_elegir_paleta, |app, v, i| app.elegir_paleta(&v, i));
+    al!(Tablero, on_elegir_letra, |app, v, i| app.elegir_letra(&v, i));
+    al!(Tablero, on_elegir_iniciales, |app, v| app.elegir_iniciales(&v));
+    al!(Tablero, on_editar_importador, |app, v, i, texto, indice| app.editar_importador(&v, i, &texto, indice));
+    al!(Tablero, on_marcar_comparar, |app, v, id| app.marcar_comparar(&v, id));
+    al!(Tablero, on_comparar, |app, v| app.comparar(&v));
+    al!(Tablero, on_respaldar, |app, v| app.respaldar(&v));
+    al!(Tablero, on_restaurar, |app, v| {
+        let (app, debil) = (app.clone(), v.as_weak());
+        let _ = slint::spawn_local(async move {
+            let dialogo = rfd::AsyncFileDialog::new().set_title("Restaurar un respaldo").add_filter("Respaldo de Tasaria", &["json"]);
+            if let (Some(archivo), Some(v)) = (dialogo.pick_file().await, debil.upgrade()) {
+                app.pedir_restaurar(&v, archivo.path());
+            }
+        });
+    });
+    al!(Tablero, on_elegir_carpeta, |app, v| {
+        let (app, debil) = (app.clone(), v.as_weak());
+        let _ = slint::spawn_local(async move {
+            let dialogo = rfd::AsyncFileDialog::new().set_title("Carpeta para los archivos exportados").set_directory(app.carpeta());
+            if let (Some(carpeta), Some(v)) = (dialogo.pick_folder().await, debil.upgrade()) {
+                app.elegir_carpeta(&v, Some(carpeta.path().to_path_buf()));
+            }
+        });
+    });
+    al!(Tablero, on_usar_descargas, |app, v| app.elegir_carpeta(&v, None));
+    al!(Tablero, on_abrir_datos, |app, v| {
+        let ruta = app.almacen.borrow().ruta().parent().map(Path::to_path_buf).unwrap_or_default();
+        if let Err(e) = abrir_carpeta(&ruta) {
+            app.avisar(&v, &format!("No se pudo abrir la carpeta: {e}"), true);
         }
     });
-    al!(Cuenta, on_pedir_borrar, |app, v| {
-        let texto = "Se borran tu nombre, tu correo y tus sesiones. Las operaciones de este equipo se conservan.";
-        app.preguntar(&v, "¿Borrar tu cuenta?", texto, "Enviar correo de confirmación", Accion::BorrarCuenta);
+    al!(Tablero, on_borrar_todo, |app, v| {
+        let n = app.almacen.borrow().datos.operaciones.len();
+        if n == 0 {
+            return app.avisar(&v, "No hay operaciones que borrar", false);
+        }
+        let titulo = if n == 1 { "¿Borrar tu operación?".into() } else { format!("¿Borrar tus {n} operaciones?") };
+        let texto = "No se puede deshacer. Los respaldos y los archivos exportados no se borran.";
+        app.preguntar(&v, &titulo, texto, "Borrar todo", Accion::BorrarTodo);
     });
 
     al!(Aviso, on_cancelar, |app, v| {
         app.pendiente.set(None);
+        app.respaldo.take();
         v.global::<Aviso>().set_abierto(false);
     });
     al!(Aviso, on_confirmar, |app, v| {
@@ -552,20 +841,39 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     });
 
     app.poner_catalogos(v);
-    let (tema, quieto) = {
-        let a = app.almacen.borrow();
-        (a.datos.tema, a.datos.quieto)
+    let (tema, quieto, paleta, letra, pagina) = {
+        let d = &app.almacen.borrow().datos;
+        (d.tema, d.quieto, d.paleta, d.letra, d.iniciales.pagina.clamp(0, 3))
     };
     t.set_tema(tema);
     t.set_quieto(quieto);
     v.global::<Tema>().set_quieto(quieto);
+    v.global::<Tema>().set_paleta(paleta.clamp(0, 4));
+    v.global::<Tema>().set_talla(letra.clamp(0, 2));
     if tema != 0 {
         v.global::<Tema>().invoke_elegir(tema);
     }
-    app.mostrar_pedimento(v);
-    app.calcular(v);
+    app.mostrar_ajustes(v);
+    app.empezar(v);
     app.refrescar(v);
+    if pagina != 0 {
+        app.ir(v, pagina);
+    }
     if let Some(e) = error {
         app.avisar(v, &e, true);
     }
+    app
+}
+
+/// Abre una carpeta en el administrador de archivos del sistema.
+fn abrir_carpeta(ruta: &Path) -> std::io::Result<()> {
+    let programa = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::fs::create_dir_all(ruta)?;
+    std::process::Command::new(programa).arg(ruta).spawn().map(|_| ())
 }

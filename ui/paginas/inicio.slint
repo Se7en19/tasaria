@@ -10,13 +10,13 @@ component Seccion inherits Caja {
     callback seguir();
     VerticalLayout {
         HorizontalLayout {
-            height: 48px;
+            height: 48px * Tema.letra;
             padding-left: 16px;
             padding-right: 6px;
             Text {
                 text: root.titulo;
                 color: Tema.texto;
-                font-size: 15px;
+                font-size: 15px * Tema.letra;
                 font-weight: 600;
                 horizontal-stretch: 1;
                 vertical-alignment: center;
@@ -43,8 +43,8 @@ component Barras inherits VerticalLayout {
         accessible-label: barra.nombre + " " + barra.valor;
         HorizontalLayout {
             spacing: 8px;
-            Celda { text: barra.nombre; font-size: 13px; horizontal-stretch: 1; }
-            Celda { text: barra.valor; font-size: 13px; font-weight: 500; }
+            Celda { text: barra.nombre; font-size: 13px * Tema.letra; horizontal-stretch: 1; }
+            Celda { text: barra.valor; font-size: 13px * Tema.letra; font-weight: 500; }
         }
         pista := Rectangle {
             height: 6px;
@@ -63,8 +63,8 @@ component Barras inherits VerticalLayout {
 export component Inicio inherits Rectangle {
     property <bool> hay: Tablero.recientes.length > 0;
     property <bool> compacto: true;
-    changed width => { self.compacto = self.width < 940px; }
-    init => { self.compacto = self.width < 940px; }
+    changed width => { self.compacto = self.width < 940px * Tema.letra; }
+    init => { self.compacto = self.width < 940px * Tema.letra; }
     ScrollView {
         VerticalLayout {
             padding: 24px;
@@ -73,7 +73,7 @@ export component Inicio inherits Rectangle {
             alignment: start;
             HorizontalLayout {
                 spacing: 12px;
-                height: 48px;
+                height: 48px * Tema.letra;
                 Titulo { texto: "Inicio"; }
                 VerticalLayout {
                     alignment: center;
@@ -93,7 +93,7 @@ export component Inicio inherits Rectangle {
                     valor: Tablero.suma-completas;
                     nota: "Suma de operaciones completas";
                     icono: @image-url("../iconos/calculator.svg");
-                    preferred-width: 260px;
+                    preferred-width: 260px * Tema.letra;
                 }
                 Cifra {
                     titulo: "Operaciones";
@@ -123,7 +123,7 @@ export component Inicio inherits Rectangle {
                     enlace: root.hay ? "Ver todas" : "";
                     seguir => { Nav.ir(1); }
                     horizontal-stretch: 2;
-                    preferred-width: 560px;
+                    preferred-width: 560px * Tema.letra;
                     min-height: 300px;
                     if !root.hay: VerticalLayout {
                         alignment: center;
@@ -150,10 +150,10 @@ export component Inicio inherits Rectangle {
                                     alignment: center;
                                     horizontal-stretch: 1;
                                     Celda { text: fila.nombre; }
-                                    Celda { text: fila.detalle; color: Tema.tenue; font-size: 12px; }
+                                    Celda { text: fila.detalle; color: Tema.tenue; font-size: 12px * Tema.letra; }
                                 }
-                                if !root.compacto: Celda { text: fila.origen; color: Tema.texto-2; width: 96px; font-size: 13px; }
-                                Celda { text: fila.total; width: 120px; horizontal-alignment: right; font-weight: 500; }
+                                if !root.compacto: Celda { text: fila.origen; color: Tema.texto-2; width: 96px * Tema.letra; font-size: 13px * Tema.letra; }
+                                Celda { text: fila.total; width: 120px * Tema.letra; horizontal-alignment: right; font-weight: 500; }
                             }
                         }
                     }
@@ -161,7 +161,7 @@ export component Inicio inherits Rectangle {
                 Seccion {
                     titulo: "Desglose de contribuciones";
                     horizontal-stretch: 1;
-                    preferred-width: 320px;
+                    preferred-width: 320px * Tema.letra;
                     if Tablero.desglose.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
                     if Tablero.desglose.length > 0: Barras { datos: Tablero.desglose; }
                 }
@@ -173,7 +173,7 @@ export component Inicio inherits Rectangle {
                     enlace: Tablero.favoritas.length > 0 ? "Ver todas" : "";
                     seguir => { Nav.ir(6); }
                     horizontal-stretch: 1;
-                    preferred-width: 280px;
+                    preferred-width: 280px * Tema.letra;
                     min-height: 180px;
                     if Tablero.favoritas.length == 0: Vacio { texto: "Marca fracciones con la estrella en Tarifa"; }
                     if Tablero.favoritas.length > 0: VerticalLayout {
@@ -186,10 +186,10 @@ export component Inicio inherits Rectangle {
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
-                                        Celda { text: fila.fraccion + "  " + fila.nico; font-family: "IBM Plex Mono"; font-size: 13px; }
-                                        Celda { text: fila.descripcion; color: Tema.tenue; font-size: 12px; }
+                                        Celda { text: fila.fraccion + "  " + fila.nico; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                                        Celda { text: fila.descripcion; color: Tema.tenue; font-size: 12px * Tema.letra; }
                                     }
-                                    Celda { text: fila.igi; font-size: 13px; }
+                                    Celda { text: fila.igi; font-size: 13px * Tema.letra; }
                                 }
                             }
                         }
@@ -198,7 +198,7 @@ export component Inicio inherits Rectangle {
                 Seccion {
                     titulo: "Por país de origen";
                     horizontal-stretch: 1;
-                    preferred-width: 280px;
+                    preferred-width: 280px * Tema.letra;
                     if Tablero.origenes.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
                     if Tablero.origenes.length > 0: Barras { datos: Tablero.origenes; }
                 }
@@ -207,7 +207,7 @@ export component Inicio inherits Rectangle {
                     enlace: "Ver datos";
                     seguir => { Nav.ir(7); }
                     horizontal-stretch: 1;
-                    preferred-width: 280px;
+                    preferred-width: 280px * Tema.letra;
                     VerticalLayout {
                         padding: 16px;
                         spacing: 12px;

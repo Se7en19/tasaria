@@ -7,8 +7,10 @@ Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia
 
 ## Lo que no hace
 
-- No aplica tasas preferenciales de tratados.
-- No incluye regulaciones y restricciones no arancelarias (RRNA) ni NOM.
+- Solo tiene tasas preferenciales del T-MEC, del TLCUEM y del TIPAT. Con otro tratado, captura el IGI.
+- No comprueba el origen ni la certificación. Tú decides si tu mercancía cumple.
+- No calcula cupos ni tasas preferenciales mixtas o específicas. En esos casos dice «Falta».
+- Solo incluye los permisos, avisos y NOM de la Secretaría de Economía. Faltan Salud, SADER, SEMARNAT, SEDENA y las demás dependencias.
 - No decide si tu mercancía causa IEPS. Tú eliges el bien gravado y la app lo calcula.
 - No calcula el IEPS de gasolinas y diésel.
 - No aplica el estímulo de IVA de la región fronteriza.
@@ -20,6 +22,7 @@ Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia
 
 - La cuota mínima del DTA de 2027. La app solo tiene la de 2026.
 - Las tasas y cuotas de IEPS, tomadas de la ley y del acuerdo del 22/12/2026.
+- Las tasas preferenciales y las NOM, extraídas por programa de los textos del DOF.
 - Los importes de prevalidación y contraprestación, que no tienen fuente citada.
 - La tasa única de 16 % de IVA.
 - Los catálogos de Incoterms y países.

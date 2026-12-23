@@ -1,24 +1,62 @@
 // Controles base. Colores y medidas de DESIGN.md.
 import { Palette, ComboBox } from "std-widgets.slint";
 
+// Lo que cambia entre temas de color. Textos, avisos y errores son iguales en todos.
+struct Colores {
+    lienzo: color,
+    lateral: color,
+    seleccion: color,
+    aqui: color,
+    linea: color,
+    acento: color,
+    acento-encima: color,
+    sobre-acento: color,
+    tinta: color,
+}
+
 export global Tema {
+    // Con otro tema, mide el contraste: todo texto pide 4.5 a 1 o más.
+    out property <[string]> nombres: ["Añil", "Bosque", "Petróleo", "Ciruela", "Grafito"];
+    in-out property <int> paleta;
+    property <[Colores]> claros: [
+        { lienzo: #F5F5F4, lateral: #ECECEB, seleccion: #EEF0F6, aqui: #FFFFFF, linea: #E4E4E3, acento: #1E3FA8, acento-encima: #17327F, sobre-acento: #FFFFFF, tinta: #111728 },
+        { lienzo: #F4F5F2, lateral: #EAECE7, seleccion: #EAF2EC, aqui: #FFFFFF, linea: #E1E5DF, acento: #1F6A45, acento-encima: #174F33, sobre-acento: #FFFFFF, tinta: #10231A },
+        { lienzo: #F3F5F5, lateral: #E8ECED, seleccion: #E7F1F3, aqui: #FFFFFF, linea: #DFE4E5, acento: #0D6172, acento-encima: #094A57, sobre-acento: #FFFFFF, tinta: #0D2229 },
+        { lienzo: #F5F4F5, lateral: #ECEAED, seleccion: #F3EDF5, aqui: #FFFFFF, linea: #E5E2E6, acento: #6D3585, acento-encima: #532766, sobre-acento: #FFFFFF, tinta: #211429 },
+        { lienzo: #F5F5F5, lateral: #EBEBEB, seleccion: #EEEEEF, aqui: #FFFFFF, linea: #E3E3E3, acento: #3A3E46, acento-encima: #23262B, sobre-acento: #FFFFFF, tinta: #1A1C20 },
+    ];
+    property <[Colores]> oscuros: [
+        { lienzo: #0F1012, lateral: #15161A, seleccion: #232838, aqui: #2B3042, linea: #2A2C32, acento: #9DB4FF, acento-encima: #B7C8FF, sobre-acento: #0B1230, tinta: #1C2338 },
+        { lienzo: #0E110F, lateral: #141816, seleccion: #1F2D25, aqui: #25352B, linea: #29302C, acento: #8FD0A9, acento-encima: #AEE0C2, sobre-acento: #08200F, tinta: #17281F },
+        { lienzo: #0E1112, lateral: #14181A, seleccion: #1D2C31, aqui: #213339, linea: #282F32, acento: #86CBDB, acento-encima: #A8DDE9, sobre-acento: #062027, tinta: #152930 },
+        { lienzo: #110F12, lateral: #18151A, seleccion: #2C2433, aqui: #382E41, linea: #302B34, acento: #D3AEE6, acento-encima: #E2C7F0, sobre-acento: #210F2B, tinta: #2A1C33 },
+        { lienzo: #101011, lateral: #171719, seleccion: #26272A, aqui: #2F3034, linea: #2D2E31, acento: #C9CCD3, acento-encima: #E0E2E7, sobre-acento: #17181B, tinta: #24262A },
+    ];
+    property <Colores> c: oscuro ? oscuros[paleta] : claros[paleta];
+    // El acento de cada tema, para la muestra de Ajustes.
+    public pure function muestra(i: int) -> color { oscuro ? oscuros[i].acento : claros[i].acento }
+
+    // Tamaño del texto: 0 normal, 1 grande, 2 muy grande. Multiplica letra, alturas y columnas.
+    in-out property <int> talla;
+    out property <float> letra: talla == 2 ? 1.25 : talla == 1 ? 1.12 : 1;
+
     // El fondo de los controles estándar solo es oscuro en el tema oscuro.
     out property <bool> oscuro: Palette.background.red < 128;
-    out property <color> lienzo: oscuro ? #0F1012 : #F5F5F4;
-    out property <color> lateral: oscuro ? #15161A : #ECECEB;
+    out property <color> lienzo: c.lienzo;
+    out property <color> lateral: c.lateral;
     out property <color> encima: oscuro ? #FFFFFF0F : #1117280D;
     out property <color> superficie: oscuro ? #17181C : #FFFFFF;
-    out property <color> seleccion: oscuro ? #232838 : #EEF0F6;
+    out property <color> seleccion: c.seleccion;
     out property <color> texto: oscuro ? #ECEDEF : #14161A;
     out property <color> texto-2: oscuro ? #B4B7BE : #4B4F57;
     out property <color> tenue: oscuro ? #989CA5 : #63676F;
-    out property <color> linea: oscuro ? #2A2C32 : #E4E4E3;
+    out property <color> aqui: c.aqui;
+    out property <color> linea: c.linea;
     out property <color> borde: oscuro ? #747881 : #858890;
-    out property <color> acento: oscuro ? #9DB4FF : #1E3FA8;
-    out property <color> acento-encima: oscuro ? #B7C8FF : #17327F;
-    out property <color> sobre-acento: oscuro ? #0B1230 : #FFFFFF;
-    out property <color> tinta: oscuro ? #1C2338 : #111728;
-    out property <color> tinta-alta: oscuro ? #29324F : #1F2740;
+    out property <color> acento: c.acento;
+    out property <color> acento-encima: c.acento-encima;
+    out property <color> sobre-acento: c.sobre-acento;
+    out property <color> tinta: c.tinta;
     out property <color> sobre-tinta: oscuro ? #F4F5F8 : #F4F5F8;
     out property <color> sobre-tinta-tenue: oscuro ? #A9B0C3 : #A9B0C3;
     out property <color> aviso: oscuro ? #E5B062 : #8A4B00;
@@ -41,17 +79,19 @@ export global Tema {
 export global Foco {
     in-out property <length> x;
     in-out property <length> y;
+    // Último botón enfocado; solo lo sigue la ventana de Ajustes.
+    in-out property <length> boton-y;
 }
 
 export component Etiqueta inherits Text {
     color: Tema.texto;
-    font-size: 13px;
+    font-size: 13px * Tema.letra;
     font-weight: 500;
 }
 
 export component Nota inherits Text {
     color: Tema.tenue;
-    font-size: 12px;
+    font-size: 12px * Tema.letra;
     wrap: word-wrap;
 }
 
@@ -64,7 +104,7 @@ export component Panel inherits Rectangle {
     VerticalLayout {
         padding: 24px;
         spacing: 16px;
-        Text { text: root.titulo; color: Tema.texto; font-size: 15px; font-weight: 600; }
+        Text { text: root.titulo; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; }
         @children
     }
 }
@@ -78,8 +118,8 @@ export component Lista inherits Rectangle {
     // Dentro de un campo: sin borde propio hasta que recibe el foco.
     in property <bool> dentro;
     callback selected();
-    height: 36px;
-    min-width: 92px;
+    height: 36px * Tema.letra;
+    min-width: 92px * Tema.letra;
     border-radius: 8px;
     background: root.dentro ? transparent : Tema.superficie;
     border-width: caja.has-focus ? 2px : root.dentro ? 0px : 1px;
@@ -91,7 +131,7 @@ export component Lista inherits Rectangle {
         Text {
             text: root.model[root.current-index];
             color: root.current-index == 0 ? Tema.texto-2 : Tema.texto;
-            font-size: 14px;
+            font-size: 14px * Tema.letra;
             horizontal-stretch: 1;
             vertical-alignment: center;
             overflow: elide;
@@ -133,13 +173,10 @@ export component Campo inherits VerticalLayout {
     in property <string> error;
     in property <bool> numerico;
     in property <bool> habilitado: true;
-    // Oculta lo escrito y ofrece un botón para verlo.
-    in property <bool> secreto;
-    property <bool> a-la-vista;
     // Con monedas, el campo lleva la lista al final, tras una división.
     in property <[string]> monedas;
     in-out property <int> moneda;
-    in property <length> ancho: 180px;
+    in property <length> ancho: 180px * Tema.letra;
     in-out property <string> texto <=> entrada.text;
     out property <bool> enfocado: entrada.has-focus;
     out property <length> caja-x: caja.absolute-position.x;
@@ -161,10 +198,10 @@ export component Campo inherits VerticalLayout {
     caja := Rectangle {
         min-width: root.ancho;
         preferred-width: root.ancho;
-        height: 36px;
+        height: 36px * Tema.letra;
         border-radius: 8px;
         background: root.habilitado ? Tema.superficie : Tema.lienzo;
-        border-width: entrada.has-focus ? 2px : 1px;
+        border-width: (entrada.has-focus ? 2px : 1px) * Tema.letra;
         border-color: root.error != "" ? Tema.error : entrada.has-focus ? Tema.acento : Tema.borde;
         FocusScope {
             focus-on-tab-navigation: false;
@@ -175,20 +212,19 @@ export component Campo inherits VerticalLayout {
                 width: parent.width - 24px;
                 text: root.marcador;
                 color: Tema.tenue;
-                font-size: 14px;
+                font-size: 14px * Tema.letra;
                 vertical-alignment: center;
                 overflow: elide;
             }
             HorizontalLayout {
                 padding-left: 12px;
-                padding-right: root.monedas.length > 0 || root.secreto ? 0px : 12px;
+                padding-right: root.monedas.length > 0 ? 0px : 12px;
                 spacing: 8px;
                 entrada := TextInput {
                     horizontal-stretch: 1;
                     color: Tema.acento;
-                    font-size: 14px;
+                    font-size: 14px * Tema.letra;
                     single-line: true;
-                    input-type: root.secreto && !root.a-la-vista ? InputType.password : InputType.text;
                     enabled: root.habilitado;
                     vertical-alignment: center;
                     horizontal-alignment: root.numerico ? right : left;
@@ -207,33 +243,8 @@ export component Campo inherits VerticalLayout {
                 if root.sufijo != "": Text {
                     text: root.sufijo;
                     color: Tema.tenue;
-                    font-size: 13px;
+                    font-size: 13px * Tema.letra;
                     vertical-alignment: center;
-                }
-                if root.secreto: Rectangle {
-                    width: 36px;
-                    border-radius: 8px;
-                    border-width: ver.has-focus ? 2px : 0px;
-                    border-color: Tema.acento;
-                    Image {
-                        width: 16px;
-                        height: 16px;
-                        source: root.a-la-vista ? @image-url("iconos/eye-off.svg") : @image-url("iconos/eye.svg");
-                        colorize: toque-ver.has-hover ? Tema.texto : Tema.texto-2;
-                    }
-                    ver := FocusScope {
-                        accessible-role: button;
-                        accessible-label: root.a-la-vista ? "Ocultar la contraseña" : "Ver la contraseña";
-                        accessible-action-default => { root.a-la-vista = !root.a-la-vista; }
-                        key-pressed(e) => {
-                            if (e.text == Key.Return || e.text == " ") { root.a-la-vista = !root.a-la-vista; return accept; }
-                            reject
-                        }
-                        toque-ver := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.a-la-vista = !root.a-la-vista; }
-                        }
-                    }
                 }
                 if root.monedas.length > 0: HorizontalLayout {
                     VerticalLayout {
@@ -244,7 +255,7 @@ export component Campo inherits VerticalLayout {
                     Lista {
                         nombre: "Moneda de " + root.accesible;
                         dentro: true;
-                        width: 108px;
+                        width: 108px * Tema.letra;
                         model: root.monedas;
                         current-index <=> root.moneda;
                         selected => { root.moneda-elegida(); }
@@ -257,7 +268,7 @@ export component Campo inherits VerticalLayout {
         preferred-width: root.ancho;
         text: root.error;
         color: Tema.error;
-        font-size: 12px;
+        font-size: 12px * Tema.letra;
         wrap: word-wrap;
     }
 }
@@ -289,13 +300,15 @@ export component Renglon inherits Rectangle {
     in-out property <string> cantidad;
     callback activado();
     callback capturado();
+    // Cambió la opción, no el importe.
+    callback elegido();
 
     VerticalLayout {
         if root.subtotal: Rectangle { height: 1px; background: Tema.tinta; }
         cabeza := Rectangle {
-            height: 36px;
+            height: 36px * Tema.letra;
             background: root.abierto ? Tema.seleccion : transparent;
-            border-width: foco.has-focus ? 2px : 0px;
+            border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
             border-color: Tema.acento;
             border-radius: 4px;
             HorizontalLayout {
@@ -303,18 +316,18 @@ export component Renglon inherits Rectangle {
                 padding-right: 8px;
                 spacing: 8px;
                 Text {
-                    width: 20px;
+                    width: 20px * Tema.letra;
                     text: root.numero;
                     color: Tema.tenue;
                     font-family: "IBM Plex Mono";
-                    font-size: 13px;
+                    font-size: 13px * Tema.letra;
                     vertical-alignment: center;
                 }
                 Text {
                     horizontal-stretch: 1;
                     text: root.concepto;
                     color: Tema.texto;
-                    font-size: 14px;
+                    font-size: 14px * Tema.letra;
                     font-weight: root.subtotal ? 500 : 400;
                     vertical-alignment: center;
                     overflow: elide;
@@ -322,13 +335,13 @@ export component Renglon inherits Rectangle {
                 if root.dato.parcial: Text {
                     text: "parcial";
                     color: Tema.aviso;
-                    font-size: 12px;
+                    font-size: 12px * Tema.letra;
                     vertical-alignment: center;
                 }
                 Text {
                     text: root.dato.importe;
                     color: root.dato.falta ? Tema.aviso : root.dato.capturado ? Tema.acento : Tema.texto;
-                    font-size: 14px;
+                    font-size: 14px * Tema.letra;
                     font-weight: root.dato.falta || root.subtotal ? 500 : 400;
                     vertical-alignment: center;
                     horizontal-alignment: right;
@@ -360,12 +373,12 @@ export component Renglon inherits Rectangle {
                     model: root.opciones;
                     current-index <=> root.opcion;
                     // El importe escrito tendría prioridad sobre lo que se acaba de elegir.
-                    selected => { root.cantidad = ""; root.captura = ""; root.capturado(); }
+                    selected => { root.cantidad = ""; root.captura = ""; root.elegido(); root.capturado(); }
                 }
             }
             if root.unidad != "": Campo {
                 etiqueta: "Cantidad en " + root.unidad;
-                ancho: 180px;
+                ancho: 180px * Tema.letra;
                 numerico: true;
                 error: root.error-cantidad;
                 texto <=> root.cantidad;
@@ -373,7 +386,7 @@ export component Renglon inherits Rectangle {
             }
             if root.capturable: Campo {
                 etiqueta: "Importe en pesos";
-                ancho: 180px;
+                ancho: 180px * Tema.letra;
                 numerico: true;
                 error: root.error;
                 texto <=> root.captura;

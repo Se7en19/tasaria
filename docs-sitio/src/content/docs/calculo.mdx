@@ -5,6 +5,7 @@ head:
   - tag: title
     content: "Cómo se calculan IGI, DTA e IVA de una importación | Tasaria"
 ---
+import Captura from '../../components/Captura.astro';
 import Renglon from '../../components/Renglon.astro';
 
 Los números entre paréntesis son los renglones de la liquidación. El ejemplo usa datos inventados: 1000 kg de la fracción `7304.19.01`, de China, en FOB. No es un caso validado por un agente aduanal.
@@ -33,7 +34,16 @@ Es la base del IGI, la cuota compensatoria y el DTA. Si a los incrementables les
 
 <Renglon n={4} />
 
-Es el impuesto general de importación. La app aplica la tasa general. No aplica tasas preferenciales de tratados. Si tu mercancía tiene trato preferencial, captura el importe del IGI.
+Es el impuesto general de importación. La app aplica la tasa general.
+
+Si el país de origen tiene T-MEC, TLCUEM o TIPAT, el renglón ofrece un **trato preferencial**. La app nunca lo aplica sola, porque exige una certificación de origen válida que tú debes tener.
+
+1. Abre el renglón 4.
+2. Elige el tratado.
+
+<Captura pagina="trato" alt="El renglón del IGI con trato preferencial T-MEC y tasa de 0 %" />
+
+Si la tasa preferencial es mayor que la general, usa la general. Si la fracción tiene cupo o una tasa que la app no puede leer, dice «Falta» y capturas el importe.
 
 Cuando el arancel no es un porcentaje simple, el renglón dice «Falta» y muestra el texto de la tarifa. Si la importación está prohibida, no hay total.
 
@@ -66,6 +76,8 @@ Si la mercancía no causa IEPS o está exenta, escribe `0`. Para gasolinas y di�
 Es el derecho de trámite aduanero. Es el 8 al millar del valor en aduana, con una cuota mínima. El importe se ajusta a pesos: hasta 50 centavos baja y más de 50 sube.
 
 La app conoce la cuota mínima de 2026. Con fecha de 2027, calcula el renglón solo si el 8 al millar llega a $924, el doble del mínimo de 2026. En los demás casos pide el importe. Si la operación está exenta, escribe `0`.
+
+El trato preferencial también cambia este renglón. Con T-MEC, el DTA es cero (regla 5.1.4 de las RGCE). Con TLCUEM o TIPAT, es la cuota fija de $462 en 2026 (art. 49, fracción IV, LFD y regla 5.1.5).
 
 ## 8. IVA
 

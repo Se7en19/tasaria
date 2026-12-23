@@ -3,10 +3,10 @@
 //! Los datos son de ejemplo y viven en una carpeta temporal.
 use crate::almacen::{Almacen, pruebas::Carpeta};
 use crate::pruebas::{captura_regresion, escribe};
-use crate::{Aviso, Catalogo, Cuenta, Nav, Op, Tablero, Ventana, app};
+use crate::{Aviso, Catalogo, Nav, Op, Tablero, Tema, Ventana, app};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
-use slint::{ComponentHandle, Rgb8Pixel};
+use slint::{ComponentHandle, Model, Rgb8Pixel};
 use std::{cell::Cell, io::Write, rc::Rc, time::Duration};
 
 /// Plataforma con reloj propio: cada cuadro dura lo mismo, sin importar cuánto tarde en dibujarse.
@@ -105,7 +105,7 @@ impl Estudio {
             op.set_precio(precio.into());
             op.set_moneda(if precio.is_empty() { 0 } else { 1 });
             op.set_tipo_cambio(if precio.is_empty() { "" } else { "17.2450" }.into());
-            op.set_incoterm(slint::Model::iter(&op.get_incoterms()).position(|i| i == incoterm).unwrap_or(0) as i32);
+            op.set_incoterm(op.get_incoterms().iter().position(|i| i == incoterm).unwrap_or(0) as i32);
             let [flete, seguro, otros] = gastos;
             op.set_flete(flete.into());
             op.set_seguro(seguro.into());
@@ -141,7 +141,6 @@ fn captura() {
     let escala: f32 = std::env::var("TASARIA_ESCALA").ok().and_then(|e| e.parse().ok()).unwrap_or(1.0);
     let real = |n: u32| (n as f32 * escala) as u32;
     let mut e = Estudio::nuevo(real(1280), real(800), escala);
-    e.v.global::<Cuenta>().set_sitio("https://ejemplo.mx/".into());
     e.v.global::<Nav>().invoke_ir(0);
     e.guarda(&carpeta, "inicio-vacio");
     e.ejemplos();
@@ -175,6 +174,10 @@ fn captura() {
         op.set_activo(6);
         e.v.global::<Nav>().invoke_ir(2);
         e.guarda(&carpeta, &format!("ieps-{sufijo}"));
+        // Trato preferencial en el renglón del IGI.
+        trato(&e, "Canadá", 1);
+        e.guarda(&carpeta, &format!("trato-{sufijo}"));
+        trato(&e, "China", 0);
         let op = e.v.global::<Op>();
         op.set_ver_pedimento(true);
         op.invoke_editar_pedimento(0, 1, "ABC".into(), 0);
@@ -183,10 +186,31 @@ fn captura() {
         e.v.global::<Op>().invoke_nueva();
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));
         e.v.global::<Aviso>().invoke_confirmar();
-        e.v.global::<Cuenta>().set_abierta(true);
-        e.esperar(30);
-        e.guarda(&carpeta, &format!("acceso-{sufijo}"));
-        e.v.global::<Cuenta>().set_abierta(false);
+        let t = e.v.global::<Tablero>();
+        let ids: Vec<i32> = t.get_operaciones().iter().map(|o| o.id).collect();
+        for i in [4, 2, 0] {
+            t.invoke_marcar_comparar(ids[i]);
+        }
+        e.v.global::<Nav>().invoke_ir(1);
+        e.guarda(&carpeta, &format!("marcadas-{sufijo}"));
+        e.v.global::<Tablero>().invoke_comparar();
+        e.guarda(&carpeta, &format!("comparar-{sufijo}"));
+        for i in [4, 2, 0] {
+            e.v.global::<Tablero>().invoke_marcar_comparar(ids[i]);
+        }
+        e.v.global::<Nav>().invoke_ir(8);
+        for (i, seccion) in SECCIONES.iter().enumerate() {
+            e.v.global::<Nav>().set_seccion(i as i32);
+            e.guarda(&carpeta, &format!("ajustes-{seccion}-{sufijo}"));
+        }
+        e.v.global::<Nav>().set_ajustes(false);
+        // Los otros temas de color, en la pantalla con más elementos.
+        e.v.global::<Nav>().invoke_ir(1);
+        for color in 1..5 {
+            e.v.global::<Tema>().set_paleta(color);
+            e.guarda(&carpeta, &format!("color{color}-{sufijo}"));
+        }
+        e.v.global::<Tema>().set_paleta(0);
     }
     e.medir(real(900), real(600));
     for (i, pagina) in paginas.iter().enumerate() {
@@ -197,29 +221,34 @@ fn captura() {
     e.v.global::<Nav>().invoke_ir(2);
     op.set_ver_pedimento(true);
     e.guarda(&carpeta, "pedimento-angosta");
-    // Con sesión abierta, y el formulario más alto con todos sus errores.
-    let c = e.v.global::<Cuenta>();
-    c.set_disponible(true);
-    c.set_registro(true);
-    c.set_activa(true);
-    c.set_de_nombre("Ana Prueba".into());
-    c.set_de_correo("ana@prueba.mx".into());
-    let nav = e.v.global::<Nav>();
-    nav.invoke_ir(8);
-    for (i, seccion) in ["cuenta", "operaciones", "acerca"].iter().enumerate() {
-        e.v.global::<Nav>().set_seccion(i as i32 + 1);
-        e.guarda(&carpeta, &format!("ajustes-{seccion}"));
+    e.v.global::<Op>().set_ver_pedimento(false);
+    // El texto más grande, en la ventana mínima y en la normal.
+    e.v.global::<Tema>().set_talla(2);
+    for (ancho, alto, sufijo) in [(1125, 600, "mayor-angosta"), (1280, 800, "mayor")] {
+        e.medir(real(ancho), real(alto));
+        for (i, pagina) in paginas.iter().enumerate() {
+            e.v.global::<Nav>().invoke_ir(i as i32);
+            e.guarda(&carpeta, &format!("{pagina}-{sufijo}"));
+        }
+        for (i, seccion) in SECCIONES.iter().enumerate() {
+            e.v.global::<Nav>().set_seccion(i as i32);
+            e.guarda(&carpeta, &format!("ajustes-{seccion}-{sufijo}"));
+        }
+        e.v.global::<Nav>().set_ajustes(false);
     }
-    let c = e.v.global::<Cuenta>();
-    c.set_modo(1);
-    c.set_error_nombre("Escribe tu nombre.".into());
-    c.set_error_correo("Escribe un correo completo.".into());
-    c.set_error_contrasena("Usa 12 caracteres o más.".into());
-    c.set_error("No hay conexión con el servidor de cuentas. Puedes seguir sin cuenta.".into());
-    c.set_abierta(true);
-    e.esperar(30);
-    e.guarda(&carpeta, "acceso-errores");
 }
+
+fn trato(e: &Estudio, pais: &str, tratado: i32) {
+    let op = e.v.global::<Op>();
+    op.set_pais(pais.into());
+    op.invoke_buscar_pais(pais.into());
+    op.invoke_usar_pais(0);
+    op.set_tratado(tratado);
+    op.invoke_calcular();
+    op.set_activo(4);
+}
+
+const SECCIONES: [&str; 5] = ["apariencia", "iniciales", "importador", "archivos", "acerca"];
 
 /// Graba un recorrido: TASARIA_VIDEO=archivo.mp4 cargo test --release video (necesita ffmpeg)
 #[test]

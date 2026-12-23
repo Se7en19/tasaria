@@ -3,10 +3,13 @@ use crate::almacen::{Captura, Operacion};
 use crate::app::{Accion, App};
 use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
 use crate::pedimento::{self, Tipo};
-use crate::{CampoPedimento, Fila, GrupoPedimento, Linea, Op, Ventana, exportar};
+use crate::{CampoPedimento, Fila, FilaRegla, GrupoPedimento, Linea, Op, Ventana, exportar};
 use rust_decimal::Decimal;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    collections::BTreeMap,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 /// Lee un número del formulario. `positivo` rechaza el cero.
 fn leer(texto: SharedString, positivo: bool) -> (Option<Decimal>, SharedString) {
@@ -117,8 +120,9 @@ impl App {
             capturas.iter().map(|c| c.1.clone()).collect::<Vec<_>>(),
         )));
 
+        let tratado = self.tratado(&op, sel.pais.as_deref());
         Entrada {
-            mercancia: sel.fraccion.map(|i| self.catalogo.mercancia(i, sel.pais.as_deref())),
+            mercancia: sel.fraccion.map(|i| self.catalogo.mercancia(i, sel.pais.as_deref(), &tratado, anio)),
             hay_pais: sel.pais.is_some(),
             anio,
             cantidad,
@@ -132,6 +136,25 @@ impl App {
             cantidad_ieps,
             capturas: capturas.map(|c| c.0),
         }
+    }
+
+    /// Clave del acuerdo elegido. Vacía con la tasa general.
+    fn tratado(&self, op: &Op, pais: Option<&str>) -> String {
+        let tratados = pais.map(|p| self.catalogo.tratados(p)).unwrap_or_default();
+        let i = usize::try_from(op.get_tratado() - 1).ok();
+        i.and_then(|i| tratados.get(i)).map(|(id, _)| id.to_string()).unwrap_or_default()
+    }
+
+    /// Pone en la lista los acuerdos que cubren al país y elige uno por su clave.
+    fn poner_tratados(&self, op: &Op, clave: &str) {
+        let sel = self.seleccion.borrow();
+        let tratados = sel.pais.as_deref().map(|p| self.catalogo.tratados(p)).unwrap_or_default();
+        let nombres = tratados.iter().map(|(_, n)| SharedString::from(*n));
+        // Sin acuerdos la lista queda vacía y el renglón no pregunta.
+        let nombres: Vec<_> =
+            if tratados.is_empty() { Vec::new() } else { std::iter::once("Tasa general".into()).chain(nombres).collect() };
+        op.set_tratados(ModelRc::new(VecModel::from(nombres)));
+        op.set_tratado(tratados.iter().position(|(id, _)| *id == clave).map_or(0, |i| i as i32 + 1));
     }
 
     pub fn calcular(&self, v: &Ventana) {
@@ -193,9 +216,16 @@ impl App {
             format!("{} NICO {}", fila.fraccion, fila.nico).into()
         });
         op.set_favorita(self.es_favorita(&fila.fraccion, &fila.nico));
+        op.set_regulaciones(self.filas_reglas(&fila.fraccion, &fila.nico));
         op.set_sel_descripcion(fila.descripcion);
         op.set_sel_contexto(fila.contexto);
         op.set_unidad(fila.unidad);
+    }
+
+    pub fn filas_reglas(&self, fraccion: &str, nico: &str) -> ModelRc<FilaRegla> {
+        let filas = self.catalogo.regulaciones(fraccion, nico).into_iter();
+        let filas = filas.map(|r| FilaRegla { titulo: r.titulo.into(), detalle: r.detalle.into() });
+        ModelRc::new(VecModel::from(filas.collect::<Vec<_>>()))
     }
 
     pub fn buscar(&self, v: &Ventana, consulta: &str) {
@@ -249,7 +279,11 @@ impl App {
             cambio
         };
         if cambio {
+            // El trato, el IGI, la cuota y el DTA dependen del origen.
+            self.poner_tratados(&op, "");
+            op.set_captura_igi(SharedString::new());
             op.set_captura_cuota(SharedString::new());
+            op.set_captura_dta(SharedString::new());
             self.calcular(v);
         }
     }
@@ -329,7 +363,58 @@ impl App {
                     .unwrap_or_default(),
                 op.get_cantidad_ieps().into(),
             ],
+            tratado: self.tratado(&op, self.seleccion.borrow().pais.as_deref()),
             pedimento: self.pedimento.borrow().clone(),
+        }
+    }
+
+    pub fn campo_pedimento(&self, c: &pedimento::Campo, escritos: &BTreeMap<String, String>) -> CampoPedimento {
+        let valor = escritos.get(c.clave).map(String::as_str).unwrap_or_default();
+        let (mut opciones, mut indice) = (Vec::new(), 0);
+        if let Tipo::De(lista) = c.tipo {
+            let todas = pedimento::opciones(&self.catalogo.anexo22, lista);
+            indice = todas.iter().position(|(clave, _)| clave == valor).map_or(0, |i| i as i32 + 1);
+            opciones.push("Elegir".into());
+            opciones.extend(todas.iter().map(|(clave, nombre)| SharedString::from(format!("{clave}  {nombre}"))));
+        }
+        CampoPedimento {
+            etiqueta: if c.obligatorio { c.etiqueta.into() } else { format!("{} (opcional)", c.etiqueta).into() },
+            valor: valor.into(),
+            marcador: if c.tipo == Tipo::Fecha { "dd/mm/aaaa".into() } else { SharedString::new() },
+            numerico: c.tipo == Tipo::Numero,
+            largo: c.largo,
+            error: pedimento::error(c.tipo, valor).unwrap_or_default().into(),
+            opciones: ModelRc::new(VecModel::from(opciones)),
+            indice,
+        }
+    }
+
+    /// Anota lo escrito o elegido en un campo y lo refleja en su lista de pantalla.
+    pub fn anotar(
+        &self,
+        campo: &pedimento::Campo,
+        escritos: &mut BTreeMap<String, String>,
+        (campos, i): (ModelRc<CampoPedimento>, usize),
+        (texto, indice): (&str, i32),
+    ) {
+        let valor = match campo.tipo {
+            Tipo::De(lista) => usize::try_from(indice - 1)
+                .ok()
+                .and_then(|n| pedimento::opciones(&self.catalogo.anexo22, lista).into_iter().nth(n))
+                .map(|(clave, _)| clave)
+                .unwrap_or_default(),
+            _ => texto.to_string(),
+        };
+        if let Some(mut fila) = campos.row_data(i) {
+            fila.error = pedimento::error(campo.tipo, &valor).unwrap_or_default().into();
+            fila.valor = texto.into();
+            fila.indice = indice;
+            campos.set_row_data(i, fila);
+        }
+        if valor.is_empty() {
+            escritos.remove(campo.clave);
+        } else {
+            escritos.insert(campo.clave.into(), valor);
         }
     }
 
@@ -337,29 +422,7 @@ impl App {
     pub fn mostrar_pedimento(&self, v: &Ventana) {
         let escritos = self.pedimento.borrow();
         let grupos = pedimento::GRUPOS.iter().map(|(titulo, campos)| {
-            let campos: Vec<CampoPedimento> = campos
-                .iter()
-                .map(|c| {
-                    let valor = escritos.get(c.clave).map(String::as_str).unwrap_or_default();
-                    let (mut opciones, mut indice) = (Vec::new(), 0);
-                    if let Tipo::De(lista) = c.tipo {
-                        let todas = pedimento::opciones(&self.catalogo.anexo22, lista);
-                        indice = todas.iter().position(|(clave, _)| clave == valor).map_or(0, |i| i as i32 + 1);
-                        opciones.push("Elegir".into());
-                        opciones.extend(todas.iter().map(|(clave, nombre)| SharedString::from(format!("{clave}  {nombre}"))));
-                    }
-                    CampoPedimento {
-                        etiqueta: if c.obligatorio { c.etiqueta.into() } else { format!("{} (opcional)", c.etiqueta).into() },
-                        valor: valor.into(),
-                        marcador: if c.tipo == Tipo::Fecha { "dd/mm/aaaa".into() } else { SharedString::new() },
-                        numerico: c.tipo == Tipo::Numero,
-                        largo: c.largo,
-                        error: pedimento::error(c.tipo, valor).unwrap_or_default().into(),
-                        opciones: ModelRc::new(VecModel::from(opciones)),
-                        indice,
-                    }
-                })
-                .collect();
+            let campos: Vec<CampoPedimento> = campos.iter().map(|c| self.campo_pedimento(c, &escritos)).collect();
             GrupoPedimento { titulo: (*titulo).into(), campos: ModelRc::new(VecModel::from(campos)) }
         });
         v.global::<Op>().set_pedimento(ModelRc::new(VecModel::from(grupos.collect::<Vec<_>>())));
@@ -369,27 +432,8 @@ impl App {
     pub fn editar_pedimento(&self, v: &Ventana, (grupo, i): (i32, i32), texto: &str, indice: i32) {
         let (grupo, i) = (grupo as usize, i as usize);
         let Some(campo) = pedimento::GRUPOS.get(grupo).and_then(|(_, c)| c.get(i)) else { return };
-        let valor = match campo.tipo {
-            Tipo::De(lista) => usize::try_from(indice - 1)
-                .ok()
-                .and_then(|n| pedimento::opciones(&self.catalogo.anexo22, lista).into_iter().nth(n))
-                .map(|(clave, _)| clave)
-                .unwrap_or_default(),
-            _ => texto.to_string(),
-        };
-        if let Some(campos) = v.global::<Op>().get_pedimento().row_data(grupo).map(|g| g.campos)
-            && let Some(mut fila) = campos.row_data(i)
-        {
-            fila.error = pedimento::error(campo.tipo, &valor).unwrap_or_default().into();
-            fila.valor = texto.into();
-            fila.indice = indice;
-            campos.set_row_data(i, fila);
-        }
-        let mut escritos = self.pedimento.borrow_mut();
-        if valor.is_empty() {
-            escritos.remove(campo.clave);
-        } else {
-            escritos.insert(campo.clave.into(), valor);
+        if let Some(g) = v.global::<Op>().get_pedimento().row_data(grupo) {
+            self.anotar(campo, &mut self.pedimento.borrow_mut(), (g.campos, i), (texto, indice));
         }
     }
 
@@ -409,7 +453,7 @@ impl App {
                 unidad: &v.global::<Op>().get_unidad(),
             });
             let nombre = if captura.nombre.trim().is_empty() { &captura.fraccion } else { &captura.nombre };
-            pedimento.guardar(&self.carpeta, nombre).map(|ruta| (ruta, pedimento.pendientes.len()))
+            pedimento.guardar(&self.carpeta(), nombre).map(|ruta| (ruta, pedimento.pendientes.len()))
         };
         match r {
             Ok((ruta, n)) => {
@@ -464,6 +508,7 @@ impl App {
             // Sin valor anterior, los importes capturados se conservan.
             sel.aduana = None;
         }
+        self.poner_tratados(&op, &c.tratado);
         self.mostrar_fraccion(v, fraccion);
         self.calcular(v);
         c.fraccion.is_empty() || fraccion.is_some()
@@ -473,10 +518,29 @@ impl App {
         self.captura(v) != *self.base.borrow()
     }
 
-    pub fn nueva(&self, v: &Ventana) {
-        self.poner(v, &Captura::default());
-        *self.base.borrow_mut() = Captura::default();
+    /// Una captura vacía, con los valores iniciales y el importador de Ajustes.
+    fn inicial(&self) -> Captura {
+        let almacen = self.almacen.borrow();
+        let (i, importador) = (&almacen.datos.iniciales, &almacen.datos.importador);
+        Captura {
+            moneda: i.moneda.clone(),
+            incoterm: i.incoterm.clone(),
+            pais: i.pais.clone(),
+            pedimento: importador.clone(),
+            ..Default::default()
+        }
+    }
+
+    /// Deja el formulario como una operación nueva, sin cambiar de página.
+    pub fn empezar(&self, v: &Ventana) {
+        let c = self.inicial();
+        self.poner(v, &c);
+        *self.base.borrow_mut() = c;
         self.editando.set(None);
+    }
+
+    pub fn nueva(&self, v: &Ventana) {
+        self.empezar(v);
         let op = v.global::<Op>();
         op.set_guardada(false);
         self.ir(v, 2);
@@ -506,7 +570,7 @@ impl App {
     pub fn guardar(&self, v: &Ventana) {
         let op = v.global::<Op>();
         let mut captura = self.captura(v);
-        if captura == Captura::default() {
+        if captura == Captura::default() || (self.editando.get().is_none() && captura == self.inicial()) {
             return self.avisar(v, "No hay nada que guardar", false);
         }
         if captura.nombre.trim().is_empty() {
@@ -568,6 +632,7 @@ impl App {
                 ("Fracción", if c.fraccion.is_empty() { String::new() } else { format!("{} NICO {}", c.fraccion, c.nico) }),
                 ("Descripción", op.get_sel_descripcion().into()),
                 ("País de origen", c.pais.clone()),
+                ("Trato preferencial", exportar::nombre_tratado(&c.tratado).into()),
                 ("Fecha", c.fecha.clone()),
                 ("Cantidad", junto(&con_miles(&c.cantidad), &op.get_unidad())),
                 ("Precio unitario", junto(&con_miles(&c.precio), &c.moneda)),
@@ -575,7 +640,7 @@ impl App {
                 ("Incoterm", c.incoterm.clone()),
             ];
             let nombre = if c.nombre.is_empty() { &c.fraccion } else { &c.nombre };
-            exportar::escribir(&self.carpeta, &format!("Liquidación {nombre}"), "html", exportar::liquidacion(&datos, l))
+            exportar::escribir(&self.carpeta(), &format!("Liquidación {nombre}"), "html", exportar::liquidacion(&datos, l))
         };
         self.avisar_exportado(v, r);
     }

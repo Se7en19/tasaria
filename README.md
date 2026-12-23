@@ -11,7 +11,7 @@
   <img src="landing/capturas/calculo-claro.webp" alt="Una operación en Tasaria con su liquidación de nueve renglones">
 </picture>
 
-Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría, y la cuenta es opcional.
+Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría ni cuentas.
 
 > [!WARNING]
 > Es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad, y se entrega sin garantía. Ningún agente aduanal ha validado el cálculo todavía.
@@ -21,11 +21,12 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 - **Cálculo** con nueve renglones. Un dato que falta dice «Falta» y el total queda parcial. Nunca se rellena con cero.
 - **Tarifa** con 11,556 registros con NICO y los textos de partida y subpartida de la ley.
 - **Cuotas compensatorias**, Incoterms, aduanas y fracciones favoritas.
-- **Operaciones** guardadas, con filtros, duplicado y exportación a CSV.
+- **Tasas preferenciales** del T-MEC, el TLCUEM y el TIPAT, con su efecto en el DTA.
+- **Permisos, avisos y NOM** de la Secretaría de Economía por fracción.
+- **Operaciones** guardadas, con filtros, comparación, respaldo y exportación a CSV.
 - **Liquidación imprimible** en HTML.
 - **Borrador del pedimento** en PDF y CSV, con los campos del Anexo 22. No tiene validez ante la aduana.
-- **Cuenta opcional** con [Better Auth](https://better-auth.com), administrado por AWS Amplify. Solo guarda nombre, correo y sesiones.
-- Tema claro y oscuro, y uso completo con teclado.
+- Tema claro y oscuro, cinco colores, tres tamaños de texto y uso completo con teclado.
 
 ## Instalar
 
@@ -79,16 +80,6 @@ rustup target add x86_64-pc-windows-gnu
 herramientas/instalador_windows.sh
 ```
 
-### Servidor de cuentas
-
-`amplify.jsonc` define el inicio de sesión y `recursos/cuenta.json` guarda su dirección pública y su clave publicable, que no es secreta. Con `"servidor": ""`, la app se compila sin cuentas. `"registro": false` y `disableSignUp` cierran el alta de cuentas nuevas.
-
-Para probar el ciclo completo de una cuenta, levanta un servidor local con `aws amplifygen3 local run` y ejecuta:
-
-```sh
-TASARIA_PRUEBA_CUENTA=http://localhost:3001 TASARIA_PRUEBA_CORREO=http://localhost:8025 cargo test --release cuenta
-```
-
 ### Publicar el sitio
 
 La página y la documentación se publican en AWS Amplify como archivos estáticos. La app no se ejecuta en AWS, y las operaciones de cada persona siguen en su equipo.
@@ -103,7 +94,7 @@ El script sube solo `dist/sitio`. No uses `aws amplifygen3 deploy` sin él: ese 
 
 ## Límites
 
-No aplica tasas preferenciales de tratados, no incluye RRNA ni NOM, no decide si una mercancía causa IEPS y solo conoce la cuota mínima del DTA de 2026. La lista completa está en [Límites](docs-sitio/src/content/docs/limites.md).
+Solo trae tasas de tres tratados y las regulaciones de una dependencia, no decide si una mercancía causa IEPS y solo conoce la cuota mínima del DTA de 2026. La lista completa está en [Límites](docs-sitio/src/content/docs/limites.md).
 
 ## Marca
 
@@ -121,7 +112,7 @@ El símbolo es una T. Su travesaño es la raya que se dibuja sobre un total. `si
 | Lienzo | `#F5F5F4` | `#0F1012` |
 | Aviso | `#8A4B00` | `#E5B062` |
 
-La letra es Inter. IBM Plex Mono se usa solo para claves. Las reglas completas están en [DESIGN.md](DESIGN.md). El nombre «Tasaria» es provisional.
+La letra es Inter. IBM Plex Mono se usa solo para claves. La app ofrece otros cuatro colores en Ajustes; la marca usa Añil. Las reglas completas están en [DESIGN.md](DESIGN.md). El nombre «Tasaria» es provisional.
 
 ## Licencias
 

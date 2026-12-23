@@ -13,7 +13,7 @@ component Dato inherits VerticalLayout {
     Text {
         text: root.valor;
         color: Tema.texto;
-        font-size: 14px;
+        font-size: 14px * Tema.letra;
         font-family: root.clave ? "IBM Plex Mono" : "Inter";
         wrap: word-wrap;
     }
@@ -33,7 +33,7 @@ export component Tarifa inherits Rectangle {
         padding-bottom: 12px;
         spacing: 16px;
         HorizontalLayout {
-            height: 48px;
+            height: 48px * Tema.letra;
             Titulo { texto: "Tarifa"; detalle: "LIGIE con corte al 14/10/2026"; }
         }
         campo := Campo {
@@ -60,11 +60,11 @@ export component Tarifa inherits Rectangle {
                 horizontal-stretch: 1;
                 VerticalLayout {
                     Columnas {
-                        height: 36px;
-                        Encabezado { text: "Fracción"; width: 84px; }
-                        Encabezado { text: "NICO"; width: 36px; }
+                        height: 36px * Tema.letra;
+                        Encabezado { text: "Fracción"; width: 84px * Tema.letra; }
+                        Encabezado { text: "NICO"; width: 36px * Tema.letra; }
                         Encabezado { text: "Descripción"; horizontal-stretch: 1; }
-                        Encabezado { text: "IGI"; width: 68px; horizontal-alignment: right; }
+                        Encabezado { text: "IGI"; width: 68px * Tema.letra; horizontal-alignment: right; }
                     }
                     Divisor { }
                     Rectangle {
@@ -78,15 +78,15 @@ export component Tarifa inherits Rectangle {
                                 tocada => { Tablero.ver-fraccion(i); }
                                 doble => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
                                 Columnas {
-                                    Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
-                                    Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                    Celda { text: fila.fraccion; width: 84px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                                    Celda { text: fila.nico; width: 36px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
                                         Celda { text: fila.descripcion; }
-                                        if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px; }
+                                        if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px * Tema.letra; }
                                     }
-                                    Celda { text: fila.igi; width: 68px; horizontal-alignment: right; }
+                                    Celda { text: fila.igi; width: 68px * Tema.letra; horizontal-alignment: right; }
                                 }
                             }
                         }
@@ -95,7 +95,7 @@ export component Tarifa inherits Rectangle {
                 }
             }
             Caja {
-                width: 304px;
+                width: 304px * Tema.letra;
                 if Tablero.detalle.fraccion == "": Vacio { texto: "Elige una fracción para ver su detalle"; }
                 if Tablero.detalle.fraccion != "": VerticalLayout {
                     ScrollView {
@@ -109,7 +109,7 @@ export component Tarifa inherits Rectangle {
                                     text: Tablero.detalle.fraccion;
                                     color: Tema.texto;
                                     font-family: "IBM Plex Mono";
-                                    font-size: 20px;
+                                    font-size: 20px * Tema.letra;
                                     horizontal-stretch: 1;
                                     vertical-alignment: center;
                                 }
@@ -130,6 +130,9 @@ export component Tarifa inherits Rectangle {
                                 Dato { nombre: "IGI"; valor: Tablero.detalle.igi; horizontal-stretch: 1; }
                             }
                             Dato { nombre: "Cuota compensatoria"; valor: Tablero.detalle-cuota; }
+                            if Tablero.detalle-reglas.length == 0: Dato { nombre: "Permisos y NOM"; valor: "Ninguno de la Secretaría de Economía"; }
+                            for regla in Tablero.detalle-reglas: Dato { nombre: regla.titulo; valor: regla.detalle; }
+                            Nota { text: "Permisos y NOM de la Secretaría de Economía al 24/11/2026. No incluye Salud, SADER, SEMARNAT, SEDENA ni otras dependencias."; }
                         }
                     }
                     Divisor { }
@@ -161,7 +164,7 @@ export component Cuotas inherits Rectangle {
         padding-bottom: 12px;
         spacing: 16px;
         HorizontalLayout {
-            height: 48px;
+            height: 48px * Tema.letra;
             Titulo { texto: "Cuotas compensatorias"; detalle: "Listado de la SE del 06/01/2026, por validar"; }
         }
         HorizontalLayout {
@@ -183,7 +186,7 @@ export component Cuotas inherits Rectangle {
                 alignment: center;
                 Segmentos {
                     nombre: "Tipo de cuota";
-                    ancho: 96px;
+                    ancho: 96px * Tema.letra;
                     opciones: ["Todas", "Porcentaje", "Especial", "Sin detalle"];
                     actual <=> Tablero.filtro-cuotas;
                     cambiado => { Tablero.buscar-cuotas(); }
@@ -197,11 +200,11 @@ export component Cuotas inherits Rectangle {
                 horizontal-stretch: 1;
                 VerticalLayout {
                     Columnas {
-                        height: 36px;
-                        Encabezado { text: "Fracción"; width: 84px; }
-                        Encabezado { text: "Origen"; width: 120px; }
+                        height: 36px * Tema.letra;
+                        Encabezado { text: "Fracción"; width: 84px * Tema.letra; }
+                        Encabezado { text: "Origen"; width: 120px * Tema.letra; }
                         Encabezado { text: "Cuota"; horizontal-stretch: 1; }
-                        Encabezado { text: "Situación"; width: 88px; }
+                        Encabezado { text: "Situación"; width: 88px * Tema.letra; }
                     }
                     Divisor { }
                     Rectangle {
@@ -210,15 +213,15 @@ export component Cuotas inherits Rectangle {
                             property <int> objetivo: Tablero.sel-cuota;
                             changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
                             for fila[i] in Tablero.cuotas: FilaTabla {
-                                height: 40px;
+                                height: 40px * Tema.letra;
                                 elegida: i == Tablero.sel-cuota;
                                 nombre: fila.fraccion + " " + fila.pais + " " + fila.cuota;
                                 tocada => { Tablero.sel-cuota = i; }
                                 Columnas {
-                                    Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
-                                    Celda { text: fila.pais; width: 120px; }
+                                    Celda { text: fila.fraccion; width: 84px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                                    Celda { text: fila.pais; width: 120px * Tema.letra; }
                                     Celda { text: fila.cuota; horizontal-stretch: 1; }
-                                    Celda { text: fila.situacion; width: 88px; font-size: 13px; color: Tema.texto-2; }
+                                    Celda { text: fila.situacion; width: 88px * Tema.letra; font-size: 13px * Tema.letra; color: Tema.texto-2; }
                                 }
                             }
                         }
@@ -227,7 +230,7 @@ export component Cuotas inherits Rectangle {
                 }
             }
             Caja {
-                width: 304px;
+                width: 304px * Tema.letra;
                 if Tablero.cuotas.length > 0: ScrollView {
                     VerticalLayout {
                         padding: 20px;
@@ -237,7 +240,7 @@ export component Cuotas inherits Rectangle {
                             text: Tablero.cuotas[Tablero.sel-cuota].fraccion;
                             color: Tema.texto;
                             font-family: "IBM Plex Mono";
-                            font-size: 20px;
+                            font-size: 20px * Tema.letra;
                         }
                         Dato { nombre: "Origen"; valor: Tablero.cuotas[Tablero.sel-cuota].pais; }
                         Dato { nombre: "Cuota"; valor: Tablero.cuotas[Tablero.sel-cuota].cuota; }
@@ -254,8 +257,8 @@ component Suma inherits Celda {
     in property <bool> si;
     text: root.si ? "Se suma" : "En el precio";
     color: root.si ? Tema.texto : Tema.tenue;
-    font-size: 13px;
-    width: 84px;
+    font-size: 13px * Tema.letra;
+    width: 84px * Tema.letra;
 }
 
 export component Referencias inherits Rectangle {
@@ -267,7 +270,7 @@ export component Referencias inherits Rectangle {
         padding-bottom: 12px;
         spacing: 16px;
         HorizontalLayout {
-            height: 48px;
+            height: 48px * Tema.letra;
             Titulo { texto: "Incoterms y aduanas"; detalle: "Incoterms sin validar por un experto. Aduanas del Anexo 22, 23/11/2026"; }
         }
         HorizontalLayout {
@@ -277,11 +280,11 @@ export component Referencias inherits Rectangle {
                 horizontal-stretch: 1;
                 VerticalLayout {
                     Columnas {
-                        height: 36px;
+                        height: 36px * Tema.letra;
                         Encabezado { text: "Incoterm"; horizontal-stretch: 1; }
-                        Encabezado { text: "Flete"; width: 84px; }
-                        Encabezado { text: "Seguro"; width: 84px; }
-                        Encabezado { text: "Otros"; width: 84px; }
+                        Encabezado { text: "Flete"; width: 84px * Tema.letra; }
+                        Encabezado { text: "Seguro"; width: 84px * Tema.letra; }
+                        Encabezado { text: "Otros"; width: 84px * Tema.letra; }
                     }
                     Divisor { }
                     ScrollView {
@@ -295,7 +298,7 @@ export component Referencias inherits Rectangle {
                                     VerticalLayout {
                                         horizontal-stretch: 1;
                                         spacing: 2px;
-                                        Text { text: fila.codigo; color: Tema.texto; font-size: 14px; font-weight: 500; }
+                                        Text { text: fila.codigo; color: Tema.texto; font-size: 14px * Tema.letra; font-weight: 500; }
                                         Nota { text: fila.detalle; }
                                     }
                                     Suma { si: fila.flete; }
@@ -309,7 +312,7 @@ export component Referencias inherits Rectangle {
                 }
             }
             Caja {
-                width: 304px;
+                width: 304px * Tema.letra;
                 VerticalLayout {
                     VerticalLayout {
                         padding: 12px;
@@ -324,7 +327,7 @@ export component Referencias inherits Rectangle {
                         vertical-stretch: 1;
                         ListView {
                             for nombre in Tablero.aduanas: Rectangle {
-                                height: 36px;
+                                height: 36px * Tema.letra;
                                 Celda { x: 16px; width: parent.width - 32px; text: nombre; }
                                 Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
                             }
@@ -347,19 +350,19 @@ export component Favoritas inherits Rectangle {
         padding-bottom: 12px;
         spacing: 16px;
         HorizontalLayout {
-            height: 48px;
+            height: 48px * Tema.letra;
             Titulo { texto: "Favoritas"; }
         }
         Caja {
             vertical-stretch: 1;
             VerticalLayout {
                 Columnas {
-                    height: 36px;
-                    Encabezado { text: "Fracción"; width: 84px; }
-                    Encabezado { text: "NICO"; width: 36px; }
+                    height: 36px * Tema.letra;
+                    Encabezado { text: "Fracción"; width: 84px * Tema.letra; }
+                    Encabezado { text: "NICO"; width: 36px * Tema.letra; }
                     Encabezado { text: "Descripción"; horizontal-stretch: 1; }
-                    Encabezado { text: "IGI"; width: 68px; horizontal-alignment: right; }
-                    Rectangle { width: 108px; }
+                    Encabezado { text: "IGI"; width: 68px * Tema.letra; horizontal-alignment: right; }
+                    Rectangle { width: 108px * Tema.letra; }
                 }
                 Divisor { }
                 Tabla {
@@ -388,19 +391,19 @@ export component Favoritas inherits Rectangle {
                             tocada => { root.sel = i; }
                             doble => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
                             Columnas {
-                                Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
-                                Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                Celda { text: fila.fraccion; width: 84px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                                Celda { text: fila.nico; width: 36px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
                                 VerticalLayout {
                                     alignment: center;
                                     horizontal-stretch: 1;
                                     Celda { text: fila.descripcion; }
-                                    if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px; }
+                                    if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px * Tema.letra; }
                                 }
-                                Celda { text: fila.igi; width: 68px; horizontal-alignment: right; }
+                                Celda { text: fila.igi; width: 68px * Tema.letra; horizontal-alignment: right; }
                                 VerticalLayout {
                                     alignment: center;
                                     HorizontalLayout {
-                                        width: 108px;
+                                        width: 108px * Tema.letra;
                                         spacing: 4px;
                                         Boton { tabulable: false; texto: "Usar"; pulsado => { Tablero.usar-fraccion(fila.fraccion, fila.nico); } }
                                         Boton {

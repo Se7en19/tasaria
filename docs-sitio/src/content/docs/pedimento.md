@@ -13,7 +13,7 @@ Tasaria no se hace responsable de los errores de estos archivos, en lo que la le
 
 1. Captura la operación en **Cálculo**: fracción, país, cantidad, precio, tipo de cambio e Incoterm.
 2. Pulsa **Pedimento**.
-3. Llena los datos del importador, el proveedor, el transporte y el pago.
+3. Llena los datos del importador, el proveedor, el transporte y el pago. Los del importador pueden venir de [Ajustes](/documentacion/ajustes/#importador).
 4. Pulsa **Generar los 4 archivos**.
 
 La app crea una carpeta nueva y muestra su ruta. Nunca reemplaza una anterior.
@@ -36,7 +36,7 @@ La app crea una carpeta nueva y muestra su ruta. Nunca reemplaza una anterior.
 
 - No genera el archivo de validación ni transmite el pedimento.
 - Solo prepara importaciones definitivas con una partida.
-- No llena los identificadores del Apéndice 8 ni sabe qué permisos o NOM aplican.
+- No llena los identificadores del Apéndice 8. El archivo de revisión lista los permisos y NOM de la Secretaría de Economía, no los de otras dependencias.
 - No genera la manifestación de valor. La presenta el importador.
 
 ## Dónde quedan los datos

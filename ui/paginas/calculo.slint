@@ -1,8 +1,8 @@
 // Captura de una operación: formulario, liquidación y buscadores.
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
-import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo } from "../piezas.slint";
-import { Op } from "../estado.slint";
+import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo, Icono } from "../piezas.slint";
+import { Op, Nav } from "../estado.slint";
 import { Pedimento } from "pedimento.slint";
 
 // Flete, seguro u otros: importe, moneda y, si hace falta, su tipo de cambio.
@@ -18,14 +18,14 @@ component Gasto inherits VerticalLayout {
     in-out property <string> tc;
     callback cambio();
 
-    preferred-width: 290px;
-    min-width: 290px;
+    preferred-width: 290px * Tema.letra;
+    min-width: 290px * Tema.letra;
     horizontal-stretch: 1;
     spacing: 4px;
     campo := Campo {
         etiqueta: root.nombre;
         numerico: true;
-        ancho: 290px;
+        ancho: 290px * Tema.letra;
         error: root.error;
         monedas: root.monedas;
         moneda <=> root.moneda;
@@ -36,7 +36,7 @@ component Gasto inherits VerticalLayout {
     if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
         etiqueta: "Tipo de cambio";
         numerico: true;
-        ancho: 120px;
+        ancho: 120px * Tema.letra;
         error: root.error-tc;
         texto <=> root.tc;
         editado => { root.cambio(); }
@@ -47,8 +47,8 @@ component Gasto inherits VerticalLayout {
 export component Calculo inherits Rectangle {
     // Se actualiza al cambiar el ancho: un enlace directo forma un ciclo de medidas.
     property <bool> compacto: true;
-    changed width => { self.compacto = self.width < 1000px; }
-    init => { self.compacto = self.width < 1000px; }
+    changed width => { self.compacto = self.width < 1000px * Tema.letra; }
+    init => { self.compacto = self.width < 1000px * Tema.letra; }
 
     public function mover(pasos: int) {
         if (Op.filas.length > 0) {
@@ -71,7 +71,7 @@ export component Calculo inherits Rectangle {
     // El ScrollView no sigue al foco: sin esto, con Tab se escribe en campos fuera de vista.
     property <length> foco-y: Foco.y;
     changed foco-y => {
-        if (!Op.ver-pedimento && Foco.x < formulario.absolute-position.x + formulario.width) {
+        if (!Op.ver-pedimento && !Nav.ajustes && Foco.x < formulario.absolute-position.x + formulario.width) {
             // 28px: la etiqueta que va arriba del control.
             // 76px dejan ver la etiqueta del campo y el título de su panel.
             if (Foco.y - 76px < formulario.absolute-position.y) {
@@ -101,7 +101,7 @@ export component Calculo inherits Rectangle {
                 Campo {
                     accesible: "Nombre o referencia";
                     marcador: "Nombre o referencia";
-                    ancho: root.compacto ? 180px : 260px;
+                    ancho: (root.compacto ? 180px : 260px) * Tema.letra;
                     texto <=> Op.nombre;
                 }
             }
@@ -196,9 +196,26 @@ export component Calculo inherits Rectangle {
                             }
                             if Op.sel-clave != "": VerticalLayout {
                                 spacing: 4px;
-                                Text { text: Op.sel-clave; color: Tema.texto; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                Text { text: Op.sel-clave; color: Tema.texto; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
                                 Text { text: Op.sel-descripcion; color: Tema.texto; wrap: word-wrap; }
-                                if Op.sel-contexto != "": Nota { text: Op.sel-contexto; max-height: 48px; overflow: elide; }
+                                if Op.sel-contexto != "": Nota { text: Op.sel-contexto; max-height: 48px * Tema.letra; overflow: elide; }
+                                VerticalLayout {
+                                    padding-top: 8px;
+                                    spacing: 4px;
+                                    Etiqueta { text: "Permisos y NOM"; }
+                                    for regla in Op.regulaciones: HorizontalLayout {
+                                        spacing: 8px;
+                                        VerticalLayout {
+                                            alignment: start;
+                                            padding-top: 1px;
+                                            Icono { source: @image-url("../iconos/triangle-alert.svg"); tono: Tema.aviso; }
+                                        }
+                                        Text { text: regla.titulo; color: Tema.texto; font-size: 13px * Tema.letra; wrap: word-wrap; horizontal-stretch: 1; }
+                                    }
+                                    Nota {
+                                        text: (Op.regulaciones.length == 0 ? "Ninguno de la Secretaría de Economía" : "Secretaría de Economía") + " al 24/11/2026. Faltan las demás dependencias.";
+                                    }
+                                }
                             }
                         }
 
@@ -210,7 +227,7 @@ export component Calculo inherits Rectangle {
                                 campo-pais := Campo {
                                     texto <=> Op.pais;
                                     horizontal-stretch: 1;
-                                    ancho: 180px;
+                                    ancho: 180px * Tema.letra;
                                     etiqueta: "País de origen";
                                     error: Op.error-pais;
                                     editado(texto) => { Op.buscar-pais(texto); }
@@ -228,7 +245,7 @@ export component Calculo inherits Rectangle {
                                 Campo {
                                     etiqueta: "Fecha";
                                     horizontal-stretch: 1;
-                                    ancho: 180px;
+                                    ancho: 180px * Tema.letra;
                                     marcador: "dd/mm/aaaa";
                                     error: Op.error-fecha;
                                     texto <=> Op.fecha;
@@ -238,7 +255,7 @@ export component Calculo inherits Rectangle {
                                     etiqueta: "Cantidad";
                                     numerico: true;
                                     horizontal-stretch: 1;
-                                    ancho: 180px;
+                                    ancho: 180px * Tema.letra;
                                     sufijo: Op.unidad;
                                     error: Op.error-cantidad;
                                     texto <=> Op.cantidad;
@@ -248,7 +265,7 @@ export component Calculo inherits Rectangle {
                                     etiqueta: "Precio unitario";
                                     numerico: true;
                                     horizontal-stretch: 1;
-                                    ancho: 220px;
+                                    ancho: 220px * Tema.letra;
                                     error: Op.error-precio;
                                     monedas: Op.monedas;
                                     moneda <=> Op.moneda;
@@ -260,7 +277,7 @@ export component Calculo inherits Rectangle {
                                     etiqueta: "Tipo de cambio";
                                     numerico: true;
                                     horizontal-stretch: 1;
-                                    ancho: 180px;
+                                    ancho: 180px * Tema.letra;
                                     habilitado: Op.moneda != 5;
                                     sufijo: Op.moneda == 5 ? "no aplica" : "";
                                     error: Op.error-tipo-cambio;
@@ -276,8 +293,8 @@ export component Calculo inherits Rectangle {
                             alignment: stretch;
                             spacing: 16px;
                             VerticalLayout {
-                                min-width: 290px;
-                                preferred-width: 290px;
+                                min-width: 290px * Tema.letra;
+                                preferred-width: 290px * Tema.letra;
                                 horizontal-stretch: 1;
                                 spacing: 4px;
                                 alignment: start;
@@ -333,7 +350,7 @@ export component Calculo inherits Rectangle {
 
             // Liquidación
             Rectangle {
-                width: root.compacto ? 320px : 408px;
+                width: (root.compacto ? 320px : 408px) * Tema.letra;
                 background: Tema.superficie;
                 border-radius: 12px;
                 border-width: 1px;
@@ -346,21 +363,21 @@ export component Calculo inherits Rectangle {
                         Text {
                             text: "Liquidación";
                             color: Tema.texto;
-                            font-size: 15px;
+                            font-size: 15px * Tema.letra;
                             font-weight: 600;
                             horizontal-stretch: 1;
                             vertical-alignment: center;
                         }
                         Rectangle {
                             width: enlace.preferred-width + 16px;
-                            height: 28px;
+                            height: 28px * Tema.letra;
                             border-radius: 4px;
-                            border-width: cuenta.has-focus ? 2px : 0px;
+                            border-width: (cuenta.has-focus ? 2px : 0px) * Tema.letra;
                             border-color: Tema.acento;
                             enlace := Text {
                                 text: Op.ver-cuenta ? "Ocultar cuenta" : "Ver cuenta";
                                 color: Tema.acento;
-                                font-size: 13px;
+                                font-size: 13px * Tema.letra;
                                 font-weight: 500;
                             }
                             cuenta := FocusScope {
@@ -405,6 +422,11 @@ export component Calculo inherits Rectangle {
                                 abierto: Op.ver-cuenta || Op.activo == 4;
                                 capturable: true;
                                 captura <=> Op.captura-igi;
+                                pregunta: Op.tratados.length > 0 ? "Trato preferencial" : "";
+                                opciones: Op.tratados;
+                                opcion <=> Op.tratado;
+                                // El DTA también depende del trato.
+                                elegido => { Op.captura-dta = ""; }
                                 error: Op.errores-captura[0];
                                 activado => { Op.activo = 4; }
                                 capturado => { Op.calcular(); }
@@ -461,11 +483,11 @@ export component Calculo inherits Rectangle {
                         VerticalLayout {
                             padding: 20px;
                             spacing: 4px;
-                            Text { text: Op.total-titulo; color: Tema.sobre-tinta-tenue; font-size: 13px; font-weight: 500; }
+                            Text { text: Op.total-titulo; color: Tema.sobre-tinta-tenue; font-size: 13px * Tema.letra; font-weight: 500; }
                             Text {
                                 text: Op.total-importe;
                                 color: Tema.sobre-tinta;
-                                font-size: 32px;
+                                font-size: 32px * Tema.letra;
                                 font-weight: 600;
                                 letter-spacing: -0.6px;
                                 accessible-label: Op.total-titulo + " " + Op.total-importe;
@@ -473,7 +495,7 @@ export component Calculo inherits Rectangle {
                             if Op.total-nota != "": Text {
                                 text: Op.total-nota;
                                 color: Tema.sobre-tinta-tenue;
-                                font-size: 12px;
+                                font-size: 12px * Tema.letra;
                                 wrap: word-wrap;
                             }
                         }
@@ -486,18 +508,18 @@ export component Calculo inherits Rectangle {
     // Las listas flotan sobre la ventana, debajo de su campo.
     if Op.abierto-fraccion: Flotante {
         x: campo-fraccion.caja-x - root.absolute-position.x;
-        y: campo-fraccion.caja-y - root.absolute-position.y + 40px;
+        y: campo-fraccion.caja-y - root.absolute-position.y + 40px * Tema.letra;
         width: campo-fraccion.caja-ancho;
         height: min(360px, root.height - self.y - 8px);
         VerticalLayout {
             Rectangle {
-                height: 32px;
+                height: 32px * Tema.letra;
                 background: Tema.lienzo;
                 Columnas {
-                    Encabezado { text: "Fracción"; width: 80px; }
-                    Encabezado { text: "NICO"; width: 36px; }
+                    Encabezado { text: "Fracción"; width: 80px * Tema.letra; }
+                    Encabezado { text: "NICO"; width: 36px * Tema.letra; }
                     Encabezado { text: "Descripción"; horizontal-stretch: 1; }
-                    Encabezado { text: "IGI"; width: 64px; horizontal-alignment: right; }
+                    Encabezado { text: "IGI"; width: 64px * Tema.letra; horizontal-alignment: right; }
                 }
             }
             Rectangle {
@@ -506,7 +528,7 @@ export component Calculo inherits Rectangle {
                     property <int> objetivo: root.lista-desplazar;
                     changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
                     for fila[i] in Op.filas: Rectangle {
-                        height: 40px;
+                        height: 40px * Tema.letra;
                         background: i == Op.sel ? Tema.seleccion : Tema.superficie;
                         accessible-role: list-item;
                         accessible-label: fila.fraccion + " " + fila.nico + " " + fila.descripcion + " " + fila.contexto;
@@ -514,8 +536,8 @@ export component Calculo inherits Rectangle {
                             clicked => { Op.usar(i); }
                         }
                         Columnas {
-                            Celda { text: fila.fraccion; width: 80px; font-family: "IBM Plex Mono"; font-size: 13px; }
-                            Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                            Celda { text: fila.fraccion; width: 80px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                            Celda { text: fila.nico; width: 36px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
                             VerticalLayout {
                                 alignment: center;
                                 horizontal-stretch: 1;
@@ -523,10 +545,10 @@ export component Calculo inherits Rectangle {
                                 if fila.contexto != "": Celda {
                                     text: fila.contexto;
                                     color: Tema.tenue;
-                                    font-size: 12px;
+                                    font-size: 12px * Tema.letra;
                                 }
                             }
-                            Celda { text: fila.igi; width: 64px; horizontal-alignment: right; }
+                            Celda { text: fila.igi; width: 64px * Tema.letra; horizontal-alignment: right; }
                         }
                         Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
                     }
@@ -539,13 +561,13 @@ export component Calculo inherits Rectangle {
                 }
             }
             Rectangle {
-                height: 28px;
+                height: 28px * Tema.letra;
                 background: Tema.lienzo;
                 Text {
                     x: 12px;
                     text: "Flechas para mover, Enter para usar, Esc para cerrar";
                     color: Tema.tenue;
-                    font-size: 12px;
+                    font-size: 12px * Tema.letra;
                 }
             }
         }
@@ -553,14 +575,14 @@ export component Calculo inherits Rectangle {
 
     if Op.abierto-pais && Op.pais != "": Flotante {
         x: campo-pais.caja-x - root.absolute-position.x;
-        y: campo-pais.caja-y - root.absolute-position.y + 40px;
-        width: 240px;
-        height: min(36px * max(1, Op.paises.length) + 2px, 218px);
+        y: campo-pais.caja-y - root.absolute-position.y + 40px * Tema.letra;
+        width: 240px * Tema.letra;
+        height: min(36px * Tema.letra * max(1, Op.paises.length) + 2px, 218px * Tema.letra);
         ListView {
             property <int> objetivo: Op.sel-pais;
             changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
             for nombre[i] in Op.paises: Rectangle {
-                height: 36px;
+                height: 36px * Tema.letra;
                 background: i == Op.sel-pais ? Tema.seleccion : Tema.superficie;
                 accessible-role: list-item;
                 accessible-label: nombre;

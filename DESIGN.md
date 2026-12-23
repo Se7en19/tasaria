@@ -169,7 +169,7 @@ components:
 
 # Tasaria
 
-Versión 4, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajusta con las opiniones de usuarios reales.
+Versión 5, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajusta con las opiniones de usuarios reales.
 
 ## Overview
 
@@ -197,13 +197,15 @@ La marca es tinta: un azul casi negro. El trabajo ocurre sobre papel claro.
 - **Ámbar (`warning`):** falta un dato que la app ya sabe que necesita.
 - **Rojo (`error`):** captura inválida o fallo.
 
+**Temas de color.** Ajustes ofrece Añil, que es el de la marca, y Bosque, Petróleo, Ciruela y Grafito. Un tema cambia el acento, la tinta y el tono de los fondos, en claro y en oscuro. Textos, avisos y errores son iguales en todos. Los valores están en `Tema`, en `ui/controles.slint`. Todo texto conserva un contraste de 4.5 a 1 o más sobre cada fondo: mídelo si cambias un valor.
+
 No hay más colores. El color nunca es la única señal. El tema oscuro usa el grupo `dark` y sigue el tema del sistema.
 
 ## Typography
 
 **Inter** para la interfaz, la marca y las cifras, con `tnum` en importes y fechas. **IBM Plex Mono** solo para claves. Ambas tienen licencia OFL. Las cifras de Inter tienen ancho fijo con `tnum`.
 
-Pesos 400 y 500. Mayúscula solo al inicio de la frase. Ningún texto baja de 12px. Formato único: `$#,###.##`, `## %`, `dd/mm/aaaa`, `0000.00.00`.
+Pesos 400 y 500. Mayúscula solo al inicio de la frase. Ningún texto baja de 12px. Ajustes ofrece tres tamaños: normal, grande (1.12) y mayor (1.25). El factor `Tema.letra` multiplica letra, alturas de fila, columnas y ancho mínimo de la ventana: úsalo en cada medida nueva que contenga texto. Formato único: `$#,###.##`, `## %`, `dd/mm/aaaa`, `0000.00.00`.
 
 ## Layout
 
@@ -254,7 +256,10 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Lista desplegable.** Se dibuja propia; un `ComboBox` invisible encima da teclado, menú y accesibilidad.
 - **Tabla.** Encabezado fijo, filas de 40px, líneas horizontales. Selección y foco se distinguen.
 - **Resultado de fracción.** Bajo la descripción, en 12px y `text-muted`, los niveles superiores de la ley, del más cercano a la partida.
-- **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Secciones a la izquierda, en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
+- **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Cinco secciones a la izquierda (Apariencia, Valores iniciales, Importador, Archivos y Acerca de), en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
+- **Muestras de color.** Círculos de 20px en una fila, con el nombre del elegido debajo. El elegido lleva un aro separado. Un solo punto de Tab; las flechas cambian el color.
+- **Comparar.** Una columna por operación, de dos a tres. Bajo cada importe, en 12px y `text-muted`, la diferencia contra la primera. Sin verde ni rojo: pagar más o menos no es un error.
+- **Permisos y NOM.** Bajo la mercancía, una línea por regulación con el icono de aviso, y siempre la nota de qué dependencias faltan.
 - **Vista vacía.** Una frase y una acción. Sin ilustraciones.
 - **Estados.** Todo control: normal, puntero encima, presionado, foco, desactivado y error. Toda vista con datos: cargando, vacía, error y llena.
 - **Foco.** Contorno de 2px en `accent`, separado 2px.
@@ -268,7 +273,6 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - Deja que todo se pueda hacer con teclado.
 - No uses degradados, brillos, insignias ni gráficas decorativas.
 - No uses elementos de sitio web: portada ni pie de página.
-- La pantalla de acceso es opcional y siempre ofrece "Usar sin cuenta". Lleva la marca, los campos y círculos en línea fina (`linea`) que se abren una sola vez. Sin color ni brillo de fondo.
 - No uses efectos que el kit nativo no dibuje bien.
 - No pongas datos de ejemplo ni datos reales de clientes.
 
