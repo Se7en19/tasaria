@@ -372,6 +372,23 @@ fn video() {
     c.graba(45);
     c.clic(100.0, 103.0);
     c.graba(75);
+    // Video de la sección de privacidad: Ajustes, Archivos y Abrir carpeta.
+    // Se muestra solo el nombre del archivo: la ruta queda en la documentación.
+    c.e.v.global::<Tablero>().set_ruta_datos("operaciones.json".into());
+    c.graba(20);
+    c.clic(70.0, 771.0);
+    c.graba(30);
+    c.clic(310.0, 330.0);
+    c.graba(30);
+    c.mover(940.0, 269.0);
+    c.graba(12);
+    // Se pulsa sin soltar dentro: soltar abriría la carpeta de verdad.
+    let position = slint::LogicalPosition::new(940.0, 269.0);
+    c.evento(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
+    c.graba(6);
+    c.evento(WindowEvent::PointerExited);
+    c.evento(WindowEvent::PointerMoved { position });
+    c.graba(60);
 
     drop(c.ffmpeg.stdin.take());
     assert!(c.ffmpeg.wait().unwrap().success());

@@ -20,3 +20,9 @@ bucle recorrido 0 39 1920:1200:0:0 0
 bucle liquidacion 8.6 18.6 612:972:1272:168 0
 bucle tarifa 32.4 35.6 1030:640:384:174 1.6
 bucle operaciones 27.4 32 810:504:386:358 0.6
+# La cámara empieza sobre el botón Ajustes y pasa a la ventana (cuadros 54 a 74), para que se lea en el teléfono.
+p='clip((on-54)/20,0,1)'
+p="($p*$p*(3-2*$p))"
+bucle archivos 39 47.3 "1756:1200:0:0,zoompan=z='2.389-0.845*$p':x='391*$p':y='698-487*$p':d=1:s=1138x778:fps=30" 0
+# La portada muestra el último paso: es lo que se ve sin reproducir.
+ffmpeg -loglevel error -y -sseof -1.5 -i landing/video/archivos.mp4 -frames:v 1 -c:v libwebp -quality 82 landing/video/archivos.webp
