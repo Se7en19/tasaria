@@ -243,7 +243,7 @@ fn video() {
     }
 
     let mut e = Estudio::nuevo(1920, 1200, ESCALA);
-    e.v.global::<Tablero>().invoke_elegir_tema(1);
+    e.v.global::<Tablero>().invoke_elegir_tema(2);
     e.ejemplos();
     e.v.global::<Nav>().invoke_ir(0);
     e.v.global::<Aviso>().set_texto("".into());
@@ -292,9 +292,7 @@ fn video() {
     c.graba(35);
     c.clic(569.0, 269.0);
     c.graba(20);
-    // Tema oscuro y consulta de la tarifa.
-    c.clic(1247.0, 26.0);
-    c.graba(35);
+    // Consulta de la tarifa y regreso al inicio, donde empieza el video.
     c.clic(120.0, 243.0);
     c.graba(12);
     c.teclea("café tostado");

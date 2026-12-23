@@ -75,12 +75,14 @@ export component Lista inherits Rectangle {
     in property <string> nombre;
     in property <[string]> model;
     in-out property <int> current-index;
+    // Dentro de un campo: sin borde propio hasta que recibe el foco.
+    in property <bool> dentro;
     callback selected();
     height: 36px;
     min-width: 92px;
     border-radius: 8px;
-    background: Tema.superficie;
-    border-width: caja.has-focus ? 2px : 1px;
+    background: root.dentro ? transparent : Tema.superficie;
+    border-width: caja.has-focus ? 2px : root.dentro ? 0px : 1px;
     border-color: caja.has-focus ? Tema.acento : Tema.borde;
     HorizontalLayout {
         padding-left: 12px;
@@ -131,6 +133,9 @@ export component Campo inherits VerticalLayout {
     in property <string> error;
     in property <bool> numerico;
     in property <bool> habilitado: true;
+    // Con monedas, el campo lleva la lista al final, tras una división.
+    in property <[string]> monedas;
+    in-out property <int> moneda;
     in property <length> ancho: 180px;
     in-out property <string> texto <=> entrada.text;
     out property <bool> enfocado: entrada.has-focus;
@@ -140,6 +145,7 @@ export component Campo inherits VerticalLayout {
     callback editado(string);
     callback aceptado();
     callback salio();
+    callback moneda-elegida();
     // Teclas antes de que lleguen al texto (flechas y Esc en los buscadores).
     callback tecla(KeyEvent) -> EventResult;
 
@@ -172,7 +178,7 @@ export component Campo inherits VerticalLayout {
             }
             HorizontalLayout {
                 padding-left: 12px;
-                padding-right: 12px;
+                padding-right: root.monedas.length > 0 ? 0px : 12px;
                 spacing: 8px;
                 entrada := TextInput {
                     horizontal-stretch: 1;
@@ -199,6 +205,21 @@ export component Campo inherits VerticalLayout {
                     color: Tema.tenue;
                     font-size: 13px;
                     vertical-alignment: center;
+                }
+                if root.monedas.length > 0: HorizontalLayout {
+                    VerticalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        Rectangle { width: 1px; background: Tema.linea; }
+                    }
+                    Lista {
+                        nombre: "Moneda de " + root.accesible;
+                        dentro: true;
+                        width: 108px;
+                        model: root.monedas;
+                        current-index <=> root.moneda;
+                        selected => { root.moneda-elegida(); }
+                    }
                 }
             }
         }

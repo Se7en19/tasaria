@@ -21,27 +21,15 @@ component Gasto inherits VerticalLayout {
     min-width: 290px;
     horizontal-stretch: 1;
     spacing: 4px;
-    HorizontalLayout {
-        spacing: 8px;
-        campo := Campo {
-            horizontal-stretch: 1;
-            etiqueta: root.nombre;
-            numerico: true;
-            ancho: 170px;
-            error: root.error;
-            editado => { root.cambio(); }
-        }
-        VerticalLayout {
-            padding-top: 20px;
-            alignment: start;
-            Lista {
-                nombre: "Moneda de " + root.nombre;
-                width: 104px;
-                model: root.monedas;
-                current-index <=> root.moneda;
-                selected => { root.tc = ""; root.cambio(); }
-            }
-        }
+    campo := Campo {
+        etiqueta: root.nombre;
+        numerico: true;
+        ancho: 290px;
+        error: root.error;
+        monedas: root.monedas;
+        moneda <=> root.moneda;
+        moneda-elegida => { root.tc = ""; root.cambio(); }
+        editado => { root.cambio(); }
     }
     // Solo si la moneda no es MXN ni la de la factura.
     if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
@@ -246,24 +234,13 @@ export component Calculo inherits Rectangle {
                                 etiqueta: "Precio unitario";
                                 numerico: true;
                                 horizontal-stretch: 1;
-                                ancho: 180px;
+                                ancho: 220px;
                                 error: Op.error-precio;
+                                monedas: Op.monedas;
+                                moneda <=> Op.moneda;
+                                moneda-elegida => { Op.tipo-cambio = ""; Op.calcular(); }
                                 texto <=> Op.precio;
                                 editado => { Op.calcular(); }
-                            }
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                min-width: 180px;
-                                preferred-width: 180px;
-                                spacing: 4px;
-                                alignment: start;
-                                Etiqueta { text: "Moneda"; }
-                                Lista {
-                                    nombre: "Moneda";
-                                    model: Op.monedas;
-                                    current-index <=> Op.moneda;
-                                    selected => { Op.tipo-cambio = ""; Op.calcular(); }
-                                }
                             }
                             Campo {
                                 etiqueta: "Tipo de cambio";
@@ -300,7 +277,7 @@ export component Calculo inherits Rectangle {
                         }
                         Gasto {
                             nombre: "Flete";
-                            monedas: Op.monedas-gasto;
+                            monedas: Op.monedas;
                             moneda-factura: Op.moneda;
                             importe <=> Op.flete;
                             moneda <=> Op.moneda-flete;
@@ -312,7 +289,7 @@ export component Calculo inherits Rectangle {
                         }
                         Gasto {
                             nombre: "Seguro";
-                            monedas: Op.monedas-gasto;
+                            monedas: Op.monedas;
                             moneda-factura: Op.moneda;
                             importe <=> Op.seguro;
                             moneda <=> Op.moneda-seguro;
@@ -324,7 +301,7 @@ export component Calculo inherits Rectangle {
                         }
                         Gasto {
                             nombre: "Otros";
-                            monedas: Op.monedas-gasto;
+                            monedas: Op.monedas;
                             moneda-factura: Op.moneda;
                             importe <=> Op.otros;
                             moneda <=> Op.moneda-otros;

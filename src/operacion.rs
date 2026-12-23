@@ -75,7 +75,7 @@ impl App {
         let gasto = |importe, indice, tc| {
             let (importe, error) = leer(importe, false);
             let (tipo_cambio, error_tc) = leer(tc, true);
-            let moneda = opcion(op.get_monedas_gasto(), indice);
+            let moneda = opcion(op.get_monedas(), indice);
             (Gasto { importe, moneda, tipo_cambio }, error, error_tc)
         };
         let (flete, e, et) = gasto(op.get_flete(), op.get_moneda_flete(), op.get_tc_flete());
@@ -286,7 +286,7 @@ impl App {
         let op = v.global::<Op>();
         let fila = self.seleccion.borrow().fraccion.map(|i| &self.catalogo.registros[i].fila);
         let gasto = |importe: SharedString, moneda, tc: SharedString| {
-            [importe.into(), opcion(op.get_monedas_gasto(), moneda), tc.into()]
+            [importe.into(), opcion(op.get_monedas(), moneda), tc.into()]
         };
         Captura {
             nombre: op.get_nombre().into(),
@@ -324,13 +324,13 @@ impl App {
         op.set_incoterm(indice(op.get_incoterms(), &c.incoterm));
         let [flete, seguro, otros] = &c.gastos;
         op.set_flete(flete[0].as_str().into());
-        op.set_moneda_flete(indice(op.get_monedas_gasto(), &flete[1]));
+        op.set_moneda_flete(indice(op.get_monedas(), &flete[1]));
         op.set_tc_flete(flete[2].as_str().into());
         op.set_seguro(seguro[0].as_str().into());
-        op.set_moneda_seguro(indice(op.get_monedas_gasto(), &seguro[1]));
+        op.set_moneda_seguro(indice(op.get_monedas(), &seguro[1]));
         op.set_tc_seguro(seguro[2].as_str().into());
         op.set_otros(otros[0].as_str().into());
-        op.set_moneda_otros(indice(op.get_monedas_gasto(), &otros[1]));
+        op.set_moneda_otros(indice(op.get_monedas(), &otros[1]));
         op.set_tc_otros(otros[2].as_str().into());
         poner_capturas(&op, c.importes.each_ref().map(|t| t.as_str().into()));
         op.set_abierto_fraccion(false);
