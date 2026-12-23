@@ -78,6 +78,8 @@ export global Aviso {
 export global Op {
     in-out property <string> nombre;
     in property <bool> guardada;
+    // Cambia para pedir el foco en el campo de fracción.
+    in-out property <int> turno;
     in property <bool> favorita;
 
     // Buscador de fracción
@@ -214,4 +216,6 @@ export global Tablero {
     in property <string> version;
     in-out property <int> tema;
     callback elegir-tema(int);
+    in-out property <bool> quieto;
+    callback elegir-quieto(bool);
 }

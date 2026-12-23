@@ -1,0 +1,230 @@
+// Inicio: cifras, operaciones recientes y desglose. Todo sale de operaciones guardadas.
+import { ScrollView } from "std-widgets.slint";
+import { Tema, Nota } from "../controles.slint";
+import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, FilaTabla, Vacio, Icono } from "../piezas.slint";
+import { Tablero, Op, Nav, Barra } from "../estado.slint";
+
+component Seccion inherits Caja {
+    in property <string> titulo;
+    in property <string> enlace;
+    callback seguir();
+    VerticalLayout {
+        HorizontalLayout {
+            height: 48px;
+            padding-left: 16px;
+            padding-right: 6px;
+            Text {
+                text: root.titulo;
+                color: Tema.texto;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if root.enlace != "": VerticalLayout {
+                alignment: center;
+                Boton { tipo: 2; texto: root.enlace; nombre: root.enlace + ": " + root.titulo; pulsado => { root.seguir(); } }
+            }
+        }
+        Divisor { }
+        @children
+    }
+}
+
+component Barras inherits VerticalLayout {
+    in property <[Barra]> datos;
+    padding: 16px;
+    spacing: 14px;
+    alignment: start;
+    for barra in root.datos: VerticalLayout {
+        spacing: 6px;
+        accessible-role: text;
+        accessible-label: barra.nombre + " " + barra.valor;
+        HorizontalLayout {
+            spacing: 8px;
+            Celda { text: barra.nombre; font-size: 13px; horizontal-stretch: 1; }
+            Celda { text: barra.valor; font-size: 13px; font-weight: 500; }
+        }
+        pista := Rectangle {
+            height: 6px;
+            border-radius: 3px;
+            background: Tema.encima;
+            Rectangle {
+                x: 0;
+                width: max(barra.proporcion > 0 ? 6px : 0px, pista.width * barra.proporcion);
+                border-radius: 3px;
+                background: Tema.acento;
+            }
+        }
+    }
+}
+
+export component Inicio inherits Rectangle {
+    property <bool> hay: Tablero.recientes.length > 0;
+    property <bool> compacto: true;
+    changed width => { self.compacto = self.width < 940px; }
+    init => { self.compacto = self.width < 940px; }
+    ScrollView {
+        VerticalLayout {
+            padding: 24px;
+            padding-top: 8px;
+            spacing: 16px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                Titulo { texto: "Inicio"; }
+                VerticalLayout {
+                    alignment: center;
+                    Boton {
+                        tipo: 1;
+                        con-icono: true;
+                        icono: @image-url("../iconos/plus.svg");
+                        texto: "Nueva operación";
+                        pulsado => { Op.nueva(); }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                Cifra {
+                    titulo: "Total de completas";
+                    valor: Tablero.suma-completas;
+                    nota: "Suma de operaciones completas";
+                    icono: @image-url("../iconos/calculator.svg");
+                    preferred-width: 260px;
+                }
+                Cifra {
+                    titulo: "Operaciones";
+                    valor: Tablero.todas;
+                    nota: "En este equipo";
+                    icono: @image-url("../iconos/files.svg");
+                }
+                Cifra {
+                    titulo: "Completas";
+                    valor: Tablero.completas;
+                    nota: "Sin datos faltantes";
+                    tono: Tablero.completas == "0" ? Tema.texto : Tema.acento;
+                    icono: @image-url("../iconos/circle-check.svg");
+                }
+                Cifra {
+                    titulo: "Parciales";
+                    valor: Tablero.parciales;
+                    nota: "Les falta algún dato";
+                    tono: Tablero.parciales == "0" ? Tema.texto : Tema.aviso;
+                    icono: @image-url("../iconos/triangle-alert.svg");
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                Seccion {
+                    titulo: "Operaciones recientes";
+                    enlace: root.hay ? "Ver todas" : "";
+                    seguir => { Nav.ir(1); }
+                    horizontal-stretch: 2;
+                    preferred-width: 560px;
+                    min-height: 300px;
+                    if !root.hay: VerticalLayout {
+                        alignment: center;
+                        padding: 24px;
+                        spacing: 12px;
+                        Text {
+                            text: "Aún no hay operaciones guardadas";
+                            color: Tema.texto-2;
+                            horizontal-alignment: center;
+                        }
+                        HorizontalLayout {
+                            alignment: center;
+                            Boton { texto: "Capturar la primera"; pulsado => { Op.nueva(); } }
+                        }
+                    }
+                    if root.hay: VerticalLayout {
+                        alignment: start;
+                        for fila in Tablero.recientes: FilaTabla {
+                            nombre: fila.nombre + ", " + fila.total;
+                            tocada => { Tablero.abrir(fila.id); }
+                            Columnas {
+                                VerticalLayout { alignment: center; Insignia { estado: fila.estado; } }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Celda { text: fila.nombre; }
+                                    Celda { text: fila.detalle; color: Tema.tenue; font-size: 12px; }
+                                }
+                                if !root.compacto: Celda { text: fila.origen; color: Tema.texto-2; width: 96px; font-size: 13px; }
+                                Celda { text: fila.total; width: 120px; horizontal-alignment: right; font-weight: 500; }
+                            }
+                        }
+                    }
+                }
+                Seccion {
+                    titulo: "Desglose de contribuciones";
+                    horizontal-stretch: 1;
+                    preferred-width: 320px;
+                    if Tablero.desglose.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
+                    if Tablero.desglose.length > 0: Barras { datos: Tablero.desglose; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                Seccion {
+                    titulo: "Fracciones favoritas";
+                    enlace: Tablero.favoritas.length > 0 ? "Ver todas" : "";
+                    seguir => { Nav.ir(6); }
+                    horizontal-stretch: 1;
+                    preferred-width: 280px;
+                    min-height: 180px;
+                    if Tablero.favoritas.length == 0: Vacio { texto: "Marca fracciones con la estrella en Tarifa"; }
+                    if Tablero.favoritas.length > 0: VerticalLayout {
+                        alignment: start;
+                        for fila[i] in Tablero.favoritas: VerticalLayout {
+                            if i < 4: FilaTabla {
+                                nombre: "Usar " + fila.fraccion + " " + fila.descripcion;
+                                tocada => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
+                                Columnas {
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Celda { text: fila.fraccion + "  " + fila.nico; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                        Celda { text: fila.descripcion; color: Tema.tenue; font-size: 12px; }
+                                    }
+                                    Celda { text: fila.igi; font-size: 13px; }
+                                }
+                            }
+                        }
+                    }
+                }
+                Seccion {
+                    titulo: "Por país de origen";
+                    horizontal-stretch: 1;
+                    preferred-width: 280px;
+                    if Tablero.origenes.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
+                    if Tablero.origenes.length > 0: Barras { datos: Tablero.origenes; }
+                }
+                Seccion {
+                    titulo: "Por revisar en los datos";
+                    enlace: "Ver datos";
+                    seguir => { Nav.ir(7); }
+                    horizontal-stretch: 1;
+                    preferred-width: 280px;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        alignment: start;
+                        for texto[i] in Tablero.pendientes: VerticalLayout {
+                            if i < 3: HorizontalLayout {
+                                spacing: 8px;
+                                VerticalLayout {
+                                    alignment: start;
+                                    Icono { source: @image-url("../iconos/triangle-alert.svg"); tono: Tema.aviso; }
+                                }
+                                Nota { text: texto; color: Tema.texto-2; horizontal-stretch: 1; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -17,6 +17,8 @@ export component Boton inherits Rectangle {
     // Para los diálogos, que manejan el foco por su cuenta.
     in property <bool> marcado;
     in property <string> nombre: root.texto;
+    // Los botones dentro de filas no entran al orden de Tab: la fila responde al teclado.
+    in property <bool> tabulable: true;
     callback pulsado();
 
     property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
@@ -26,10 +28,14 @@ export component Boton inherits Rectangle {
     horizontal-stretch: 0;
     border-radius: 8px;
     background: tipo == 1 ? (toque.has-hover ? Tema.acento-encima : Tema.acento)
-        : toque.pressed || toque.has-hover ? Tema.seleccion
+        : toque.has-hover ? Tema.seleccion
         : tipo == 2 ? transparent : Tema.superficie;
     border-width: foco.has-focus || root.marcado ? 2px : tipo == 0 || tipo == 3 ? 1px : 0px;
-    border-color: foco.has-focus || root.marcado ? (tipo == 1 ? Tema.texto : Tema.acento) : tipo == 3 ? Tema.error : Tema.borde;
+    border-color: foco.has-focus || root.marcado ? (tipo == 1 ? Tema.texto : Tema.acento) : tipo == 3 ? Tema.error : Tema.linea;
+    // Responde al presionar, sin mover lo que está alrededor.
+    opacity: toque.pressed ? 0.7 : 1;
+    animate background { duration: Tema.breve; }
+    accessible-role: none;
 
     fila := HorizontalLayout {
         padding-left: root.texto == "" ? 9px : 14px;
@@ -52,6 +58,8 @@ export component Boton inherits Rectangle {
         accessible-role: button;
         accessible-label: root.nombre;
         accessible-action-default => { root.pulsado(); }
+        focus-on-tab-navigation: root.tabulable;
+        focus-on-click: root.tabulable;
         key-pressed(e) => {
             if (e.text == Key.Return || e.text == " ") {
                 root.pulsado();
@@ -66,56 +74,112 @@ export component Boton inherits Rectangle {
     }
 }
 
-// Opciones excluyentes en una sola tira.
+// Opciones excluyentes; el marcador se desliza hasta la elegida.
 export component Segmentos inherits Rectangle {
     in property <[string]> opciones;
     in property <string> nombre;
+    in property <length> ancho: 92px;
     in-out property <int> actual;
     callback cambiado(int);
 
-    height: 36px;
-    horizontal-stretch: 0;
+    function elegir(i: int) {
+        root.actual = i;
+        root.cambiado(i);
+    }
+
+    width: root.ancho * root.opciones.length + 6px;
+    height: 32px;
     border-radius: 8px;
-    background: Tema.lienzo;
-    border-width: 1px;
-    border-color: Tema.linea;
-    HorizontalLayout {
-        padding: 3px;
-        spacing: 2px;
-        for opcion[i] in root.opciones: Rectangle {
-            border-radius: 6px;
-            background: i == root.actual ? Tema.superficie : transparent;
-            border-width: foco.has-focus ? 2px : i == root.actual ? 1px : 0px;
-            border-color: foco.has-focus ? Tema.acento : Tema.linea;
-            HorizontalLayout {
-                padding-left: 12px;
-                padding-right: 12px;
-                Text {
-                    text: opcion;
-                    color: i == root.actual ? Tema.texto : Tema.texto-2;
-                    font-size: 13px;
-                    font-weight: i == root.actual ? 500 : 400;
-                    vertical-alignment: center;
-                    horizontal-alignment: center;
-                }
-            }
-            foco := FocusScope {
-                accessible-role: tab;
-                accessible-label: root.nombre + " " + opcion;
-                accessible-action-default => { root.actual = i; root.cambiado(i); }
-                key-pressed(e) => {
-                    if (e.text == Key.Return || e.text == " ") {
-                        root.actual = i;
-                        root.cambiado(i);
-                        return accept;
-                    }
-                    reject
-                }
-                TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { root.actual = i; root.cambiado(i); }
-                }
-            }
+    background: Tema.encima;
+    border-width: foco.has-focus ? 2px : 0px;
+    border-color: Tema.acento;
+    Rectangle {
+        x: 3px + root.actual * root.ancho;
+        y: 3px;
+        width: root.ancho;
+        height: 26px;
+        border-radius: 6px;
+        background: Tema.oscuro ? #3A3D47 : #FFFFFF;
+        drop-shadow-blur: 3px;
+        drop-shadow-offset-y: 1px;
+        drop-shadow-color: #00000026;
+        animate x { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+    // Un solo punto de Tab; las flechas cambian la opción.
+    foco := FocusScope {
+        accessible-role: tab-list;
+        accessible-label: root.nombre + ": " + root.opciones[root.actual];
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow && root.actual > 0) { root.elegir(root.actual - 1); return accept; }
+            if (e.text == Key.RightArrow && root.actual < root.opciones.length - 1) { root.elegir(root.actual + 1); return accept; }
+            reject
+        }
+    }
+    for opcion[i] in root.opciones: Rectangle {
+        x: 3px + i * root.ancho;
+        width: root.ancho;
+        accessible-role: tab;
+        accessible-label: opcion;
+        accessible-item-selected: i == root.actual;
+        accessible-action-default => { root.elegir(i); }
+        Text {
+            width: parent.width;
+            text: opcion;
+            color: i == root.actual ? Tema.texto : Tema.texto-2;
+            font-size: 13px;
+            font-weight: i == root.actual ? 500 : 400;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.elegir(i); }
+        }
+    }
+}
+
+export component Interruptor inherits Rectangle {
+    in property <string> nombre;
+    in-out property <bool> activo;
+    callback cambiado(bool);
+    function alternar() {
+        root.activo = !root.activo;
+        root.cambiado(root.activo);
+    }
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: root.activo ? Tema.acento : Tema.borde;
+    animate background { duration: Tema.breve; }
+    Rectangle {
+        x: root.activo ? 20px : 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        background: root.activo ? Tema.sobre-acento : #FFFFFF;
+        animate x { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+    }
+    if foco.has-focus: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: root.width + 8px;
+        height: root.height + 8px;
+        border-radius: 17px;
+        border-width: 2px;
+        border-color: Tema.acento;
+    }
+    foco := FocusScope {
+        accessible-role: switch;
+        accessible-label: root.nombre;
+        accessible-checked: root.activo;
+        accessible-action-default => { root.alternar(); }
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") { root.alternar(); return accept; }
+            reject
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.alternar(); }
         }
     }
 }
@@ -178,7 +242,7 @@ export component Cifra inherits Rectangle {
             Text { text: root.titulo; color: Tema.tenue; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
             Icono { source: root.icono; tono: root.tono == Tema.texto ? Tema.tenue : root.tono; }
         }
-        Text { text: root.valor; color: root.tono; font-size: 26px; font-weight: 500; overflow: elide; }
+        Text { text: root.valor; color: root.tono; font-size: 26px; font-weight: 600; letter-spacing: -0.5px; overflow: elide; }
         Text { text: root.nota; color: Tema.tenue; font-size: 12px; overflow: elide; }
     }
 }
@@ -222,7 +286,7 @@ export component Titulo inherits VerticalLayout {
     horizontal-stretch: 1;
     alignment: center;
     spacing: 2px;
-    Text { text: root.texto; color: Tema.texto; font-size: 22px; font-weight: 500; overflow: elide; }
+    Text { text: root.texto; color: Tema.texto; font-size: 24px; font-weight: 600; letter-spacing: -0.4px; overflow: elide; }
     if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px; overflow: elide; }
 }
 
@@ -249,4 +313,65 @@ export component Flotante inherits Rectangle {
     clip: true;
     // Evita que un clic atraviese la lista.
     TouchArea { }
+}
+
+// Contenedor de una lista: flechas para mover, Enter para usar.
+export component Tabla inherits Rectangle {
+    in property <string> nombre;
+    callback mover(int);
+    callback aceptar();
+    callback tecla(KeyEvent) -> EventResult;
+    vertical-stretch: 1;
+    horizontal-stretch: 1;
+    foco := FocusScope {
+        accessible-role: list;
+        accessible-label: root.nombre;
+        key-pressed(e) => {
+            if (e.text == Key.DownArrow) { root.mover(1); return accept; }
+            if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+            if (e.text == Key.PageDown) { root.mover(10); return accept; }
+            if (e.text == Key.PageUp) { root.mover(-10); return accept; }
+            if (e.text == Key.Return) { root.aceptar(); return accept; }
+            root.tecla(e)
+        }
+        @children
+    }
+    if foco.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Tema.acento;
+        border-radius: 4px;
+    }
+}
+
+// Fila de tabla con línea inferior. El toque va debajo de los botones de la fila.
+export component FilaTabla inherits Rectangle {
+    in property <bool> elegida;
+    in property <string> nombre;
+    callback tocada();
+    callback doble();
+    height: 48px;
+    background: root.elegida ? Tema.seleccion : toque.has-hover ? Tema.encima : transparent;
+    accessible-role: list-item;
+    accessible-label: root.nombre;
+    accessible-item-selected: root.elegida;
+    accessible-action-default => { root.tocada(); }
+    toque := TouchArea {
+        clicked => { root.tocada(); }
+        double-clicked => { root.doble(); }
+    }
+    @children
+    Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
+}
+
+// La marca: una T cuyo travesaño es la raya del total.
+export component Marca inherits Rectangle {
+    in property <length> lado: 28px;
+    width: root.lado;
+    height: root.lado;
+    border-radius: root.lado * 0.24;
+    background: Tema.tinta;
+    accessible-role: none;
+    Rectangle { x: root.lado * 0.23; y: root.lado * 0.23; width: root.lado * 0.54; height: root.lado * 0.055; background: Tema.sobre-tinta; }
+    Rectangle { x: root.lado * 0.23; y: root.lado * 0.335; width: root.lado * 0.54; height: root.lado * 0.11; background: Tema.sobre-tinta; }
+    Rectangle { x: root.lado * 0.445; y: root.lado * 0.44; width: root.lado * 0.11; height: root.lado * 0.33; background: Tema.sobre-tinta; }
 }

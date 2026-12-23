@@ -1,0 +1,424 @@
+// Consulta: tarifa, cuotas compensatorias, Incoterms, aduanas y favoritas.
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Tema, Campo, Nota, Etiqueta } from "../controles.slint";
+import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Tabla, FilaTabla, Vacio, Segmentos, Icono } from "../piezas.slint";
+import { Tablero } from "../estado.slint";
+
+component Dato inherits VerticalLayout {
+    in property <string> nombre;
+    in property <string> valor;
+    in property <bool> clave;
+    spacing: 2px;
+    Nota { text: root.nombre; }
+    Text {
+        text: root.valor;
+        color: Tema.texto;
+        font-size: 14px;
+        font-family: root.clave ? "IBM Plex Mono" : "Inter";
+        wrap: word-wrap;
+    }
+}
+
+export component Tarifa inherits Rectangle {
+    function mover(pasos: int) {
+        if (Tablero.tarifa.length > 0) {
+            Tablero.ver-fraccion(max(0, min(Tablero.sel-tarifa + pasos, Tablero.tarifa.length - 1)));
+        }
+    }
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px;
+            Titulo { texto: "Tarifa"; detalle: "LIGIE con corte al 20/04/2026"; }
+        }
+        campo := Campo {
+            accesible: "Buscar en la tarifa";
+            marcador: "Fracción, material o uso";
+            texto <=> Tablero.consulta-tarifa;
+            init => { self.enfocar(); }
+            editado(t) => { Tablero.buscar-tarifa(t); }
+            aceptado => {
+                if (Tablero.detalle.fraccion != "") { Tablero.usar-fraccion(Tablero.detalle.fraccion, Tablero.detalle.nico); }
+            }
+            tecla(e) => {
+                if (e.text == Key.DownArrow) { root.mover(1); return accept; }
+                if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+                if (e.text == Key.PageDown) { root.mover(10); return accept; }
+                if (e.text == Key.PageUp) { root.mover(-10); return accept; }
+                reject
+            }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            vertical-stretch: 1;
+            Caja {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    Columnas {
+                        height: 36px;
+                        Encabezado { text: "Fracción"; width: 84px; }
+                        Encabezado { text: "NICO"; width: 36px; }
+                        Encabezado { text: "Descripción"; horizontal-stretch: 1; }
+                        Encabezado { text: "IGI"; width: 68px; horizontal-alignment: right; }
+                    }
+                    Divisor { }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        ListView {
+                            property <int> objetivo: Tablero.sel-tarifa;
+                            changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                            for fila[i] in Tablero.tarifa: FilaTabla {
+                                elegida: i == Tablero.sel-tarifa;
+                                nombre: fila.fraccion + " " + fila.nico + " " + fila.descripcion + " " + fila.contexto;
+                                tocada => { Tablero.ver-fraccion(i); }
+                                doble => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
+                                Columnas {
+                                    Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                    Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        Celda { text: fila.descripcion; }
+                                        if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px; }
+                                    }
+                                    Celda { text: fila.igi; width: 68px; horizontal-alignment: right; }
+                                }
+                            }
+                        }
+                        if Tablero.tarifa.length == 0: Vacio { texto: "Sin coincidencias. Prueba con el material o el uso."; }
+                    }
+                }
+            }
+            Caja {
+                width: 304px;
+                if Tablero.detalle.fraccion == "": Vacio { texto: "Elige una fracción para ver su detalle"; }
+                if Tablero.detalle.fraccion != "": VerticalLayout {
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 16px;
+                            alignment: start;
+                            HorizontalLayout {
+                                Text {
+                                    text: Tablero.detalle.fraccion;
+                                    color: Tema.texto;
+                                    font-family: "IBM Plex Mono";
+                                    font-size: 20px;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                }
+                                Boton {
+                                    tipo: 2;
+                                    con-icono: true;
+                                    icono: @image-url("../iconos/star.svg");
+                                    texto: Tablero.detalle.favorita ? "Favorita" : "";
+                                    nombre: Tablero.detalle.favorita ? "Quitar de favoritas" : "Agregar a favoritas";
+                                    pulsado => { Tablero.marcar(Tablero.detalle.fraccion, Tablero.detalle.nico); }
+                                }
+                            }
+                            Dato { nombre: "Descripción"; valor: Tablero.detalle.descripcion; }
+                            if Tablero.detalle.contexto != "": Dato { nombre: "Dentro de"; valor: Tablero.detalle.contexto; }
+                            HorizontalLayout {
+                                Dato { nombre: "NICO"; valor: Tablero.detalle.nico; clave: true; horizontal-stretch: 1; }
+                                Dato { nombre: "Unidad"; valor: Tablero.detalle.unidad; horizontal-stretch: 1; }
+                                Dato { nombre: "IGI"; valor: Tablero.detalle.igi; horizontal-stretch: 1; }
+                            }
+                            Dato { nombre: "Cuota compensatoria"; valor: Tablero.detalle-cuota; }
+                        }
+                    }
+                    Divisor { }
+                    VerticalLayout {
+                        padding: 16px;
+                        Boton {
+                            tipo: 1;
+                            texto: "Usar en la operación";
+                            pulsado => { Tablero.usar-fraccion(Tablero.detalle.fraccion, Tablero.detalle.nico); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Cuotas inherits Rectangle {
+    function mover(pasos: int) {
+        if (Tablero.cuotas.length > 0) {
+            Tablero.sel-cuota = max(0, min(Tablero.sel-cuota + pasos, Tablero.cuotas.length - 1));
+        }
+    }
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px;
+            Titulo { texto: "Cuotas compensatorias"; detalle: "Listado de la SE del 06/01/2026, por validar"; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Campo {
+                horizontal-stretch: 1;
+                accesible: "Buscar cuotas compensatorias";
+                marcador: "Fracción, país o mercancía";
+                texto <=> Tablero.consulta-cuotas;
+                init => { self.enfocar(); }
+                editado => { Tablero.buscar-cuotas(); }
+                tecla(e) => {
+                    if (e.text == Key.DownArrow) { root.mover(1); return accept; }
+                    if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+                    reject
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Segmentos {
+                    nombre: "Tipo de cuota";
+                    ancho: 96px;
+                    opciones: ["Todas", "Porcentaje", "Especial", "Sin detalle"];
+                    actual <=> Tablero.filtro-cuotas;
+                    cambiado => { Tablero.buscar-cuotas(); }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            vertical-stretch: 1;
+            Caja {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    Columnas {
+                        height: 36px;
+                        Encabezado { text: "Fracción"; width: 84px; }
+                        Encabezado { text: "Origen"; width: 120px; }
+                        Encabezado { text: "Cuota"; horizontal-stretch: 1; }
+                        Encabezado { text: "Situación"; width: 88px; }
+                    }
+                    Divisor { }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        ListView {
+                            property <int> objetivo: Tablero.sel-cuota;
+                            changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                            for fila[i] in Tablero.cuotas: FilaTabla {
+                                height: 40px;
+                                elegida: i == Tablero.sel-cuota;
+                                nombre: fila.fraccion + " " + fila.pais + " " + fila.cuota;
+                                tocada => { Tablero.sel-cuota = i; }
+                                Columnas {
+                                    Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                    Celda { text: fila.pais; width: 120px; }
+                                    Celda { text: fila.cuota; horizontal-stretch: 1; }
+                                    Celda { text: fila.situacion; width: 88px; font-size: 13px; color: Tema.texto-2; }
+                                }
+                            }
+                        }
+                        if Tablero.cuotas.length == 0: Vacio { texto: "Sin coincidencias"; }
+                    }
+                }
+            }
+            Caja {
+                width: 304px;
+                if Tablero.cuotas.length > 0: ScrollView {
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 16px;
+                        alignment: start;
+                        Text {
+                            text: Tablero.cuotas[Tablero.sel-cuota].fraccion;
+                            color: Tema.texto;
+                            font-family: "IBM Plex Mono";
+                            font-size: 20px;
+                        }
+                        Dato { nombre: "Origen"; valor: Tablero.cuotas[Tablero.sel-cuota].pais; }
+                        Dato { nombre: "Cuota"; valor: Tablero.cuotas[Tablero.sel-cuota].cuota; }
+                        if Tablero.cuotas[Tablero.sel-cuota].nota != "": Dato { nombre: "Notas y fuente"; valor: Tablero.cuotas[Tablero.sel-cuota].nota; }
+                        Nota { text: "La cuota depende de la mercancía y del exportador. Confírmala en el DOF."; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Suma inherits Celda {
+    in property <bool> si;
+    text: root.si ? "Se suma" : "En el precio";
+    color: root.si ? Tema.texto : Tema.tenue;
+    font-size: 13px;
+    width: 84px;
+}
+
+export component Referencias inherits Rectangle {
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px;
+            Titulo { texto: "Incoterms y aduanas"; detalle: "Listas hechas a mano, sin validar por un experto"; }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            vertical-stretch: 1;
+            Caja {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    Columnas {
+                        height: 36px;
+                        Encabezado { text: "Incoterm"; horizontal-stretch: 1; }
+                        Encabezado { text: "Flete"; width: 84px; }
+                        Encabezado { text: "Seguro"; width: 84px; }
+                        Encabezado { text: "Otros"; width: 84px; }
+                    }
+                    Divisor { }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            alignment: start;
+                            for fila in Tablero.incoterms: VerticalLayout {
+                                Columnas {
+                                    padding-top: 10px;
+                                    padding-bottom: 10px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 2px;
+                                        Text { text: fila.codigo; color: Tema.texto; font-size: 14px; font-weight: 500; }
+                                        Nota { text: fila.detalle; }
+                                    }
+                                    Suma { si: fila.flete; }
+                                    Suma { si: fila.seguro; }
+                                    Suma { si: fila.otros; }
+                                }
+                                Divisor { }
+                            }
+                        }
+                    }
+                }
+            }
+            Caja {
+                width: 304px;
+                VerticalLayout {
+                    VerticalLayout {
+                        padding: 12px;
+                        Campo {
+                            accesible: "Buscar aduana";
+                            marcador: "Buscar aduana";
+                            editado(t) => { Tablero.buscar-aduanas(t); }
+                        }
+                    }
+                    Divisor { }
+                    Rectangle {
+                        vertical-stretch: 1;
+                        ListView {
+                            for nombre in Tablero.aduanas: Rectangle {
+                                height: 36px;
+                                Celda { x: 16px; width: parent.width - 32px; text: nombre; }
+                                Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
+                            }
+                        }
+                        if Tablero.aduanas.length == 0: Vacio { texto: "Sin coincidencias"; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Favoritas inherits Rectangle {
+    property <int> sel: -1;
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px;
+            Titulo { texto: "Favoritas"; }
+        }
+        Caja {
+            vertical-stretch: 1;
+            VerticalLayout {
+                Columnas {
+                    height: 36px;
+                    Encabezado { text: "Fracción"; width: 84px; }
+                    Encabezado { text: "NICO"; width: 36px; }
+                    Encabezado { text: "Descripción"; horizontal-stretch: 1; }
+                    Encabezado { text: "IGI"; width: 68px; horizontal-alignment: right; }
+                    Rectangle { width: 108px; }
+                }
+                Divisor { }
+                Tabla {
+                    nombre: "Fracciones favoritas";
+                    mover(pasos) => {
+                        if (Tablero.favoritas.length > 0) {
+                            root.sel = max(0, min(root.sel + pasos, Tablero.favoritas.length - 1));
+                        }
+                    }
+                    aceptar => {
+                        if (root.sel >= 0 && root.sel < Tablero.favoritas.length) {
+                            Tablero.usar-fraccion(Tablero.favoritas[root.sel].fraccion, Tablero.favoritas[root.sel].nico);
+                        }
+                    }
+                    tecla(e) => {
+                        if (e.text == Key.Delete && root.sel >= 0 && root.sel < Tablero.favoritas.length) {
+                            Tablero.marcar(Tablero.favoritas[root.sel].fraccion, Tablero.favoritas[root.sel].nico);
+                            return accept;
+                        }
+                        reject
+                    }
+                    ListView {
+                        for fila[i] in Tablero.favoritas: FilaTabla {
+                            elegida: i == root.sel;
+                            nombre: fila.fraccion + " " + fila.descripcion;
+                            tocada => { root.sel = i; }
+                            doble => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
+                            Columnas {
+                                Celda { text: fila.fraccion; width: 84px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Celda { text: fila.descripcion; }
+                                    if fila.contexto != "": Celda { text: fila.contexto; color: Tema.tenue; font-size: 12px; }
+                                }
+                                Celda { text: fila.igi; width: 68px; horizontal-alignment: right; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    HorizontalLayout {
+                                        width: 108px;
+                                        spacing: 4px;
+                                        Boton { tabulable: false; texto: "Usar"; pulsado => { Tablero.usar-fraccion(fila.fraccion, fila.nico); } }
+                                        Boton {
+                                            tipo: 2;
+                                            tabulable: false;
+                                            con-icono: true;
+                                            icono: @image-url("../iconos/x.svg");
+                                            nombre: "Quitar " + fila.fraccion;
+                                            pulsado => { Tablero.marcar(fila.fraccion, fila.nico); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if Tablero.favoritas.length == 0: Vacio { texto: "Marca fracciones con la estrella en Tarifa"; }
+                }
+            }
+        }
+    }
+}

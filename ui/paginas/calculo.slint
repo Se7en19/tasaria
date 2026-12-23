@@ -1,20 +1,8 @@
 // Captura de una operación: formulario, liquidación y buscadores.
-import { ComboBox, ListView, ScrollView } from "std-widgets.slint";
-import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Renglon } from "../controles.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
 import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo } from "../piezas.slint";
 import { Op } from "../estado.slint";
-
-component Lista inherits ComboBox {
-    in property <string> nombre;
-    height: 36px;
-    accessible-label: root.nombre;
-    changed has-focus => {
-        if (self.has-focus) {
-            Foco.x = self.absolute-position.x;
-            Foco.y = self.absolute-position.y;
-        }
-    }
-}
 
 // Flete, seguro u otros: importe, moneda y, si hace falta, su tipo de cambio.
 component Gasto inherits VerticalLayout {
@@ -29,11 +17,14 @@ component Gasto inherits VerticalLayout {
     in-out property <string> tc;
     callback cambio();
 
+    preferred-width: 290px;
+    min-width: 290px;
+    horizontal-stretch: 1;
     spacing: 4px;
     HorizontalLayout {
-        alignment: start;
         spacing: 8px;
         campo := Campo {
+            horizontal-stretch: 1;
             etiqueta: root.nombre;
             numerico: true;
             ancho: 170px;
@@ -45,21 +36,21 @@ component Gasto inherits VerticalLayout {
             alignment: start;
             Lista {
                 nombre: "Moneda de " + root.nombre;
-                width: 110px;
+                width: 104px;
                 model: root.monedas;
                 current-index <=> root.moneda;
                 selected => { root.tc = ""; root.cambio(); }
             }
         }
-        // Solo si la moneda no es MXN ni la de la factura.
-        if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
-            etiqueta: "Tipo de cambio";
-            numerico: true;
-            ancho: 120px;
-            error: root.error-tc;
-            texto <=> root.tc;
-            editado => { root.cambio(); }
-        }
+    }
+    // Solo si la moneda no es MXN ni la de la factura.
+    if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
+        etiqueta: "Tipo de cambio";
+        numerico: true;
+        ancho: 120px;
+        error: root.error-tc;
+        texto <=> root.tc;
+        editado => { root.cambio(); }
     }
     if root.nota != "": Nota { text: root.nota; }
 }
@@ -85,6 +76,9 @@ export component Calculo inherits Rectangle {
         }
     }
 
+    property <int> turno: Op.turno;
+    changed turno => { campo-fraccion.enfocar(); }
+
     // El ScrollView no sigue al foco: sin esto, con Tab se escribe en campos fuera de vista.
     property <length> foco-y: Foco.y;
     changed foco-y => {
@@ -107,9 +101,9 @@ export component Calculo inherits Rectangle {
 
         // Nombre y acciones de la operación
         HorizontalLayout {
-            padding-left: root.compacto ? 16px : 24px;
-            padding-right: root.compacto ? 16px : 24px;
-            padding-top: 16px;
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 8px;
             spacing: 8px;
             Titulo { texto: Op.guardada ? "Editar operación" : "Nueva operación"; }
             VerticalLayout {
@@ -164,7 +158,9 @@ export component Calculo inherits Rectangle {
         }
 
         HorizontalLayout {
-            padding: root.compacto ? 16px : 24px;
+            padding: 24px;
+            padding-top: 16px;
+            padding-bottom: 12px;
             spacing: 16px;
 
             // Formulario: la única columna que se desplaza.
@@ -205,12 +201,13 @@ export component Calculo inherits Rectangle {
 
                     Panel {
                         titulo: "Operación y valor";
-                        HorizontalLayout {
-                            alignment: start;
+                        FlexboxLayout {
+                            alignment: stretch;
                             spacing: 16px;
                             campo-pais := Campo {
                                 texto <=> Op.pais;
-                                ancho: 200px;
+                                horizontal-stretch: 1;
+                                ancho: 180px;
                                 etiqueta: "País de origen";
                                 error: Op.error-pais;
                                 editado(texto) => { Op.buscar-pais(texto); }
@@ -227,20 +224,18 @@ export component Calculo inherits Rectangle {
                             }
                             Campo {
                                 etiqueta: "Fecha";
-                                ancho: 160px;
-                                sufijo: self.texto == "" ? "dd/mm/aaaa" : "";
+                                horizontal-stretch: 1;
+                                ancho: 180px;
+                                marcador: "dd/mm/aaaa";
                                 error: Op.error-fecha;
                                 texto <=> Op.fecha;
                                 editado => { Op.captura-dta = ""; Op.calcular(); }
                             }
-                        }
-                        HorizontalLayout {
-                            alignment: start;
-                            spacing: 16px;
                             Campo {
                                 etiqueta: "Cantidad";
                                 numerico: true;
-                                ancho: 200px;
+                                horizontal-stretch: 1;
+                                ancho: 180px;
                                 sufijo: Op.unidad;
                                 error: Op.error-cantidad;
                                 texto <=> Op.cantidad;
@@ -249,22 +244,21 @@ export component Calculo inherits Rectangle {
                             Campo {
                                 etiqueta: "Precio unitario";
                                 numerico: true;
-                                ancho: 160px;
+                                horizontal-stretch: 1;
+                                ancho: 180px;
                                 error: Op.error-precio;
                                 texto <=> Op.precio;
                                 editado => { Op.calcular(); }
                             }
-                        }
-                        HorizontalLayout {
-                            alignment: start;
-                            spacing: 16px;
                             VerticalLayout {
+                                horizontal-stretch: 1;
+                                min-width: 180px;
+                                preferred-width: 180px;
                                 spacing: 4px;
                                 alignment: start;
                                 Etiqueta { text: "Moneda"; }
                                 Lista {
                                     nombre: "Moneda";
-                                    width: 200px;
                                     model: Op.monedas;
                                     current-index <=> Op.moneda;
                                     selected => { Op.tipo-cambio = ""; Op.calcular(); }
@@ -273,7 +267,8 @@ export component Calculo inherits Rectangle {
                             Campo {
                                 etiqueta: "Tipo de cambio";
                                 numerico: true;
-                                ancho: 160px;
+                                horizontal-stretch: 1;
+                                ancho: 180px;
                                 habilitado: Op.moneda != 5;
                                 sufijo: Op.moneda == 5 ? "no aplica" : "";
                                 error: Op.error-tipo-cambio;
@@ -285,19 +280,21 @@ export component Calculo inherits Rectangle {
 
                     Panel {
                         titulo: "Incoterm e incrementables";
+                        FlexboxLayout {
+                        alignment: stretch;
+                        spacing: 16px;
                         VerticalLayout {
+                            min-width: 290px;
+                            preferred-width: 290px;
+                            horizontal-stretch: 1;
                             spacing: 4px;
                             alignment: start;
                             Etiqueta { text: "Incoterm"; }
-                            HorizontalLayout {
-                                alignment: start;
-                                Lista {
-                                    nombre: "Incoterm";
-                                    width: 200px;
-                                    model: Op.incoterms;
-                                    current-index <=> Op.incoterm;
-                                    selected => { Op.calcular(); }
-                                }
+                            Lista {
+                                nombre: "Incoterm";
+                                model: Op.incoterms;
+                                current-index <=> Op.incoterm;
+                                selected => { Op.calcular(); }
                             }
                         }
                         Gasto {
@@ -336,6 +333,7 @@ export component Calculo inherits Rectangle {
                             error-tc: Op.error-tc-otros;
                             cambio => { Op.calcular(); }
                         }
+                        }
                     }
                 }
             }
@@ -356,7 +354,7 @@ export component Calculo inherits Rectangle {
                             text: "Liquidación";
                             color: Tema.texto;
                             font-size: 15px;
-                            font-weight: 500;
+                            font-weight: 600;
                             horizontal-stretch: 1;
                             vertical-alignment: center;
                         }
@@ -469,7 +467,8 @@ export component Calculo inherits Rectangle {
                                 text: Op.total-importe;
                                 color: Tema.sobre-tinta;
                                 font-size: 32px;
-                                font-weight: 500;
+                                font-weight: 600;
+                                letter-spacing: -0.6px;
                                 accessible-label: Op.total-titulo + " " + Op.total-importe;
                             }
                             if Op.total-nota != "": Text {

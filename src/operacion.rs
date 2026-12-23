@@ -1,0 +1,468 @@
+//! La operación que se está capturando: lectura del formulario, cálculo, guardar y abrir.
+use crate::almacen::{Captura, Operacion};
+use crate::app::{Accion, App};
+use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
+use crate::{Fila, Linea, Op, Ventana, exportar};
+use rust_decimal::Decimal;
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// Lee un número del formulario. `positivo` rechaza el cero.
+fn leer(texto: SharedString, positivo: bool) -> (Option<Decimal>, SharedString) {
+    match numero(&texto) {
+        Ok(Some(n)) if positivo && n.is_zero() => (None, "Debe ser mayor que cero.".into()),
+        Ok(n) => (n, SharedString::new()),
+        Err(e) => (None, e.into()),
+    }
+}
+
+fn opcion(lista: ModelRc<SharedString>, indice: i32) -> String {
+    // El índice 0 es "Elegir" o "Moneda".
+    usize::try_from(indice)
+        .ok()
+        .filter(|&i| i > 0)
+        .and_then(|i| lista.row_data(i))
+        .map(Into::into)
+        .unwrap_or_default()
+}
+
+fn indice(lista: ModelRc<SharedString>, codigo: &str) -> i32 {
+    lista.iter().position(|x| x == codigo).unwrap_or(0) as i32
+}
+
+/// Los importes en cero siguen valiendo cuando cambia la base ("no aplica", "exenta").
+fn es_cero(texto: &str) -> bool {
+    matches!(numero(texto), Ok(Some(n)) if n.is_zero())
+}
+
+fn capturas(op: &Op) -> [SharedString; 4] {
+    [op.get_captura_igi(), op.get_captura_cuota(), op.get_captura_ieps(), op.get_captura_dta()]
+}
+
+fn poner_capturas(op: &Op, [igi, cuota, ieps, dta]: [SharedString; 4]) {
+    op.set_captura_igi(igi);
+    op.set_captura_cuota(cuota);
+    op.set_captura_ieps(ieps);
+    op.set_captura_dta(dta);
+}
+
+impl App {
+    fn leer_entrada(&self, v: &Ventana) -> Entrada {
+        let op = v.global::<Op>();
+        let sel = self.seleccion.borrow();
+
+        let (cantidad, error) = leer(op.get_cantidad(), true);
+        op.set_error_cantidad(error);
+        let (precio, error) = leer(op.get_precio(), true);
+        op.set_error_precio(error);
+        let moneda = opcion(op.get_monedas(), op.get_moneda());
+        let (tipo_cambio, error) = leer(op.get_tipo_cambio(), true);
+        op.set_error_tipo_cambio(error);
+        let (anio, error) = match anio(&op.get_fecha()) {
+            Ok(a) => (a, SharedString::new()),
+            Err(e) => (None, e.into()),
+        };
+        op.set_error_fecha(error);
+
+        let incoterm = opcion(op.get_incoterms(), op.get_incoterm());
+        let suma = self
+            .catalogo
+            .incoterms
+            .iter()
+            .find(|(c, _)| *c == incoterm)
+            .map_or([true; 3], |(_, s)| *s);
+
+        let gasto = |importe, indice, tc| {
+            let (importe, error) = leer(importe, false);
+            let (tipo_cambio, error_tc) = leer(tc, true);
+            let moneda = opcion(op.get_monedas_gasto(), indice);
+            (Gasto { importe, moneda, tipo_cambio }, error, error_tc)
+        };
+        let (flete, e, et) = gasto(op.get_flete(), op.get_moneda_flete(), op.get_tc_flete());
+        op.set_error_flete(e);
+        op.set_error_tc_flete(et);
+        let (seguro, e, et) = gasto(op.get_seguro(), op.get_moneda_seguro(), op.get_tc_seguro());
+        op.set_error_seguro(e);
+        op.set_error_tc_seguro(et);
+        let (otros, e, et) = gasto(op.get_otros(), op.get_moneda_otros(), op.get_tc_otros());
+        op.set_error_otros(e);
+        op.set_error_tc_otros(et);
+
+        let nota = |i: usize| -> SharedString {
+            if incoterm.is_empty() || suma[i] {
+                SharedString::new()
+            } else {
+                format!("No se suma: con {incoterm} ya va en el precio.").into()
+            }
+        };
+        op.set_nota_flete(nota(0));
+        op.set_nota_seguro(nota(1));
+        op.set_nota_otros(nota(2));
+
+        let capturas = capturas(&op).map(|t| leer(t, false));
+        op.set_errores_captura(ModelRc::new(VecModel::from(
+            capturas.iter().map(|c| c.1.clone()).collect::<Vec<_>>(),
+        )));
+
+        Entrada {
+            mercancia: sel.fraccion.map(|i| self.catalogo.mercancia(i, sel.pais.as_deref())),
+            hay_pais: sel.pais.is_some(),
+            anio,
+            cantidad,
+            precio,
+            moneda,
+            tipo_cambio,
+            incoterm,
+            suma,
+            gastos: [flete, seguro, otros],
+            capturas: capturas.map(|c| c.0),
+        }
+    }
+
+    pub fn calcular(&self, v: &Ventana) {
+        let op = v.global::<Op>();
+        let mut entrada = self.leer_entrada(v);
+        let mut l = liquidar(&entrada);
+
+        let aduana = l.renglones[2].importe;
+        let anterior = std::mem::replace(&mut self.seleccion.borrow_mut().aduana, aduana);
+        if anterior.is_some() && anterior != aduana {
+            // Un importe escrito para otro valor en aduana ya no sirve.
+            let textos = capturas(&op).map(|t| if es_cero(&t) { t } else { SharedString::new() });
+            for (captura, texto) in entrada.capturas.iter_mut().zip(&textos) {
+                if texto.is_empty() {
+                    *captura = None;
+                }
+            }
+            poner_capturas(&op, textos);
+            l = liquidar(&entrada);
+        }
+
+        let lineas: Vec<Linea> = l
+            .renglones
+            .iter()
+            .map(|r| Linea {
+                importe: match (r.estado, r.importe) {
+                    (Estado::Falta, _) => "Falta".into(),
+                    (_, Some(n)) => pesos(n).into(),
+                    _ => "—".into(),
+                },
+                falta: r.estado == Estado::Falta,
+                parcial: r.estado == Estado::Parcial,
+                detalle: r.detalle.as_str().into(),
+                capturado: r.capturado,
+            })
+            .collect();
+        // Se actualiza fila por fila: recrear el modelo quitaría el foco del campo de captura.
+        let modelo = op.get_lineas();
+        if modelo.row_count() == lineas.len() {
+            for (i, linea) in lineas.into_iter().enumerate() {
+                modelo.set_row_data(i, linea);
+            }
+        } else {
+            op.set_lineas(ModelRc::new(VecModel::from(lineas)));
+        }
+
+        op.set_total_titulo(l.total.titulo.into());
+        op.set_total_importe(l.total.importe.map_or("—".into(), |n| pesos(n).into()));
+        op.set_total_nota(l.total.nota.as_str().into());
+        *self.liquidacion.borrow_mut() = Some(l);
+    }
+
+    fn mostrar_fraccion(&self, v: &Ventana, i: Option<usize>) {
+        let op = v.global::<Op>();
+        let fila = i.map(|i| self.catalogo.registros[i].fila.clone()).unwrap_or_default();
+        op.set_sel_clave(if fila.fraccion.is_empty() {
+            SharedString::new()
+        } else {
+            format!("{} NICO {}", fila.fraccion, fila.nico).into()
+        });
+        op.set_favorita(self.es_favorita(&fila.fraccion, &fila.nico));
+        op.set_sel_descripcion(fila.descripcion);
+        op.set_sel_contexto(fila.contexto);
+        op.set_unidad(fila.unidad);
+    }
+
+    pub fn buscar(&self, v: &Ventana, consulta: &str) {
+        let op = v.global::<Op>();
+        let halladas = self.catalogo.buscar(consulta);
+        self.filas.set_vec(
+            halladas.iter().map(|&i| self.catalogo.registros[i].fila.clone()).collect::<Vec<Fila>>(),
+        );
+        // Lo escrito ya no corresponde a la fracción elegida.
+        let habia = {
+            let mut sel = self.seleccion.borrow_mut();
+            sel.halladas = halladas;
+            sel.fraccion.take().is_some()
+        };
+        op.set_sel(0);
+        op.set_abierto_fraccion(!consulta.is_empty());
+        if habia {
+            poner_capturas(&op, Default::default());
+            self.mostrar_fraccion(v, None);
+            self.calcular(v);
+        }
+    }
+
+    pub fn usar(&self, v: &Ventana, fila: i32) {
+        let elegida = usize::try_from(fila)
+            .ok()
+            .and_then(|f| self.seleccion.borrow().halladas.get(f).copied());
+        if let Some(i) = elegida {
+            self.elegir_fraccion(v, i);
+        }
+    }
+
+    pub fn elegir_fraccion(&self, v: &Ventana, i: usize) {
+        let op = v.global::<Op>();
+        self.seleccion.borrow_mut().fraccion = Some(i);
+        op.set_consulta(self.catalogo.registros[i].fila.fraccion.clone());
+        op.set_abierto_fraccion(false);
+        poner_capturas(&op, Default::default());
+        self.mostrar_fraccion(v, Some(i));
+        self.calcular(v);
+    }
+
+    /// Fija el país según el texto del campo y recalcula si cambió.
+    fn fijar_pais(&self, v: &Ventana) {
+        let op = v.global::<Op>();
+        let pais = self.catalogo.pais(&op.get_pais()).map(String::from);
+        let cambio = {
+            let mut sel = self.seleccion.borrow_mut();
+            let cambio = sel.pais != pais;
+            sel.pais = pais;
+            cambio
+        };
+        if cambio {
+            op.set_captura_cuota(SharedString::new());
+            self.calcular(v);
+        }
+    }
+
+    pub fn buscar_pais(&self, v: &Ventana, texto: &str) {
+        let op = v.global::<Op>();
+        let paises = self.catalogo.buscar_paises(texto);
+        op.set_paises(ModelRc::new(VecModel::from(
+            paises.iter().map(SharedString::from).collect::<Vec<_>>(),
+        )));
+        self.seleccion.borrow_mut().paises = paises;
+        op.set_sel_pais(0);
+        op.set_abierto_pais(!texto.is_empty());
+        op.set_error_pais(SharedString::new());
+        self.fijar_pais(v);
+    }
+
+    pub fn usar_pais(&self, v: &Ventana, fila: i32) {
+        let op = v.global::<Op>();
+        let nombre = usize::try_from(fila)
+            .ok()
+            .and_then(|f| self.seleccion.borrow().paises.get(f).cloned());
+        let Some(nombre) = nombre else { return };
+        op.set_pais(nombre.into());
+        op.set_abierto_pais(false);
+        op.set_error_pais(SharedString::new());
+        self.fijar_pais(v);
+    }
+
+    /// Al salir del campo: si lo escrito solo puede ser un país, se completa.
+    pub fn dejar_pais(&self, v: &Ventana) {
+        let op = v.global::<Op>();
+        let texto = op.get_pais();
+        if texto.is_empty() {
+            op.set_error_pais(SharedString::new());
+        } else if self.catalogo.pais(&texto).is_none() {
+            match &self.catalogo.buscar_paises(&texto)[..] {
+                [unico] => op.set_pais(unico.into()),
+                _ => op.set_error_pais("Elige un país de la lista.".into()),
+            }
+        }
+        self.fijar_pais(v);
+    }
+
+    /// Lo que hay escrito en el formulario.
+    fn captura(&self, v: &Ventana) -> Captura {
+        let op = v.global::<Op>();
+        let fila = self.seleccion.borrow().fraccion.map(|i| &self.catalogo.registros[i].fila);
+        let gasto = |importe: SharedString, moneda, tc: SharedString| {
+            [importe.into(), opcion(op.get_monedas_gasto(), moneda), tc.into()]
+        };
+        Captura {
+            nombre: op.get_nombre().into(),
+            fraccion: fila.map(|f| f.fraccion.to_string()).unwrap_or_default(),
+            nico: fila.map(|f| f.nico.to_string()).unwrap_or_default(),
+            pais: op.get_pais().into(),
+            fecha: op.get_fecha().into(),
+            cantidad: op.get_cantidad().into(),
+            precio: op.get_precio().into(),
+            moneda: opcion(op.get_monedas(), op.get_moneda()),
+            tipo_cambio: op.get_tipo_cambio().into(),
+            incoterm: opcion(op.get_incoterms(), op.get_incoterm()),
+            gastos: [
+                gasto(op.get_flete(), op.get_moneda_flete(), op.get_tc_flete()),
+                gasto(op.get_seguro(), op.get_moneda_seguro(), op.get_tc_seguro()),
+                gasto(op.get_otros(), op.get_moneda_otros(), op.get_tc_otros()),
+            ],
+            importes: capturas(&op).map(Into::into),
+        }
+    }
+
+    /// Pone una captura en el formulario y calcula. `false` si la fracción ya no está en la tarifa.
+    fn poner(&self, v: &Ventana, c: &Captura) -> bool {
+        let op = v.global::<Op>();
+        let fraccion = self.catalogo.posicion(&c.fraccion, &c.nico);
+        op.set_nombre(c.nombre.as_str().into());
+        op.set_consulta(c.fraccion.as_str().into());
+        op.set_pais(c.pais.as_str().into());
+        op.set_fecha(c.fecha.as_str().into());
+        op.set_cantidad(c.cantidad.as_str().into());
+        op.set_precio(c.precio.as_str().into());
+        op.set_moneda(indice(op.get_monedas(), &c.moneda));
+        op.set_tipo_cambio(c.tipo_cambio.as_str().into());
+        op.set_incoterm(indice(op.get_incoterms(), &c.incoterm));
+        let [flete, seguro, otros] = &c.gastos;
+        op.set_flete(flete[0].as_str().into());
+        op.set_moneda_flete(indice(op.get_monedas_gasto(), &flete[1]));
+        op.set_tc_flete(flete[2].as_str().into());
+        op.set_seguro(seguro[0].as_str().into());
+        op.set_moneda_seguro(indice(op.get_monedas_gasto(), &seguro[1]));
+        op.set_tc_seguro(seguro[2].as_str().into());
+        op.set_otros(otros[0].as_str().into());
+        op.set_moneda_otros(indice(op.get_monedas_gasto(), &otros[1]));
+        op.set_tc_otros(otros[2].as_str().into());
+        poner_capturas(&op, c.importes.each_ref().map(|t| t.as_str().into()));
+        op.set_abierto_fraccion(false);
+        op.set_abierto_pais(false);
+        op.set_error_pais(SharedString::new());
+        op.set_activo(0);
+        {
+            let mut sel = self.seleccion.borrow_mut();
+            sel.fraccion = fraccion;
+            sel.pais = self.catalogo.pais(&c.pais).map(String::from);
+            // Sin valor anterior, los importes capturados se conservan.
+            sel.aduana = None;
+        }
+        self.mostrar_fraccion(v, fraccion);
+        self.calcular(v);
+        c.fraccion.is_empty() || fraccion.is_some()
+    }
+
+    pub fn hay_cambios(&self, v: &Ventana) -> bool {
+        self.captura(v) != *self.base.borrow()
+    }
+
+    pub fn nueva(&self, v: &Ventana) {
+        self.poner(v, &Captura::default());
+        *self.base.borrow_mut() = Captura::default();
+        self.editando.set(None);
+        let op = v.global::<Op>();
+        op.set_guardada(false);
+        self.ir(v, 2);
+        op.set_turno(op.get_turno() + 1);
+    }
+
+    pub fn abrir(&self, v: &Ventana, id: i32, copia: bool) {
+        let Some(guardada) = self.operacion(id) else { return };
+        let mut c = guardada.captura.clone();
+        if copia {
+            c.nombre += " (copia)";
+        }
+        let esta = self.poner(v, &c);
+        // La copia todavía no está guardada: cuenta como cambio.
+        *self.base.borrow_mut() = if copia { Captura::default() } else { c.clone() };
+        self.editando.set((!copia).then_some(id));
+        v.global::<Op>().set_guardada(!copia);
+        self.ir(v, 2);
+        let total = self.liquidacion.borrow().as_ref().and_then(|l| l.total.importe);
+        if !esta {
+            self.avisar(v, &format!("La fracción {} no está en esta tarifa. Elige otra.", c.fraccion), true);
+        } else if total != guardada.total {
+            self.avisar(v, "El total cambió desde que guardaste esta operación. Revísalo.", true);
+        }
+    }
+
+    pub fn guardar(&self, v: &Ventana) {
+        let op = v.global::<Op>();
+        let mut captura = self.captura(v);
+        if captura == Captura::default() {
+            return self.avisar(v, "No hay nada que guardar", false);
+        }
+        if captura.nombre.trim().is_empty() {
+            captura.nombre = match (captura.fraccion.as_str(), captura.pais.as_str()) {
+                ("", _) => "Sin nombre".into(),
+                (f, "") => f.into(),
+                (f, p) => format!("{f}, {p}"),
+            };
+        }
+        let (renglones, total, completa, falta) = match &*self.liquidacion.borrow() {
+            Some(l) => (
+                l.renglones.each_ref().map(|r| r.importe),
+                l.total.importe,
+                l.total.titulo == "Total",
+                l.total.nota.clone(),
+            ),
+            None => Default::default(),
+        };
+        let guardada = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let nueva = Operacion {
+            id: 0,
+            guardada,
+            captura: captura.clone(),
+            renglones,
+            total,
+            completa,
+            falta,
+        };
+        let r = self.almacen.borrow_mut().guardar(nueva, self.editando.get());
+        match r {
+            Ok(id) => {
+                self.editando.set(Some(id));
+                op.set_nombre(captura.nombre.as_str().into());
+                op.set_guardada(true);
+                *self.base.borrow_mut() = captura;
+                self.refrescar(v);
+                self.avisar(v, "Operación guardada", false);
+            }
+            Err(e) => self.avisar(v, &e, true),
+        }
+    }
+
+    /// Guarda la liquidación como página para imprimir.
+    pub fn exportar_liquidacion(&self, v: &Ventana) {
+        let c = self.captura(v);
+        let r = {
+            let l = self.liquidacion.borrow();
+            let Some(l) = l.as_ref().filter(|l| l.renglones[2].importe.is_some()) else {
+                return self.avisar(v, "Captura la cantidad, el precio y el tipo de cambio para exportar", true);
+            };
+            let op = v.global::<Op>();
+            let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}") };
+            let con_miles = |t: &str| match numero(t) {
+                Ok(Some(n)) => miles(n, n.scale()),
+                _ => t.to_string(),
+            };
+            let datos = [
+                ("Referencia", c.nombre.clone()),
+                ("Fracción", if c.fraccion.is_empty() { String::new() } else { format!("{} NICO {}", c.fraccion, c.nico) }),
+                ("Descripción", op.get_sel_descripcion().into()),
+                ("País de origen", c.pais.clone()),
+                ("Fecha", c.fecha.clone()),
+                ("Cantidad", junto(&con_miles(&c.cantidad), &op.get_unidad())),
+                ("Precio unitario", junto(&con_miles(&c.precio), &c.moneda)),
+                ("Tipo de cambio", c.tipo_cambio.clone()),
+                ("Incoterm", c.incoterm.clone()),
+            ];
+            let nombre = if c.nombre.is_empty() { &c.fraccion } else { &c.nombre };
+            exportar::escribir(&self.carpeta, &format!("Liquidación {nombre}"), "html", &exportar::liquidacion(&datos, l))
+        };
+        self.avisar_exportado(v, r);
+    }
+
+    /// Ejecuta la acción, o pide permiso si se perdería lo escrito.
+    pub fn con_permiso(&self, v: &Ventana, accion: Accion) {
+        if self.hay_cambios(v) {
+            self.preguntar(v, "Hay cambios sin guardar", "Si continúas, se pierde lo que escribiste en esta operación.", "Descartar", accion);
+        } else {
+            self.hacer(v, accion);
+        }
+    }
+}

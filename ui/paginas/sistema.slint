@@ -1,0 +1,174 @@
+// Sistema: estado de los datos y ajustes.
+import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { Tema, Nota } from "../controles.slint";
+import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca } from "../piezas.slint";
+import { Tablero } from "../estado.slint";
+
+export component Datos inherits Rectangle {
+    ScrollView {
+        VerticalLayout {
+            padding: 24px;
+            padding-top: 8px;
+            spacing: 16px;
+            alignment: start;
+            HorizontalLayout {
+                height: 48px;
+                Titulo { texto: "Datos"; detalle: "Catálogos incluidos en esta versión"; }
+            }
+            Caja {
+                VerticalLayout {
+                    Columnas {
+                        height: 36px;
+                        Encabezado { text: "Catálogo"; horizontal-stretch: 1; }
+                        Encabezado { text: "Corte"; width: 100px; }
+                        Encabezado { text: "Registros"; width: 90px; horizontal-alignment: right; }
+                        Encabezado { text: "Estado"; width: 200px; }
+                    }
+                    Divisor { }
+                    for fila in Tablero.catalogos: VerticalLayout {
+                        Columnas {
+                            height: 44px;
+                            Celda { text: fila.nombre; horizontal-stretch: 1; }
+                            Celda { text: fila.corte; width: 100px; color: Tema.texto-2; }
+                            Celda { text: fila.registros; width: 90px; horizontal-alignment: right; color: Tema.texto-2; }
+                            HorizontalLayout {
+                                width: 200px;
+                                spacing: 6px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Icono {
+                                        source: fila.revisar ? @image-url("../iconos/triangle-alert.svg") : @image-url("../iconos/circle-check.svg");
+                                        tono: fila.revisar ? Tema.aviso : Tema.acento;
+                                    }
+                                }
+                                Celda { text: fila.estado; horizontal-stretch: 1; color: fila.revisar ? Tema.aviso : Tema.texto; font-size: 13px; }
+                            }
+                        }
+                        Divisor { }
+                    }
+                }
+            }
+            Caja {
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+                    Text { text: "Por revisar"; color: Tema.texto; font-size: 15px; font-weight: 600; }
+                    for texto in Tablero.pendientes: HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: start;
+                            padding-top: 2px;
+                            Icono { source: @image-url("../iconos/triangle-alert.svg"); tono: Tema.aviso; }
+                        }
+                        Text { text: texto; color: Tema.texto-2; font-size: 14px; wrap: word-wrap; horizontal-stretch: 1; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Ajuste inherits HorizontalLayout {
+    in property <string> nombre;
+    in property <string> detalle;
+    padding: 16px;
+    spacing: 16px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        spacing: 2px;
+        Text { text: root.nombre; color: Tema.texto; font-size: 14px; }
+        if root.detalle != "": Nota { text: root.detalle; }
+    }
+    VerticalLayout {
+        alignment: center;
+        @children
+    }
+}
+
+export component Ajustes inherits Rectangle {
+    ScrollView {
+        HorizontalLayout {
+            alignment: start;
+            VerticalLayout {
+                width: min(720px, root.width);
+                padding: 24px;
+                padding-top: 8px;
+                spacing: 16px;
+                alignment: start;
+                HorizontalLayout {
+                    height: 48px;
+                    Titulo { texto: "Ajustes"; }
+                }
+                Caja {
+                    VerticalLayout {
+                        Ajuste {
+                            nombre: "Tema";
+                            Segmentos {
+                                nombre: "Tema";
+                                opciones: ["Sistema", "Claro", "Oscuro"];
+                                actual <=> Tablero.tema;
+                                cambiado(i) => { Tablero.elegir-tema(i); }
+                            }
+                        }
+                        Divisor { }
+                        Ajuste {
+                            nombre: "Reducir movimiento";
+                            Interruptor {
+                                nombre: "Reducir movimiento";
+                                activo <=> Tablero.quieto;
+                                cambiado(si) => { Tablero.elegir-quieto(si); }
+                            }
+                        }
+                    }
+                }
+                Caja {
+                    VerticalLayout {
+                        Ajuste {
+                            nombre: "Tus operaciones están en este equipo";
+                            detalle: Tablero.ruta-datos;
+                        }
+                        Divisor { }
+                        Ajuste {
+                            nombre: "Exportar todas las operaciones";
+                            detalle: "Se guarda en " + Tablero.carpeta-exportar;
+                            Boton {
+                                con-icono: true;
+                                icono: @image-url("../iconos/download.svg");
+                                texto: "Exportar CSV";
+                                pulsado => { Tablero.exportar-csv(); }
+                            }
+                        }
+                    }
+                }
+                Caja {
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 16px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout { alignment: center; Marca { lado: 44px; } }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Text { text: "Tasaria"; color: Tema.texto; font-size: 18px; font-weight: 600; }
+                                Nota { text: "Versión " + Tablero.version; }
+                            }
+                        }
+                        Text {
+                            text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.";
+                            color: Tema.texto-2;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                        Nota { text: "Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC."; }
+                        HorizontalLayout {
+                            alignment: start;
+                            AboutSlint { width: 112px; height: 90px; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -40,6 +40,8 @@ struct PaisJson {
     tasa: f64,
     especial_texto: String,
     nota: String,
+    #[serde(default)]
+    fuente: String,
 }
 
 #[derive(Deserialize)]
@@ -58,6 +60,7 @@ struct Incoterm {
     fletes_inc: bool,
     seguros_inc: bool,
     otros_inc: bool,
+    desc: String,
 }
 
 #[derive(Deserialize)]
@@ -76,11 +79,33 @@ pub struct Registro {
     pub igi: Igi,
 }
 
+/// Una fila de la consulta de cuotas compensatorias.
+pub struct Cuota {
+    pub fraccion: String,
+    pub pais: String,
+    pub cuota: String,
+    /// Porcentaje, especial o sin detalle.
+    pub tipo: TipoCuota,
+    pub aplica: bool,
+    pub nota: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum TipoCuota {
+    Porcentaje,
+    Especial,
+    /// Está en el listado de la SE, pero la app no tiene la cuota.
+    SinDetalle,
+}
+
 pub struct Catalogo {
     pub registros: Vec<Registro>,
     pub paises: Vec<String>,
     /// Código y qué gastos se suman: flete, seguro, otros.
     pub incoterms: Vec<(String, [bool; 3])>,
+    pub incoterms_detalle: Vec<String>,
+    pub aduanas: Vec<String>,
+    pub tratados: usize,
     cuotas: HashMap<String, CuotaJson>,
     listado: HashSet<String>,
     ieps: HashMap<String, Ieps>,
@@ -175,6 +200,7 @@ impl Catalogo {
                         nico: f.nico.into(),
                         descripcion: f.descripcion.replace('\n', " ").into(),
                         unidad: f.unidad.into(),
+                        favorita: false,
                     },
                     igi,
                 }
@@ -187,13 +213,15 @@ impl Catalogo {
 
         let incoterms: Map<String, Value> =
             leer("incoterms.json", include_str!("../datos/incoterms.json"));
-        let incoterms = incoterms
+        let (incoterms, incoterms_detalle) = incoterms
             .into_iter()
             .map(|(codigo, v)| {
                 let i: Incoterm = serde_json::from_value(v).expect("datos/incoterms.json no es válido");
-                (codigo, [i.fletes_inc, i.seguros_inc, i.otros_inc])
+                ((codigo, [i.fletes_inc, i.seguros_inc, i.otros_inc]), i.desc)
             })
-            .collect();
+            .unzip();
+        let tratados: Map<String, Value> =
+            leer("tratados.json", include_str!("../datos/tratados.json"));
 
         let listado: Listado =
             leer("cuotas-listado.json", include_str!("../datos/cuotas-listado.json"));
@@ -202,6 +230,9 @@ impl Catalogo {
             registros,
             paises,
             incoterms,
+            incoterms_detalle,
+            aduanas: leer("aduanas.json", include_str!("../datos/aduanas.json")),
+            tratados: tratados.len(),
             cuotas: leer(
                 "cuotas-compensatorias.json",
                 include_str!("../datos/cuotas-compensatorias.json"),
@@ -234,6 +265,80 @@ impl Catalogo {
             }),
             ieps: self.ieps.get(clave).map(|i| i.fuente.clone()),
         }
+    }
+
+    /// Posición de una fracción guardada por su clave.
+    pub fn posicion(&self, fraccion: &str, nico: &str) -> Option<usize> {
+        self.registros
+            .iter()
+            .position(|r| r.fila.fraccion == fraccion && r.fila.nico == nico)
+    }
+
+    pub fn total_ieps(&self) -> usize {
+        self.ieps.len()
+    }
+
+    /// Fracciones con cuota en la app, en el listado de la SE, y las que solo están en uno.
+    pub fn conteo_cuotas(&self) -> [usize; 4] {
+        let solo_listado = self.listado.iter().filter(|f| !self.cuotas.contains_key(*f)).count();
+        let solo_app = self.cuotas.keys().filter(|f| !self.listado.contains(*f)).count();
+        [self.cuotas.len(), self.listado.len(), solo_listado, solo_app]
+    }
+
+    /// Resumen de la cuota de una fracción, para el detalle de la tarifa.
+    pub fn resumen_cuota(&self, fraccion: &str) -> String {
+        match self.cuotas.get(fraccion) {
+            Some(c) if !c.aplica => c.desc.clone(),
+            Some(c) => {
+                let mut paises: Vec<&str> = c.por_pais.keys().map(String::as_str).collect();
+                paises.sort_by_key(|p| normaliza(p));
+                format!("Con cuota para: {}.", paises.join(", "))
+            }
+            None if self.listado.contains(fraccion) => {
+                "Figura en el listado de la SE. La app no tiene el detalle.".into()
+            }
+            None => "No figura en el listado del 06/01/2026.".into(),
+        }
+    }
+
+    /// Todas las cuotas, por fracción y país. Incluye las que solo están en el listado.
+    pub fn lista_cuotas(&self) -> Vec<Cuota> {
+        let mut filas: Vec<Cuota> = self
+            .cuotas
+            .iter()
+            .flat_map(|(fraccion, c)| {
+                c.por_pais.iter().map(move |(pais, p)| {
+                    let porcentaje = p.tipo == "porcentaje";
+                    Cuota {
+                        fraccion: fraccion.clone(),
+                        pais: pais.clone(),
+                        cuota: if porcentaje {
+                            format!("{} %", decimal(p.tasa))
+                        } else {
+                            p.especial_texto.clone()
+                        },
+                        tipo: if porcentaje { TipoCuota::Porcentaje } else { TipoCuota::Especial },
+                        aplica: c.aplica,
+                        nota: [&p.nota, &p.fuente]
+                            .into_iter()
+                            .filter(|t| !t.is_empty())
+                            .cloned()
+                            .collect::<Vec<_>>()
+                            .join("\n"),
+                    }
+                })
+            })
+            .chain(self.listado.iter().filter(|f| !self.cuotas.contains_key(*f)).map(|f| Cuota {
+                fraccion: f.clone(),
+                pais: "Sin dato".into(),
+                cuota: "Sin detalle en la app. Consulta el DOF.".into(),
+                tipo: TipoCuota::SinDetalle,
+                aplica: true,
+                nota: "SE, listado del 06/01/2026".into(),
+            }))
+            .collect();
+        filas.sort_by(|a, b| (&a.fraccion, normaliza(&a.pais)).cmp(&(&b.fraccion, normaliza(&b.pais))));
+        filas
     }
 
     /// Solo cifras y puntos: busca por inicio de la clave.

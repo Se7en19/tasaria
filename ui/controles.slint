@@ -1,10 +1,12 @@
 // Controles base. Colores y medidas de DESIGN.md.
-import { Palette } from "std-widgets.slint";
+import { Palette, ComboBox } from "std-widgets.slint";
 
 export global Tema {
     // El fondo de los controles estándar solo es oscuro en el tema oscuro.
     out property <bool> oscuro: Palette.background.red < 128;
     out property <color> lienzo: oscuro ? #0F1012 : #F5F5F4;
+    out property <color> lateral: oscuro ? #15161A : #ECECEB;
+    out property <color> encima: oscuro ? #FFFFFF0F : #1117280D;
     out property <color> superficie: oscuro ? #17181C : #FFFFFF;
     out property <color> seleccion: oscuro ? #232838 : #EEF0F6;
     out property <color> texto: oscuro ? #ECEDEF : #14161A;
@@ -23,6 +25,11 @@ export global Tema {
     out property <color> aviso-fondo: oscuro ? #33291A : #FBF1E1;
     out property <color> error: oscuro ? #F08D82 : #A8261C;
     out property <color> error-fondo: oscuro ? #3A2220 : #FBEAE8;
+
+    // Con "Reducir movimiento" nada se desplaza.
+    in-out property <bool> quieto;
+    out property <duration> breve: quieto ? 0ms : 120ms;
+    out property <duration> medio: quieto ? 0ms : 220ms;
 
     // 0 el del sistema, 1 claro, 2 oscuro.
     public function elegir(modo: int) {
@@ -57,8 +64,60 @@ export component Panel inherits Rectangle {
     VerticalLayout {
         padding: 24px;
         spacing: 16px;
-        Text { text: root.titulo; color: Tema.texto; font-size: 15px; font-weight: 500; }
+        Text { text: root.titulo; color: Tema.texto; font-size: 15px; font-weight: 600; }
         @children
+    }
+}
+
+// Lista desplegable con la forma de los campos. El ComboBox del sistema queda encima,
+// invisible: aporta el teclado, el menú y la accesibilidad.
+export component Lista inherits Rectangle {
+    in property <string> nombre;
+    in property <[string]> model;
+    in-out property <int> current-index;
+    callback selected();
+    height: 36px;
+    min-width: 92px;
+    border-radius: 8px;
+    background: Tema.superficie;
+    border-width: caja.has-focus ? 2px : 1px;
+    border-color: caja.has-focus ? Tema.acento : Tema.borde;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 10px;
+        spacing: 6px;
+        Text {
+            text: root.model[root.current-index];
+            color: root.current-index == 0 ? Tema.texto-2 : Tema.texto;
+            font-size: 14px;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: @image-url("iconos/chevron-down.svg");
+                colorize: Tema.texto-2;
+            }
+        }
+    }
+    caja := ComboBox {
+        width: root.width;
+        height: root.height;
+        opacity: 0;
+        accessible-label: root.nombre;
+        model: root.model;
+        current-index <=> root.current-index;
+        selected => { root.selected(); }
+        changed has-focus => {
+            if (self.has-focus) {
+                Foco.x = self.absolute-position.x;
+                Foco.y = self.absolute-position.y;
+            }
+        }
     }
 }
 
@@ -102,6 +161,15 @@ export component Campo inherits VerticalLayout {
             focus-on-tab-navigation: false;
             focus-on-click: false;
             capture-key-pressed(e) => { root.tecla(e) }
+            if root.marcador != "" && entrada.text == "": Text {
+                x: 12px;
+                width: parent.width - 24px;
+                text: root.marcador;
+                color: Tema.tenue;
+                font-size: 14px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
             HorizontalLayout {
                 padding-left: 12px;
                 padding-right: 12px;
@@ -125,13 +193,6 @@ export component Campo inherits VerticalLayout {
                             root.salio();
                         }
                     }
-                }
-                if root.marcador != "" && entrada.text == "" && !entrada.has-focus: Text {
-                    text: root.marcador;
-                    color: Tema.tenue;
-                    font-size: 13px;
-                    vertical-alignment: center;
-                    overflow: elide;
                 }
                 if root.sufijo != "": Text {
                     text: root.sufijo;
