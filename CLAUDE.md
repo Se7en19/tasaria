@@ -38,7 +38,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/cuotas-listado.json`: 167 fracciones del listado oficial de la SE (06/01/2026). Lo genera `herramientas/extraer_listado_cuotas.py`.
 - `datos/{incoterms,paises,tratados,aduanas}.json`: curados a mano, sin validar por un experto.
 - `datos/fuentes/`: documentos oficiales originales.
-- `referencia/`: código web anterior. Sirve para consultar la lógica, no como base.
+- `referencia/`: código web anterior, solo en el equipo local (en `.gitignore`). Sirve para consultar la lógica, no como base.
 - `docs/`: marca, diseños aprobados, prompts y captura de la web.
 - `landing/`: página de la app, siempre en oscuro, con estructura inspirada en resend.com. Sus capturas también las usan el README y la documentación. `landing/cuenta.js` calcula en vivo un solo ejemplo y `landing/pagina.js` maneja los videos en bucle. `herramientas/videos_sitio.sh` los graba desde la app.
 - `docs-sitio/`: documentación con Astro Starlight, con cabecera, inicio y títulos propios en `src/components/`.
