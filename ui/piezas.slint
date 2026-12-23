@@ -1,0 +1,252 @@
+// Piezas del tablero: iconos, botones, cifras, tablas.
+import { Tema } from "controles.slint";
+
+export component Icono inherits Image {
+    in property <color> tono: Tema.tenue;
+    width: 16px;
+    height: 16px;
+    colorize: root.tono;
+}
+
+// Botón. tipo: 0 secundario, 1 principal, 2 sin borde, 3 peligro.
+export component Boton inherits Rectangle {
+    in property <string> texto;
+    in property <image> icono;
+    in property <bool> con-icono;
+    in property <int> tipo;
+    // Para los diálogos, que manejan el foco por su cuenta.
+    in property <bool> marcado;
+    in property <string> nombre: root.texto;
+    callback pulsado();
+
+    property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
+
+    min-width: fila.preferred-width;
+    height: 36px;
+    horizontal-stretch: 0;
+    border-radius: 8px;
+    background: tipo == 1 ? (toque.has-hover ? Tema.acento-encima : Tema.acento)
+        : toque.pressed || toque.has-hover ? Tema.seleccion
+        : tipo == 2 ? transparent : Tema.superficie;
+    border-width: foco.has-focus || root.marcado ? 2px : tipo == 0 || tipo == 3 ? 1px : 0px;
+    border-color: foco.has-focus || root.marcado ? (tipo == 1 ? Tema.texto : Tema.acento) : tipo == 3 ? Tema.error : Tema.borde;
+
+    fila := HorizontalLayout {
+        padding-left: root.texto == "" ? 9px : 14px;
+        padding-right: root.texto == "" ? 9px : 14px;
+        spacing: 8px;
+        alignment: center;
+        if root.con-icono: VerticalLayout {
+            alignment: center;
+            Icono { source: root.icono; tono: root.frente; }
+        }
+        if root.texto != "": Text {
+            text: root.texto;
+            color: root.frente;
+            font-size: 13px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+    foco := FocusScope {
+        accessible-role: button;
+        accessible-label: root.nombre;
+        accessible-action-default => { root.pulsado(); }
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.pulsado();
+                return accept;
+            }
+            reject
+        }
+        toque := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.pulsado(); }
+        }
+    }
+}
+
+// Opciones excluyentes en una sola tira.
+export component Segmentos inherits Rectangle {
+    in property <[string]> opciones;
+    in property <string> nombre;
+    in-out property <int> actual;
+    callback cambiado(int);
+
+    height: 36px;
+    horizontal-stretch: 0;
+    border-radius: 8px;
+    background: Tema.lienzo;
+    border-width: 1px;
+    border-color: Tema.linea;
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        for opcion[i] in root.opciones: Rectangle {
+            border-radius: 6px;
+            background: i == root.actual ? Tema.superficie : transparent;
+            border-width: foco.has-focus ? 2px : i == root.actual ? 1px : 0px;
+            border-color: foco.has-focus ? Tema.acento : Tema.linea;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Text {
+                    text: opcion;
+                    color: i == root.actual ? Tema.texto : Tema.texto-2;
+                    font-size: 13px;
+                    font-weight: i == root.actual ? 500 : 400;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+            }
+            foco := FocusScope {
+                accessible-role: tab;
+                accessible-label: root.nombre + " " + opcion;
+                accessible-action-default => { root.actual = i; root.cambiado(i); }
+                key-pressed(e) => {
+                    if (e.text == Key.Return || e.text == " ") {
+                        root.actual = i;
+                        root.cambiado(i);
+                        return accept;
+                    }
+                    reject
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.actual = i; root.cambiado(i); }
+                }
+            }
+        }
+    }
+}
+
+// Estado de una operación: icono y texto, nunca solo color. 0 completa, 1 parcial, 2 sin total.
+export component Insignia inherits Rectangle {
+    in property <int> estado;
+    property <color> frente: estado == 0 ? Tema.acento : estado == 1 ? Tema.aviso : Tema.texto-2;
+    width: 96px;
+    height: 24px;
+    border-radius: 6px;
+    background: estado == 0 ? Tema.seleccion : estado == 1 ? Tema.aviso-fondo : Tema.lienzo;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Icono {
+                width: 14px;
+                height: 14px;
+                tono: root.frente;
+                source: root.estado == 0 ? @image-url("iconos/circle-check.svg")
+                    : root.estado == 1 ? @image-url("iconos/triangle-alert.svg")
+                    : @image-url("iconos/circle-dashed.svg");
+            }
+        }
+        Text {
+            text: root.estado == 0 ? "Completa" : root.estado == 1 ? "Parcial" : "Sin total";
+            color: root.frente;
+            font-size: 12px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Tarjeta de cifra: etiqueta, icono y número.
+export component Cifra inherits Rectangle {
+    in property <string> titulo;
+    in property <string> valor;
+    in property <string> nota;
+    in property <image> icono;
+    in property <color> tono: Tema.texto;
+
+    horizontal-stretch: 1;
+    min-width: 140px;
+    preferred-width: 180px;
+    background: Tema.superficie;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Tema.linea;
+    accessible-role: text;
+    accessible-label: root.titulo + " " + root.valor;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: root.titulo; color: Tema.tenue; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
+            Icono { source: root.icono; tono: root.tono == Tema.texto ? Tema.tenue : root.tono; }
+        }
+        Text { text: root.valor; color: root.tono; font-size: 26px; font-weight: 500; overflow: elide; }
+        Text { text: root.nota; color: Tema.tenue; font-size: 12px; overflow: elide; }
+    }
+}
+
+export component Celda inherits Text {
+    color: Tema.texto;
+    font-size: 14px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Encabezado inherits Celda {
+    color: Tema.tenue;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+export component Columnas inherits HorizontalLayout {
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 12px;
+}
+
+export component Divisor inherits Rectangle {
+    height: 1px;
+    background: Tema.linea;
+}
+
+// Caja blanca con borde; contiene tablas y bloques.
+export component Caja inherits Rectangle {
+    background: Tema.superficie;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Tema.linea;
+    clip: true;
+}
+
+export component Titulo inherits VerticalLayout {
+    in property <string> texto;
+    in property <string> detalle;
+    horizontal-stretch: 1;
+    alignment: center;
+    spacing: 2px;
+    Text { text: root.texto; color: Tema.texto; font-size: 22px; font-weight: 500; overflow: elide; }
+    if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px; overflow: elide; }
+}
+
+export component Vacio inherits VerticalLayout {
+    in property <string> texto;
+    alignment: center;
+    padding: 24px;
+    Text {
+        text: root.texto;
+        color: Tema.tenue;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+}
+
+export component Flotante inherits Rectangle {
+    background: Tema.superficie;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Tema.linea;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-color: #00000033;
+    clip: true;
+    // Evita que un clic atraviese la lista.
+    TouchArea { }
+}

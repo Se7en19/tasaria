@@ -1,0 +1,68 @@
+{
+  "EXW": {
+    "fletesInc": true,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "En Fábrica (Ex Works): Todos los gastos de flete y seguro desde origen hasta aduana de entrada en México son incrementables (Art. 65 LA)."
+  },
+  "FCA": {
+    "fletesInc": true,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "Franco Transportista (Free Carrier): Flete principal y seguro hasta el punto de entrada son incrementables."
+  },
+  "FAS": {
+    "fletesInc": true,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "Franco al Costado del Buque: Flete marítimo internacional y seguro marítimo son incrementables."
+  },
+  "FOB": {
+    "fletesInc": true,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "Franco a Bordo (Free On Board): Flete internacional y seguro de tránsito internacional forman parte de los incrementables."
+  },
+  "CPT": {
+    "fletesInc": false,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "Transporte Pagado Hasta: Flete ya incluido en precio pagado. Seguro y otros gastos adicionales no pagados son incrementables."
+  },
+  "CFR": {
+    "fletesInc": false,
+    "segurosInc": true,
+    "otrosInc": true,
+    "desc": "Costo y Flete (Cost and Freight): Flete marítimo ya incluido en factura. El seguro de transporte es incrementable."
+  },
+  "CIP": {
+    "fletesInc": false,
+    "segurosInc": false,
+    "otrosInc": false,
+    "desc": "Transporte y Seguro Pagados Hasta: Flete y seguro internacional ya están pagados e incluidos en la factura comercial."
+  },
+  "CIF": {
+    "fletesInc": false,
+    "segurosInc": false,
+    "otrosInc": false,
+    "desc": "Costo, Seguro y Flete: El valor factura contempla mercancía, flete marítimo y seguro hasta el puerto mexicano."
+  },
+  "DAP": {
+    "fletesInc": false,
+    "segurosInc": false,
+    "otrosInc": false,
+    "desc": "Entregado en Lugar: Gastos cubiertos por el vendedor. Los gastos en territorio nacional posteriores a la aduana son decrementables (Art. 66 LA)."
+  },
+  "DPU": {
+    "fletesInc": false,
+    "segurosInc": false,
+    "otrosInc": false,
+    "desc": "Entregado en Lugar Descargado: Incluye transporte y maniobras de descarga. Gastos tras la aduana de despacho son decrementables."
+  },
+  "DDP": {
+    "fletesInc": false,
+    "segurosInc": false,
+    "otrosInc": false,
+    "desc": "Entregado Derechos Pagados: Vendedor cubre todo. Requiere desglosar legalmente las contribuciones mexicanas en la factura."
+  }
+}

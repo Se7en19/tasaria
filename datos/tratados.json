@@ -1,0 +1,54 @@
+{
+  "T-MEC": {
+    "nombre": "Tratado entre México, Estados Unidos y Canadá",
+    "fundamento": "T-MEC (vigente desde el 1 de julio de 2020)"
+  },
+  "TLCUEM": {
+    "nombre": "Tratado de Libre Comercio México - Unión Europea",
+    "fundamento": "TLCUEM (Decisión 2/2000 y actualización modernizada)"
+  },
+  "TIPAT": {
+    "nombre": "Tratado Integral y Progresista de Asociación Transpacífico",
+    "fundamento": "CPTPP / TIPAT (vigente desde el 30 de diciembre de 2018 para México)"
+  },
+  "ALIANZA_PACIFICO": {
+    "nombre": "Alianza del Pacífico",
+    "fundamento": "Protocolo Comercial de la Alianza del Pacífico"
+  },
+  "TLC_JAPON": {
+    "nombre": "Acuerdo de Asociación Económica México - Japón (AAE)",
+    "fundamento": "AAE México-Japón (vigente desde 2005)"
+  },
+  "TLC_REINO_UNIDO": {
+    "nombre": "Tratado de Continuidad Comercial México - Reino Unido",
+    "fundamento": "TCC México-Reino Unido (vigente desde el 1 de junio de 2021)"
+  },
+  "TLC_AELC": {
+    "nombre": "Tratado de Libre Comercio México - AELC (EFTA)",
+    "fundamento": "TLC México-Asociación Europea de Libre Comercio: Suiza, Noruega, Islandia y Liechtenstein (vigente desde el 1 de julio de 2001)"
+  },
+  "TLC_ISRAEL": {
+    "nombre": "Tratado de Libre Comercio México - Israel",
+    "fundamento": "TLC México-Israel (vigente desde el 1 de julio de 2000)"
+  },
+  "TLC_URUGUAY": {
+    "nombre": "Tratado de Libre Comercio México - Uruguay",
+    "fundamento": "TLC México-Uruguay (vigente desde el 15 de julio de 2004)"
+  },
+  "TLC_BOLIVIA": {
+    "nombre": "Tratado de Libre Comercio México - Bolivia",
+    "fundamento": "TLC México-Bolivia (renegociado, vigente desde el 7 de junio de 2010)"
+  },
+  "TLC_PANAMA": {
+    "nombre": "Tratado de Libre Comercio México - Panamá",
+    "fundamento": "TLC México-Panamá (vigente desde el 1 de julio de 2015)"
+  },
+  "TLC_CENTROAMERICA": {
+    "nombre": "Tratado de Libre Comercio México - Centroamérica",
+    "fundamento": "TLC México-Centroamérica: Costa Rica, El Salvador, Guatemala, Honduras y Nicaragua (vigente desde el 1 de septiembre de 2012)"
+  },
+  "NMF": {
+    "nombre": "Sin tratado preferencial vigente",
+    "fundamento": "Arancel de Nación Más Favorecida (NMF) conforme a la LIGIE"
+  }
+}

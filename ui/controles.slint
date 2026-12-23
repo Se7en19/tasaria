@@ -1,0 +1,247 @@
+// Controles base. Colores y medidas de DESIGN.md.
+import { Palette } from "std-widgets.slint";
+
+export global Tema {
+    // El fondo de los controles estándar solo es oscuro en el tema oscuro.
+    out property <bool> oscuro: Palette.background.red < 128;
+    out property <color> lienzo: oscuro ? #0F1012 : #F5F5F4;
+    out property <color> superficie: oscuro ? #17181C : #FFFFFF;
+    out property <color> seleccion: oscuro ? #232838 : #EEF0F6;
+    out property <color> texto: oscuro ? #ECEDEF : #14161A;
+    out property <color> texto-2: oscuro ? #B4B7BE : #4B4F57;
+    out property <color> tenue: oscuro ? #989CA5 : #63676F;
+    out property <color> linea: oscuro ? #2A2C32 : #E4E4E3;
+    out property <color> borde: oscuro ? #747881 : #858890;
+    out property <color> acento: oscuro ? #9DB4FF : #1E3FA8;
+    out property <color> acento-encima: oscuro ? #B7C8FF : #17327F;
+    out property <color> sobre-acento: oscuro ? #0B1230 : #FFFFFF;
+    out property <color> tinta: oscuro ? #1C2338 : #111728;
+    out property <color> tinta-alta: oscuro ? #29324F : #1F2740;
+    out property <color> sobre-tinta: oscuro ? #F4F5F8 : #F4F5F8;
+    out property <color> sobre-tinta-tenue: oscuro ? #A9B0C3 : #A9B0C3;
+    out property <color> aviso: oscuro ? #E5B062 : #8A4B00;
+    out property <color> aviso-fondo: oscuro ? #33291A : #FBF1E1;
+    out property <color> error: oscuro ? #F08D82 : #A8261C;
+    out property <color> error-fondo: oscuro ? #3A2220 : #FBEAE8;
+
+    // 0 el del sistema, 1 claro, 2 oscuro.
+    public function elegir(modo: int) {
+        Palette.color-scheme = modo == 1 ? ColorScheme.light : modo == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+}
+
+// Último control enfocado; la ventana lo usa para desplazar el formulario hasta él.
+export global Foco {
+    in-out property <length> x;
+    in-out property <length> y;
+}
+
+export component Etiqueta inherits Text {
+    color: Tema.texto;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+export component Nota inherits Text {
+    color: Tema.tenue;
+    font-size: 12px;
+    wrap: word-wrap;
+}
+
+export component Panel inherits Rectangle {
+    in property <string> titulo;
+    background: Tema.superficie;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Tema.linea;
+    VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+        Text { text: root.titulo; color: Tema.texto; font-size: 15px; font-weight: 500; }
+        @children
+    }
+}
+
+// Campo de texto con etiqueta arriba, unidad dentro y error debajo.
+export component Campo inherits VerticalLayout {
+    in property <string> etiqueta;
+    // Para campos sin etiqueta visible.
+    in property <string> accesible: root.etiqueta;
+    in property <string> marcador;
+    in property <string> sufijo;
+    in property <string> error;
+    in property <bool> numerico;
+    in property <bool> habilitado: true;
+    in property <length> ancho: 180px;
+    in-out property <string> texto <=> entrada.text;
+    out property <bool> enfocado: entrada.has-focus;
+    out property <length> caja-x: caja.absolute-position.x;
+    out property <length> caja-y: caja.absolute-position.y;
+    out property <length> caja-ancho: caja.width;
+    callback editado(string);
+    callback aceptado();
+    callback salio();
+    // Teclas antes de que lleguen al texto (flechas y Esc en los buscadores).
+    callback tecla(KeyEvent) -> EventResult;
+
+    public function enfocar() { entrada.focus(); }
+
+    forward-focus: entrada;
+    spacing: 4px;
+    alignment: start;
+    if root.etiqueta != "": Etiqueta { text: root.etiqueta; }
+    caja := Rectangle {
+        min-width: root.ancho;
+        preferred-width: root.ancho;
+        height: 36px;
+        border-radius: 8px;
+        background: root.habilitado ? Tema.superficie : Tema.lienzo;
+        border-width: entrada.has-focus ? 2px : 1px;
+        border-color: root.error != "" ? Tema.error : entrada.has-focus ? Tema.acento : Tema.borde;
+        FocusScope {
+            focus-on-tab-navigation: false;
+            focus-on-click: false;
+            capture-key-pressed(e) => { root.tecla(e) }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                entrada := TextInput {
+                    horizontal-stretch: 1;
+                    color: Tema.acento;
+                    font-size: 14px;
+                    single-line: true;
+                    enabled: root.habilitado;
+                    vertical-alignment: center;
+                    horizontal-alignment: root.numerico ? right : left;
+                    accessible-label: root.accesible;
+                    edited => { root.editado(self.text); }
+                    accepted => { root.aceptado(); }
+                    changed has-focus => {
+                        if (self.has-focus) {
+                            Foco.x = root.caja-x;
+                            Foco.y = root.caja-y;
+                        } else {
+                            root.salio();
+                        }
+                    }
+                }
+                if root.marcador != "" && entrada.text == "" && !entrada.has-focus: Text {
+                    text: root.marcador;
+                    color: Tema.tenue;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if root.sufijo != "": Text {
+                    text: root.sufijo;
+                    color: Tema.tenue;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+    if root.error != "": Text {
+        preferred-width: root.ancho;
+        text: root.error;
+        color: Tema.error;
+        font-size: 12px;
+        wrap: word-wrap;
+    }
+}
+
+export struct Linea {
+    importe: string,
+    falta: bool,
+    parcial: bool,
+    detalle: string,
+    capturado: bool,
+}
+
+// Renglón de la liquidación. Al enfocarlo muestra la cuenta y, si se puede, la captura.
+export component Renglon inherits Rectangle {
+    in property <int> numero;
+    in property <string> concepto;
+    in property <Linea> dato;
+    in property <bool> abierto;
+    in property <bool> capturable;
+    in property <bool> subtotal;
+    in property <string> error;
+    in-out property <string> captura;
+    callback activado();
+    callback capturado();
+
+    VerticalLayout {
+        if root.subtotal: Rectangle { height: 1px; background: Tema.tinta; }
+        cabeza := Rectangle {
+            height: 36px;
+            background: root.abierto ? Tema.seleccion : transparent;
+            border-width: foco.has-focus ? 2px : 0px;
+            border-color: Tema.acento;
+            border-radius: 4px;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+                Text {
+                    width: 20px;
+                    text: root.numero;
+                    color: Tema.tenue;
+                    font-family: "IBM Plex Mono";
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.concepto;
+                    color: Tema.texto;
+                    font-size: 14px;
+                    font-weight: root.subtotal ? 500 : 400;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if root.dato.parcial: Text {
+                    text: "parcial";
+                    color: Tema.aviso;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.dato.importe;
+                    color: root.dato.falta ? Tema.aviso : root.dato.capturado ? Tema.acento : Tema.texto;
+                    font-size: 14px;
+                    font-weight: root.dato.falta || root.subtotal ? 500 : 400;
+                    vertical-alignment: center;
+                    horizontal-alignment: right;
+                }
+            }
+            foco := FocusScope {
+                accessible-role: list-item;
+                accessible-label: root.concepto + " " + root.dato.importe;
+                changed has-focus => {
+                    if (self.has-focus) { root.activado(); }
+                }
+                TouchArea {
+                    clicked => { foco.focus(); root.activado(); }
+                }
+            }
+        }
+        if root.abierto: VerticalLayout {
+            padding-left: 36px;
+            padding-right: 8px;
+            padding-top: 4px;
+            padding-bottom: 8px;
+            spacing: 8px;
+            if root.dato.detalle != "": Nota { text: root.dato.detalle; color: Tema.texto-2; }
+            if root.capturable: Campo {
+                etiqueta: "Importe en pesos";
+                ancho: 180px;
+                numerico: true;
+                error: root.error;
+                texto <=> root.captura;
+                editado => { root.capturado(); }
+            }
+        }
+    }
+}

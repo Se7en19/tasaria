@@ -1,0 +1,17 @@
+{
+  "2402.10.01": {
+    "tasa": 200,
+    "cuotaPorCigarro": 0.8516,
+    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 1 (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+  },
+  "2402.20.01": {
+    "tasa": 200,
+    "cuotaPorCigarro": 0.8516,
+    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 1 \"Cigarros\" (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+  },
+  "2402.90.99": {
+    "tasa": 200,
+    "cuotaPorCigarro": 0.8516,
+    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 2 \"Otros tabacos labrados\" (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+  }
+}

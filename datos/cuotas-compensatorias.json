@@ -1,0 +1,3032 @@
+{
+  "0207.13.04": {
+    "aplica": false,
+    "desc": "Cuota compensatoria histórica de 25.7% actualmente NO aplicada por determinación de la Secretaría (examen 27/06/2025) — verificar vigencia antes de declarar.",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "No se aplica actualmente (la Secretaría determinó no aplicar la cuota definitiva de 25.7% dada la tendencia de precios; examen 27/06/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Pierna y muslo de pollo, EUA"
+      }
+    }
+  },
+  "0207.14.99": {
+    "aplica": false,
+    "desc": "Cuota compensatoria histórica de 25.7% actualmente NO aplicada por determinación de la Secretaría (examen 27/06/2025) — verificar vigencia antes de declarar.",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "No se aplica actualmente (la Secretaría determinó no aplicar la cuota definitiva de 25.7% dada la tendencia de precios; examen 27/06/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Pierna y muslo de pollo, EUA"
+      }
+    }
+  },
+  "1518.00.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceite epoxidado de soya).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "porcentaje",
+        "tasa": 62.45,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceite epoxidado de soya"
+      },
+      "Argentina": {
+        "tipo": "porcentaje",
+        "tasa": 24.66,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceite epoxidado de soya"
+      },
+      "Brasil": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.13 y $1.71 USD/kg según empresa exportadora (preliminar 05/08/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceite epoxidado de soya"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.71 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceite epoxidado de soya"
+      }
+    }
+  },
+  "2003.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Hongos del género Agaricus).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Diferencia entre precio de importación y precio de referencia de $2.05 USD/kg, con tope de $0.6021 USD/kg (Calkins Limited: tope $1.1891 USD/kg)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hongos del género Agaricus"
+      }
+    }
+  },
+  "2008.20.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Piña en almíbar).",
+    "porPais": {
+      "Tailandia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.93 USD/pieza (preliminar 30/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Piña en almíbar"
+      },
+      "Filipinas": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.94 USD/pieza (preliminar 30/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Piña en almíbar"
+      },
+      "Indonesia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/pieza (preliminar 30/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Piña en almíbar"
+      }
+    }
+  },
+  "2815.12.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Sosa cáustica líquida).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$195 USD/tonelada métrica en estado seco o al 100% de concentración (revisión final 29/05/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Sosa cáustica líquida"
+      }
+    }
+  },
+  "2917.32.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Ftalato de dioctilo).",
+    "porPais": {
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.27 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ftalato de dioctilo"
+      }
+    }
+  },
+  "2922.15.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Trietanolamina).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.0767 y $0.2629 USD/kg según empresa; Indorama exenta mientras no sea constante el suministro de óxido de etileno",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Trietanolamina"
+      }
+    }
+  },
+  "3102.21.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Sulfato de amonio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1807 USD/kg (preliminar 24/01/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Sulfato de amonio"
+      }
+    }
+  },
+  "3105.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Sulfato de amonio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1807 USD/kg (preliminar 24/01/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Sulfato de amonio"
+      }
+    }
+  },
+  "3903.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Caucho termoplástico estireno butadieno estireno).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.8324 USD/kg (preliminar 11/11/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Caucho termoplástico estireno butadieno estireno"
+      }
+    }
+  },
+  "4002.11.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Caucho termoplástico estireno butadieno estireno).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.8324 USD/kg (preliminar 11/11/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Caucho termoplástico estireno butadieno estireno"
+      }
+    }
+  },
+  "4002.19.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Caucho termoplástico estireno butadieno estireno).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.8324 USD/kg (preliminar 11/11/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Caucho termoplástico estireno butadieno estireno"
+      },
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.34075 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.11378 USD/kg (excepto LG Chem)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.23556 USD/kg (Zeon Corporation)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      }
+    }
+  },
+  "4002.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Caucho termoplástico estireno butadieno estireno).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.8324 USD/kg (preliminar 11/11/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Caucho termoplástico estireno butadieno estireno"
+      },
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.34075 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.11378 USD/kg (excepto LG Chem)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.23556 USD/kg (Zeon Corporation)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      }
+    }
+  },
+  "4002.99.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Caucho termoplástico estireno butadieno estireno).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.8324 USD/kg (preliminar 11/11/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Caucho termoplástico estireno butadieno estireno"
+      }
+    }
+  },
+  "3907.61.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Poliéster resina).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.04 y $0.26 USD/kg según empresa (final 29/05/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Poliéster resina"
+      }
+    }
+  },
+  "3907.69.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Poliéster resina).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.04 y $0.26 USD/kg según empresa (final 29/05/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Poliéster resina"
+      }
+    }
+  },
+  "3916.90.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Láminas de policarbonato).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Hasta $3.6654 USD/kg según empresa (preliminar 07/10/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Láminas de policarbonato"
+      }
+    }
+  },
+  "3920.61.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Láminas de policarbonato).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Hasta $3.6654 USD/kg según empresa (preliminar 07/10/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Láminas de policarbonato"
+      }
+    }
+  },
+  "3921.19.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Láminas de policarbonato).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Hasta $3.6654 USD/kg según empresa (preliminar 07/10/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Láminas de policarbonato"
+      }
+    }
+  },
+  "3925.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Láminas de policarbonato).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Hasta $3.6654 USD/kg según empresa (preliminar 07/10/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Láminas de policarbonato"
+      }
+    }
+  },
+  "3920.49.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Película rígida de polímero de cloruro de vinilo).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 57.63,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Película rígida de polímero de cloruro de vinilo"
+      }
+    }
+  },
+  "4002.19.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Hule polibutadieno estireno en emulsión).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.34075 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.11378 USD/kg (excepto LG Chem)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.23556 USD/kg (Zeon Corporation)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      }
+    }
+  },
+  "4002.19.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Hule polibutadieno estireno en emulsión).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.34075 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.11378 USD/kg (excepto LG Chem)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      },
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.23556 USD/kg (Zeon Corporation)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Hule polibutadieno estireno en emulsión"
+      }
+    }
+  },
+  "4011.10.10": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Llantas neumáticas (final 30/09/2024)).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 14.82,
+        "especialTexto": "",
+        "nota": "Rango real 5.18%-32.24% según empresa exportadora; 14.82% es la tasa \"todas las demás\". Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Llantas neumáticas (final 30/09/2024)"
+      }
+    }
+  },
+  "4011.20.06": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Llantas neumáticas (final 30/09/2024)).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 14.82,
+        "especialTexto": "",
+        "nota": "Rango real 5.18%-32.24% según empresa exportadora; 14.82% es la tasa \"todas las demás\". Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Llantas neumáticas (final 30/09/2024)"
+      }
+    }
+  },
+  "4802.55.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Papel bond cortado).",
+    "porPais": {
+      "Brasil": {
+        "tipo": "porcentaje",
+        "tasa": 31.58,
+        "especialTexto": "",
+        "nota": "Aplica también a papel bond en bobinas de igual característica.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Papel bond cortado"
+      }
+    }
+  },
+  "4802.56.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Papel bond cortado).",
+    "porPais": {
+      "Brasil": {
+        "tipo": "porcentaje",
+        "tasa": 31.58,
+        "especialTexto": "",
+        "nota": "Aplica también a papel bond en bobinas de igual característica.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Papel bond cortado"
+      }
+    }
+  },
+  "4823.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Papel bond cortado).",
+    "porPais": {
+      "Brasil": {
+        "tipo": "porcentaje",
+        "tasa": 31.58,
+        "especialTexto": "",
+        "nota": "Aplica también a papel bond en bobinas de igual característica.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Papel bond cortado"
+      }
+    }
+  },
+  "4810.13.07": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "4810.29.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "4810.32.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "4810.39.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "4810.92.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "4810.99.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cartoncillo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3702 USD/kg (preliminar 10/10/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cartoncillo"
+      }
+    }
+  },
+  "5503.20.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Poliéster fibra corta).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.46 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Poliéster fibra corta"
+      }
+    }
+  },
+  "6402.91.06": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6402.99.19": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6402.99.20": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6404.11.17": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6404.19.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6404.19.08": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6404.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Calzado).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.54 y $22.50 USD/par según empresa exportadora (final 03/09/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Calzado"
+      }
+    }
+  },
+  "6907.21.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Recubrimientos cerámicos para muros y pisos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $2.90 y $12.42 USD/m² según empresa; exportadoras con compromiso de precios no pagan cuota",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Recubrimientos cerámicos para muros y pisos"
+      }
+    }
+  },
+  "6907.22.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Recubrimientos cerámicos para muros y pisos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $2.90 y $12.42 USD/m² según empresa; exportadoras con compromiso de precios no pagan cuota",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Recubrimientos cerámicos para muros y pisos"
+      }
+    }
+  },
+  "6907.23.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Recubrimientos cerámicos para muros y pisos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $2.90 y $12.42 USD/m² según empresa; exportadoras con compromiso de precios no pagan cuota",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Recubrimientos cerámicos para muros y pisos"
+      }
+    }
+  },
+  "6911.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Vajillas y piezas sueltas de cerámica).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Diferencia entre precio de importación y precio de referencia de $2.61 USD/kg; exenta si el precio es igual o superior a la referencia, o si cumple ciertas condiciones (recubrimiento de polímero, sin decorado, sublimación)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vajillas y piezas sueltas de cerámica"
+      }
+    }
+  },
+  "6912.00.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Vajillas y piezas sueltas de cerámica).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Diferencia entre precio de importación y precio de referencia de $2.61 USD/kg; exenta si el precio es igual o superior a la referencia, o si cumple ciertas condiciones (recubrimiento de polímero, sin decorado, sublimación)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vajillas y piezas sueltas de cerámica"
+      }
+    }
+  },
+  "7005.29.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Vidrio flotado claro).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.03623 y $0.13739 USD/kg según empresa (preliminar 13/06/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vidrio flotado claro"
+      },
+      "Malasia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.03623 y $0.04672 USD/kg según empresa (preliminar 13/06/2025)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vidrio flotado claro"
+      }
+    }
+  },
+  "7202.11.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Ferromanganeso alto carbono).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ferromanganeso alto carbono"
+      },
+      "India": {
+        "tipo": "porcentaje",
+        "tasa": 38.38,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ferromanganeso alto carbono"
+      }
+    }
+  },
+  "7202.30.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Ferrosilicio-manganeso).",
+    "porPais": {
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 16.59,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ferrosilicio-manganeso"
+      },
+      "India": {
+        "tipo": "porcentaje",
+        "tasa": 40.25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ferrosilicio-manganeso"
+      }
+    }
+  },
+  "7208.10.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en rollo).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      }
+    }
+  },
+  "7208.25.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en rollo).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 29.3,
+        "especialTexto": "",
+        "nota": "Revisión final 15/04/2024, supera la tasa previa de 12.35% (con exenciones específicas por especificación técnica).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en rollo"
+      }
+    }
+  },
+  "7208.37.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en rollo).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 29.3,
+        "especialTexto": "",
+        "nota": "Revisión final 15/04/2024, supera la tasa previa de 12.35% (con exenciones específicas por especificación técnica).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en rollo"
+      },
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$137 USD/tonelada (ArcelorMittal Bremen) o $166.01 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$335.60-$354.92 USD/tonelada según empresa (examen 19/04/2022)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "Francia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$67.54 USD/tonelada (ArcelorMittal Mediterranée) o $75.59 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      }
+    }
+  },
+  "7225.30.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en rollo).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$137 USD/tonelada (ArcelorMittal Bremen) o $166.01 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$335.60-$354.92 USD/tonelada según empresa (examen 19/04/2022)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "Francia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$67.54 USD/tonelada (ArcelorMittal Mediterranée) o $75.59 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      }
+    }
+  },
+  "7208.26.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en caliente).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      }
+    }
+  },
+  "7208.27.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en caliente).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      }
+    }
+  },
+  "7208.38.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en caliente).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$137 USD/tonelada (ArcelorMittal Bremen) o $166.01 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$335.60-$354.92 USD/tonelada según empresa (examen 19/04/2022)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "Francia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$67.54 USD/tonelada (ArcelorMittal Mediterranée) o $75.59 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      }
+    }
+  },
+  "7208.39.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en caliente).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$137 USD/tonelada (ArcelorMittal Bremen) o $166.01 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$335.60-$354.92 USD/tonelada según empresa (examen 19/04/2022)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "Francia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$67.54 USD/tonelada (ArcelorMittal Mediterranée) o $75.59 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      }
+    }
+  },
+  "7225.40.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en caliente).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 21,
+        "especialTexto": "",
+        "nota": "Elusión: 21% también a lámina en caliente con boro ≥0.0008%, ancho ≥600mm, espesor <4.75mm.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      },
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 25,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en caliente"
+      }
+    }
+  },
+  "7208.36.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Rollos de acero laminados en caliente).",
+    "porPais": {
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$137 USD/tonelada (ArcelorMittal Bremen) o $166.01 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$335.60-$354.92 USD/tonelada según empresa (examen 19/04/2022)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      },
+      "Francia": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$67.54 USD/tonelada (ArcelorMittal Mediterranée) o $75.59 USD/tonelada (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Rollos de acero laminados en caliente"
+      }
+    }
+  },
+  "7208.51.04": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en hoja al carbono).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 36.8,
+        "especialTexto": "",
+        "nota": "No sujeta si se justifica uso final específico (placas anchas >120\", espesor >4.5\", etc. — ver puntos A-E de la resolución).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en hoja al carbono"
+      },
+      "Rumania": {
+        "tipo": "porcentaje",
+        "tasa": 67.6,
+        "especialTexto": "",
+        "nota": "Mismas excepciones de uso final que Rusia (puntos A-E de la resolución).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en hoja al carbono"
+      }
+    }
+  },
+  "7208.52.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Placa de acero en hoja al carbono).",
+    "porPais": {
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 36.8,
+        "especialTexto": "",
+        "nota": "No sujeta si se justifica uso final específico (placas anchas >120\", espesor >4.5\", etc. — ver puntos A-E de la resolución).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en hoja al carbono"
+      },
+      "Rumania": {
+        "tipo": "porcentaje",
+        "tasa": 67.6,
+        "especialTexto": "",
+        "nota": "Mismas excepciones de uso final que Rusia (puntos A-E de la resolución).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Placa de acero en hoja al carbono"
+      }
+    }
+  },
+  "7209.16.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en frío).",
+    "porPais": {
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Compromiso de precios (Hyundai HYSCO y POSCO) — no hay cuota compensatoria fija, sujeto al precio mínimo pactado",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 15,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Kazajistán": {
+        "tipo": "porcentaje",
+        "tasa": 22,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 65.99% y 103.41% según empresa (final 19/06/2015); todas las demás exportadoras: 103.41%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 6.40% y 79.24% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      }
+    }
+  },
+  "7209.17.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en frío).",
+    "porPais": {
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Compromiso de precios (Hyundai HYSCO y POSCO) — no hay cuota compensatoria fija, sujeto al precio mínimo pactado",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 15,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Kazajistán": {
+        "tipo": "porcentaje",
+        "tasa": 22,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 65.99% y 103.41% según empresa (final 19/06/2015); todas las demás exportadoras: 103.41%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 6.40% y 79.24% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      }
+    }
+  },
+  "7209.18.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en frío).",
+    "porPais": {
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Compromiso de precios (Hyundai HYSCO y POSCO) — no hay cuota compensatoria fija, sujeto al precio mínimo pactado",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 15,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Kazajistán": {
+        "tipo": "porcentaje",
+        "tasa": 22,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 65.99% y 103.41% según empresa (final 19/06/2015); todas las demás exportadoras: 103.41%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 6.40% y 79.24% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      }
+    }
+  },
+  "7225.50.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lámina rolada en frío).",
+    "porPais": {
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Compromiso de precios (Hyundai HYSCO y POSCO) — no hay cuota compensatoria fija, sujeto al precio mínimo pactado",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Rusia": {
+        "tipo": "porcentaje",
+        "tasa": 15,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Kazajistán": {
+        "tipo": "porcentaje",
+        "tasa": 22,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 65.99% y 103.41% según empresa (final 19/06/2015); todas las demás exportadoras: 103.41%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 6.40% y 79.24% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lámina rolada en frío"
+      }
+    }
+  },
+  "7210.30.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7210.41.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7210.49.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7210.61.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7210.70.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7212.20.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7212.30.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7212.40.04": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7225.91.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7225.92.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7226.99.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Aceros planos recubiertos).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$50.1874 USD/kg (Baoshan Iron & Steel) o entre 22.26% y 76.33% según empresa para el resto (final 05/06/2017)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Taiwán": {
+        "tipo": "porcentaje",
+        "tasa": 52.57,
+        "especialTexto": "",
+        "nota": "Entre 22.26% y 52.57% según empresa. Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      },
+      "Vietnam": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 2.06% y 10.84% según empresa (final 24/02/2023)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Aceros planos recubiertos"
+      }
+    }
+  },
+  "7213.91.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de hierro o acero sin alear).",
+    "porPais": {
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 41,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de hierro o acero sin alear"
+      }
+    }
+  },
+  "7213.99.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de hierro o acero sin alear).",
+    "porPais": {
+      "Ucrania": {
+        "tipo": "porcentaje",
+        "tasa": 41,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de hierro o acero sin alear"
+      }
+    }
+  },
+  "7213.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.49 USD/kg (final 28/07/2016)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de acero"
+      }
+    }
+  },
+  "7213.20.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.49 USD/kg (final 28/07/2016)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de acero"
+      }
+    }
+  },
+  "7227.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.49 USD/kg (final 28/07/2016)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de acero"
+      }
+    }
+  },
+  "7227.20.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.49 USD/kg (final 28/07/2016)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de acero"
+      }
+    }
+  },
+  "7227.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Alambrón de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.49 USD/kg (final 28/07/2016)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Alambrón de acero"
+      }
+    }
+  },
+  "7216.32.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Vigas de acero tipo I y tipo H).",
+    "porPais": {
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.0666-$0.1095 USD/kg según empresa exportadora",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vigas de acero tipo I y tipo H"
+      },
+      "Reino Unido": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1270 USD/kg, condiciones específicas de espesor/peralte por fracción-NICO (final 24/02/2023)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vigas de acero tipo I y tipo H"
+      }
+    }
+  },
+  "7216.33.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Vigas de acero tipo I y tipo H).",
+    "porPais": {
+      "Alemania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.0666-$0.1095 USD/kg según empresa exportadora",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vigas de acero tipo I y tipo H"
+      },
+      "Reino Unido": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1270 USD/kg, condiciones específicas de espesor/peralte por fracción-NICO (final 24/02/2023)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Vigas de acero tipo I y tipo H"
+      }
+    }
+  },
+  "7229.20.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Microalambre para soldar).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/kg (revisión preliminar 06/10/2025, la más reciente de varias resoluciones)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      },
+      "Vietnam": {
+        "tipo": "porcentaje",
+        "tasa": 36.23,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      }
+    }
+  },
+  "7229.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Microalambre para soldar).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/kg (revisión preliminar 06/10/2025, la más reciente de varias resoluciones)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      },
+      "Vietnam": {
+        "tipo": "porcentaje",
+        "tasa": 36.23,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      }
+    }
+  },
+  "8311.90.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Microalambre para soldar).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/kg (revisión preliminar 06/10/2025, la más reciente de varias resoluciones)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      },
+      "Vietnam": {
+        "tipo": "porcentaje",
+        "tasa": 36.23,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Microalambre para soldar"
+      }
+    }
+  },
+  "7214.20.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Varilla corrugada).",
+    "porPais": {
+      "Brasil": {
+        "tipo": "porcentaje",
+        "tasa": 57.69,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Varilla corrugada"
+      }
+    }
+  },
+  "7217.10.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7312.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.58 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cables de acero"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7312.10.05": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.58 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cables de acero"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7312.10.07": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.58 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cables de acero"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7312.10.08": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.02 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7312.10.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos de presfuerzo).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.58 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cables de acero"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.13 USD/kg (Global Special Steel Products)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      },
+      "Portugal": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.40 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos de presfuerzo"
+      }
+    }
+  },
+  "7304.11.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.11.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.11.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.10": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.11": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.12": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.13": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.14": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.15": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.92": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.10": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.11": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.12": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.13": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.92": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.39.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7304.59.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero sin costura).",
+    "porPais": {
+      "Japón": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "99.9%, exclusivamente tubería sin costura con diámetro exterior igual o mayor a 101.6 mm sin exceder 460 mm",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1,568.92 USD/tonelada (diám. ext. 2\"-4\") o $1,252 USD/tonelada (diám. ext. 5\"-16\", excepto inoxidable), según especificación (examen/revisión final 12/02/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero sin costura"
+      }
+    }
+  },
+  "7305.11.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono con costura longitudinal recta).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 4.04% y 25.43% según empresa (Berg Steel Pipe 4.04%, Berg Europipe 6.77%, todas las demás 25.43%)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono con costura longitudinal recta"
+      }
+    }
+  },
+  "7305.12.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono con costura longitudinal recta).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 4.04% y 25.43% según empresa (Berg Steel Pipe 4.04%, Berg Europipe 6.77%, todas las demás 25.43%)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono con costura longitudinal recta"
+      }
+    }
+  },
+  "7305.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono con costura (longitudinal recta y helicoidal)).",
+    "porPais": {
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$575.01 USD/tonelada (excepto costura longitudinal recta con diámetro >16\"/406.4mm)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono con costura (longitudinal recta y helicoidal)"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$128.24 USD/tonelada (Welspun y todas las demás)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono con costura (longitudinal recta y helicoidal)"
+      }
+    }
+  },
+  "7306.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono y aleada con costura longitudinal/helicoidal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.356 y $0.618 USD/kg según empresa (examen-revisión final 30/04/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1512 USD/kg (Iljin Steel) o $0.3785 USD/kg (Tubos Reunidos, con compromiso de precio modificado a $3.187 USD/kg ex fábrica)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3785 USD/kg (Tubos Reunidos Group, no aplica cuota — compromiso de precio a $3.187 USD/kg ex fábrica)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.2067 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Ucrania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1701 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      }
+    }
+  },
+  "7306.30.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono y aleada con costura longitudinal/helicoidal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.356 y $0.618 USD/kg según empresa (examen-revisión final 30/04/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1512 USD/kg (Iljin Steel) o $0.3785 USD/kg (Tubos Reunidos, con compromiso de precio modificado a $3.187 USD/kg ex fábrica)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3785 USD/kg (Tubos Reunidos Group, no aplica cuota — compromiso de precio a $3.187 USD/kg ex fábrica)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.2067 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Ucrania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1701 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      }
+    }
+  },
+  "7306.30.04": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono y aleada con costura longitudinal/helicoidal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.356 y $0.618 USD/kg según empresa (examen-revisión final 30/04/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1512 USD/kg (Iljin Steel) o $0.3785 USD/kg (Tubos Reunidos, con compromiso de precio modificado a $3.187 USD/kg ex fábrica)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3785 USD/kg (Tubos Reunidos Group, no aplica cuota — compromiso de precio a $3.187 USD/kg ex fábrica)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.2067 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Ucrania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1701 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      }
+    }
+  },
+  "7306.30.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono y aleada con costura longitudinal/helicoidal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.356 y $0.618 USD/kg según empresa (examen-revisión final 30/04/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1512 USD/kg (Iljin Steel) o $0.3785 USD/kg (Tubos Reunidos, con compromiso de precio modificado a $3.187 USD/kg ex fábrica)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3785 USD/kg (Tubos Reunidos Group, no aplica cuota — compromiso de precio a $3.187 USD/kg ex fábrica)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.2067 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Ucrania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1701 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      }
+    }
+  },
+  "7306.61.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Tubería de acero al carbono y aleada con costura longitudinal/helicoidal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.356 y $0.618 USD/kg según empresa (examen-revisión final 30/04/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Corea del Sur": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1512 USD/kg (Iljin Steel) o $0.3785 USD/kg (Tubos Reunidos, con compromiso de precio modificado a $3.187 USD/kg ex fábrica)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "España": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.3785 USD/kg (Tubos Reunidos Group, no aplica cuota — compromiso de precio a $3.187 USD/kg ex fábrica)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "India": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.2067 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      },
+      "Ucrania": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.1701 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Tubería de acero al carbono y aleada con costura longitudinal/helicoidal"
+      }
+    }
+  },
+  "7307.93.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Conexiones de acero al carbono para soldar a tope).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.05 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Conexiones de acero al carbono para soldar a tope"
+      }
+    }
+  },
+  "7314.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Malla o tela galvanizada de alambre de acero al carbono).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.08 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Malla o tela galvanizada de alambre de acero al carbono"
+      }
+    }
+  },
+  "7314.19.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Malla o tela galvanizada de alambre de acero al carbono).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.08 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Malla o tela galvanizada de alambre de acero al carbono"
+      }
+    }
+  },
+  "7314.31.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Malla o tela galvanizada de alambre de acero al carbono).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$2.08 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Malla o tela galvanizada de alambre de acero al carbono"
+      }
+    }
+  },
+  "7315.82.91": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cadena de acero de eslabones soldados).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.50 USD/kg (temporal/definitiva) y 28.06% en otra resolución — verificar cuál aplica a la operación específica en el DOF",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cadena de acero de eslabones soldados"
+      }
+    }
+  },
+  "7317.00.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Clavos de acero).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 31,
+        "especialTexto": "",
+        "nota": "Aplica a clavos de acero para concreto; para clavos en rollo para pistola aplica en cambio $0.380 USD/kg (resolución separada, incluye la fracción nacional 9802.00.01 u otra).",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Clavos de acero"
+      }
+    }
+  },
+  "7318.15.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Varillas de acero roscadas).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 8.02% y 91.22% según empresa (final 13/08/2024); todas las demás: 91.22%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Varillas de acero roscadas"
+      }
+    }
+  },
+  "7318.19.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Varillas de acero roscadas).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 8.02% y 91.22% según empresa (final 13/08/2024); todas las demás: 91.22%",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Varillas de acero roscadas"
+      }
+    }
+  },
+  "7219.34.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos planos de acero inoxidable).",
+    "porPais": {
+      "Taiwán": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.05 y $0.61 USD/kg según empresa",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.63 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      }
+    }
+  },
+  "7219.35.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos planos de acero inoxidable).",
+    "porPais": {
+      "Taiwán": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.05 y $0.61 USD/kg según empresa",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.63 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      }
+    }
+  },
+  "7220.20.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Productos planos de acero inoxidable).",
+    "porPais": {
+      "Taiwán": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre $0.05 y $0.61 USD/kg según empresa",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      },
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.63 USD/kg (todas las exportadoras)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Productos planos de acero inoxidable"
+      }
+    }
+  },
+  "7324.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Fregaderos de acero inoxidable).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$4.14 USD/kg neto (Taizhou Luqiao) o $5.40 USD/kg neto (todas las demás)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Fregaderos de acero inoxidable"
+      }
+    }
+  },
+  "7326.11.03": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Bolas de acero para molienda).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "Entre 3.68% y 12.35% según empresa (final 05/03/2024)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Bolas de acero para molienda"
+      }
+    }
+  },
+  "7604.10.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Perfiles y barras de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.55 USD/kg (preliminar 29/12/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles y barras de aluminio"
+      }
+    }
+  },
+  "7604.10.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Perfiles y barras de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.55 USD/kg (preliminar 29/12/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles y barras de aluminio"
+      }
+    }
+  },
+  "7604.29.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Perfiles y barras de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.55 USD/kg (preliminar 29/12/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles y barras de aluminio"
+      }
+    }
+  },
+  "7604.29.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Perfiles y barras de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.55 USD/kg (preliminar 29/12/2025)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles y barras de aluminio"
+      }
+    }
+  },
+  "7615.10.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Ollas de presión y artículos para cocinar de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "92.64% (ollas de presión) o precio de referencia $10.6 USD/kg con topes de $5.65-$7.75 USD/kg según empresa (artículos para cocinar)",
+        "nota": "Tasa de \"todas las demás exportadoras\"; puede ser distinta para una empresa exportadora específica — ver resolución DOF.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Ollas de presión y artículos para cocinar de aluminio"
+      }
+    }
+  },
+  "7604.21.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Perfiles huecos de aluminio).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.88 USD/kg (preliminar)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles huecos de aluminio"
+      },
+      "Estados Unidos": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$1.62 USD/kg (preliminar)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Perfiles huecos de aluminio"
+      }
+    }
+  },
+  "8425.42.02": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Gatos hidráulicos tipo botella).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$13.13 USD/pieza",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Gatos hidráulicos tipo botella"
+      }
+    }
+  },
+  "8712.00.05": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Bicicletas para niños).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$57.19 USD/pieza (revisión preliminar 08/10/2025, la más reciente)",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Bicicletas para niños"
+      }
+    }
+  },
+  "9503.00.23": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Globos de plástico metalizado).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 161,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Globos de plástico metalizado"
+      }
+    }
+  },
+  "9505.90.99": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Globos de plástico metalizado).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 161,
+        "especialTexto": "",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Globos de plástico metalizado"
+      }
+    }
+  },
+  "9607.11.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Cierres de metal).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$7.07 USD/kg",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Cierres de metal"
+      }
+    }
+  },
+  "9609.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Lápices).",
+    "porPais": {
+      "China": {
+        "tipo": "especial",
+        "tasa": 0,
+        "especialTexto": "$0.0299 USD/pieza",
+        "nota": "",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Lápices"
+      }
+    }
+  },
+  "9616.10.01": {
+    "aplica": true,
+    "desc": "Cuota compensatoria vigente (Atomizadores de plástico).",
+    "porPais": {
+      "China": {
+        "tipo": "porcentaje",
+        "tasa": 86,
+        "especialTexto": "",
+        "nota": "Solo aplica a atomizadores con diámetro de rosca de 15 a 24mm dentro de parámetros de la NOM-GP1; válvulas sin casquillo exentas.",
+        "fuente": "SE - Mercancías sujetas a cuotas compensatorias (06/01/2026): Atomizadores de plástico"
+      }
+    }
+  }
+}

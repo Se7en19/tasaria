@@ -1,0 +1,217 @@
+// Datos que la interfaz comparte con Rust.
+import { Linea } from "controles.slint";
+
+export struct Fila {
+    fraccion: string,
+    nico: string,
+    descripcion: string,
+    unidad: string,
+    igi: string,
+    // Partida y niveles superiores; explica descripciones como "Los demás".
+    contexto: string,
+    favorita: bool,
+}
+
+export struct FilaOp {
+    id: int,
+    nombre: string,
+    detalle: string,
+    origen: string,
+    fecha: string,
+    aduana: string,
+    total: string,
+    estado: int,
+}
+
+export struct Barra {
+    nombre: string,
+    valor: string,
+    proporcion: float,
+}
+
+export struct FilaCuota {
+    fraccion: string,
+    pais: string,
+    cuota: string,
+    situacion: string,
+    nota: string,
+}
+
+export struct FilaIncoterm {
+    codigo: string,
+    flete: bool,
+    seguro: bool,
+    otros: bool,
+    detalle: string,
+}
+
+export struct FilaDato {
+    nombre: string,
+    corte: string,
+    registros: string,
+    estado: string,
+    revisar: bool,
+}
+
+export global Nav {
+    // 0 Inicio, 1 Operaciones, 2 Cálculo, 3 Tarifa, 4 Cuotas, 5 Incoterms y aduanas,
+    // 6 Favoritas, 7 Datos, 8 Ajustes.
+    in-out property <int> pagina;
+    callback ir(int);
+}
+
+// Avisos breves y diálogo de confirmación.
+export global Aviso {
+    in-out property <string> texto;
+    in property <bool> es-error;
+    in property <bool> abierto;
+    in property <string> titulo;
+    in property <string> pregunta;
+    in property <string> accion;
+    // 0 Cancelar, 1 confirmar.
+    in-out property <int> marcado;
+    callback confirmar();
+    callback cancelar();
+}
+
+// La operación que se está capturando.
+export global Op {
+    in-out property <string> nombre;
+    in property <bool> guardada;
+    in property <bool> favorita;
+
+    // Buscador de fracción
+    in property <[Fila]> filas;
+    in-out property <int> sel;
+    in-out property <bool> abierto-fraccion;
+    in-out property <string> consulta;
+    in property <string> sel-clave;
+    in property <string> sel-descripcion;
+    in property <string> sel-contexto;
+    in property <string> unidad;
+
+    // País de origen
+    in property <[string]> paises;
+    in-out property <int> sel-pais;
+    in-out property <bool> abierto-pais;
+    in-out property <string> pais;
+    in property <string> error-pais;
+
+    // Captura
+    in property <[string]> monedas: ["Elegir", "USD", "EUR", "CAD", "JPY", "MXN"];
+    in property <[string]> monedas-gasto: ["Moneda", "USD", "EUR", "CAD", "JPY", "MXN"];
+    in property <[string]> incoterms;
+    in-out property <string> fecha;
+    in-out property <string> cantidad;
+    in-out property <string> precio;
+    in-out property <string> tipo-cambio;
+    in-out property <int> moneda;
+    in-out property <int> incoterm;
+    in-out property <string> flete;
+    in-out property <string> seguro;
+    in-out property <string> otros;
+    in-out property <int> moneda-flete;
+    in-out property <int> moneda-seguro;
+    in-out property <int> moneda-otros;
+    in-out property <string> tc-flete;
+    in-out property <string> tc-seguro;
+    in-out property <string> tc-otros;
+    in-out property <string> captura-igi;
+    in-out property <string> captura-cuota;
+    in-out property <string> captura-ieps;
+    in-out property <string> captura-dta;
+
+    // Errores de campo y notas
+    in property <string> error-fecha;
+    in property <string> error-cantidad;
+    in property <string> error-precio;
+    in property <string> error-tipo-cambio;
+    in property <string> error-flete;
+    in property <string> error-seguro;
+    in property <string> error-otros;
+    in property <string> error-tc-flete;
+    in property <string> error-tc-seguro;
+    in property <string> error-tc-otros;
+    in property <string> nota-flete;
+    in property <string> nota-seguro;
+    in property <string> nota-otros;
+    in property <[string]> errores-captura: ["", "", "", ""];
+
+    // Liquidación
+    in property <[Linea]> lineas;
+    in property <string> total-titulo;
+    in property <string> total-importe;
+    in property <string> total-nota;
+    in-out property <int> activo;
+    in-out property <bool> ver-cuenta;
+
+    callback buscar(string);
+    callback usar(int);
+    callback buscar-pais(string);
+    callback usar-pais(int);
+    callback dejar-pais();
+    callback calcular();
+    callback nueva();
+    callback guardar();
+    callback exportar();
+    callback marcar-favorita();
+}
+
+// Listas y cifras del tablero.
+export global Tablero {
+    // Operaciones
+    in property <[FilaOp]> operaciones;
+    in property <[FilaOp]> recientes;
+    in property <string> todas: "0";
+    in property <string> completas: "0";
+    in property <string> parciales: "0";
+    in property <string> sin-total: "0";
+    in property <string> suma-completas;
+    in property <[Barra]> desglose;
+    in property <[Barra]> origenes;
+    in-out property <string> filtro-texto;
+    in-out property <int> filtro-estado;
+    in-out property <int> filtro-pais;
+    in-out property <int> orden;
+    in property <[string]> paises-filtro: ["Todos los países"];
+    callback filtrar();
+    callback abrir(int);
+    callback duplicar(int);
+    callback borrar(int);
+    callback exportar-csv();
+
+    // Tarifa
+    in property <[Fila]> tarifa;
+    in-out property <string> consulta-tarifa;
+    in-out property <int> sel-tarifa;
+    in property <Fila> detalle;
+    in property <string> detalle-cuota;
+    callback buscar-tarifa(string);
+    callback ver-fraccion(int);
+    callback usar-fraccion(string, string);
+    callback marcar(string, string);
+
+    // Favoritas
+    in property <[Fila]> favoritas;
+
+    // Cuotas compensatorias
+    in property <[FilaCuota]> cuotas;
+    in-out property <string> consulta-cuotas;
+    in-out property <int> filtro-cuotas;
+    in-out property <int> sel-cuota;
+    callback buscar-cuotas();
+
+    // Incoterms y aduanas
+    in property <[FilaIncoterm]> incoterms;
+    in property <[string]> aduanas;
+    callback buscar-aduanas(string);
+
+    // Datos y ajustes
+    in property <[FilaDato]> catalogos;
+    in property <[string]> pendientes;
+    in property <string> ruta-datos;
+    in property <string> carpeta-exportar;
+    in property <string> version;
+    in-out property <int> tema;
+    callback elegir-tema(int);
+}

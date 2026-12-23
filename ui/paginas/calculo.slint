@@ -1,0 +1,582 @@
+// Captura de una operación: formulario, liquidación y buscadores.
+import { ComboBox, ListView, ScrollView } from "std-widgets.slint";
+import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Renglon } from "../controles.slint";
+import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo } from "../piezas.slint";
+import { Op } from "../estado.slint";
+
+component Lista inherits ComboBox {
+    in property <string> nombre;
+    height: 36px;
+    accessible-label: root.nombre;
+    changed has-focus => {
+        if (self.has-focus) {
+            Foco.x = self.absolute-position.x;
+            Foco.y = self.absolute-position.y;
+        }
+    }
+}
+
+// Flete, seguro u otros: importe, moneda y, si hace falta, su tipo de cambio.
+component Gasto inherits VerticalLayout {
+    in property <string> nombre;
+    in property <[string]> monedas;
+    in property <int> moneda-factura;
+    in property <string> nota;
+    in property <string> error;
+    in property <string> error-tc;
+    in-out property <string> importe <=> campo.texto;
+    in-out property <int> moneda;
+    in-out property <string> tc;
+    callback cambio();
+
+    spacing: 4px;
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        campo := Campo {
+            etiqueta: root.nombre;
+            numerico: true;
+            ancho: 170px;
+            error: root.error;
+            editado => { root.cambio(); }
+        }
+        VerticalLayout {
+            padding-top: 20px;
+            alignment: start;
+            Lista {
+                nombre: "Moneda de " + root.nombre;
+                width: 110px;
+                model: root.monedas;
+                current-index <=> root.moneda;
+                selected => { root.tc = ""; root.cambio(); }
+            }
+        }
+        // Solo si la moneda no es MXN ni la de la factura.
+        if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
+            etiqueta: "Tipo de cambio";
+            numerico: true;
+            ancho: 120px;
+            error: root.error-tc;
+            texto <=> root.tc;
+            editado => { root.cambio(); }
+        }
+    }
+    if root.nota != "": Nota { text: root.nota; }
+}
+
+export component Calculo inherits Rectangle {
+    // Se actualiza al cambiar el ancho: un enlace directo forma un ciclo de medidas.
+    property <bool> compacto: true;
+    changed width => { self.compacto = self.width < 1000px; }
+    init => { self.compacto = self.width < 1000px; }
+
+    public function mover(pasos: int) {
+        if (Op.filas.length > 0) {
+            Op.sel = max(0, min(Op.sel + pasos, Op.filas.length - 1));
+            if (Op.abierto-fraccion) {
+                lista-desplazar = Op.sel;
+            }
+        }
+    }
+
+    public function mover-pais(pasos: int) {
+        if (Op.paises.length > 0) {
+            Op.sel-pais = max(0, min(Op.sel-pais + pasos, Op.paises.length - 1));
+        }
+    }
+
+    // El ScrollView no sigue al foco: sin esto, con Tab se escribe en campos fuera de vista.
+    property <length> foco-y: Foco.y;
+    changed foco-y => {
+        if (Foco.x < formulario.absolute-position.x + formulario.width) {
+            // 28px: la etiqueta que va arriba del control.
+            if (Foco.y - 28px < formulario.absolute-position.y) {
+                formulario.content-y += formulario.absolute-position.y - Foco.y + 28px;
+            } else if (Foco.y + 56px > formulario.absolute-position.y + formulario.height) {
+                formulario.content-y -= Foco.y + 56px - formulario.absolute-position.y - formulario.height;
+            }
+        }
+    }
+
+    // La lista flotante observa este valor para mantener visible la fila elegida.
+    property <int> lista-desplazar;
+
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+
+        // Nombre y acciones de la operación
+        HorizontalLayout {
+            padding-left: root.compacto ? 16px : 24px;
+            padding-right: root.compacto ? 16px : 24px;
+            padding-top: 16px;
+            spacing: 8px;
+            Titulo { texto: Op.guardada ? "Editar operación" : "Nueva operación"; }
+            VerticalLayout {
+                alignment: center;
+                Campo {
+                    accesible: "Nombre o referencia";
+                    marcador: "Nombre o referencia";
+                    ancho: root.compacto ? 180px : 260px;
+                    texto <=> Op.nombre;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    con-icono: true;
+                    icono: @image-url("../iconos/star.svg");
+                    texto: Op.favorita ? "Favorita" : "";
+                    nombre: Op.favorita ? "Quitar de favoritas" : "Agregar fracción a favoritas";
+                    pulsado => { Op.marcar-favorita(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    con-icono: true;
+                    icono: @image-url("../iconos/printer.svg");
+                    texto: root.compacto ? "" : "Exportar";
+                    nombre: "Exportar la liquidación";
+                    pulsado => { Op.exportar(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    con-icono: true;
+                    icono: @image-url("../iconos/plus.svg");
+                    texto: root.compacto ? "" : "Nueva";
+                    nombre: "Nueva operación";
+                    pulsado => { Op.nueva(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    tipo: 1;
+                    con-icono: true;
+                    icono: @image-url("../iconos/save.svg");
+                    texto: "Guardar";
+                    pulsado => { Op.guardar(); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding: root.compacto ? 16px : 24px;
+            spacing: 16px;
+
+            // Formulario: la única columna que se desplaza.
+            formulario := ScrollView {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 16px;
+                    padding-right: 14px;
+
+                    Panel {
+                        titulo: "Mercancía";
+                        campo-fraccion := Campo {
+                            etiqueta: "Fracción o descripción";
+                            texto <=> Op.consulta;
+                            init => { self.enfocar(); }
+                            editado(texto) => { Op.buscar(texto); }
+                            aceptado => {
+                                if (Op.abierto-fraccion) { Op.usar(Op.sel); }
+                            }
+                            salio => { Op.abierto-fraccion = false; }
+                            tecla(e) => {
+                                if (e.text == Key.DownArrow) { Op.abierto-fraccion = true; root.mover(1); return accept; }
+                                if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+                                if (e.text == Key.PageDown) { root.mover(10); return accept; }
+                                if (e.text == Key.PageUp) { root.mover(-10); return accept; }
+                                if (e.text == Key.Escape) { Op.abierto-fraccion = false; return accept; }
+                                reject
+                            }
+                        }
+                        if Op.sel-clave != "": VerticalLayout {
+                            spacing: 4px;
+                            Text { text: Op.sel-clave; color: Tema.texto; font-family: "IBM Plex Mono"; font-size: 13px; }
+                            Text { text: Op.sel-descripcion; color: Tema.texto; wrap: word-wrap; }
+                            if Op.sel-contexto != "": Nota { text: Op.sel-contexto; max-height: 48px; overflow: elide; }
+                        }
+                    }
+
+                    Panel {
+                        titulo: "Operación y valor";
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 16px;
+                            campo-pais := Campo {
+                                texto <=> Op.pais;
+                                ancho: 200px;
+                                etiqueta: "País de origen";
+                                error: Op.error-pais;
+                                editado(texto) => { Op.buscar-pais(texto); }
+                                aceptado => {
+                                    if (Op.abierto-pais) { Op.usar-pais(Op.sel-pais); }
+                                }
+                                salio => { Op.abierto-pais = false; Op.dejar-pais(); }
+                                tecla(e) => {
+                                    if (e.text == Key.DownArrow) { root.mover-pais(1); return accept; }
+                                    if (e.text == Key.UpArrow) { root.mover-pais(-1); return accept; }
+                                    if (e.text == Key.Escape) { Op.abierto-pais = false; return accept; }
+                                    reject
+                                }
+                            }
+                            Campo {
+                                etiqueta: "Fecha";
+                                ancho: 160px;
+                                sufijo: self.texto == "" ? "dd/mm/aaaa" : "";
+                                error: Op.error-fecha;
+                                texto <=> Op.fecha;
+                                editado => { Op.captura-dta = ""; Op.calcular(); }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 16px;
+                            Campo {
+                                etiqueta: "Cantidad";
+                                numerico: true;
+                                ancho: 200px;
+                                sufijo: Op.unidad;
+                                error: Op.error-cantidad;
+                                texto <=> Op.cantidad;
+                                editado => { Op.calcular(); }
+                            }
+                            Campo {
+                                etiqueta: "Precio unitario";
+                                numerico: true;
+                                ancho: 160px;
+                                error: Op.error-precio;
+                                texto <=> Op.precio;
+                                editado => { Op.calcular(); }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 16px;
+                            VerticalLayout {
+                                spacing: 4px;
+                                alignment: start;
+                                Etiqueta { text: "Moneda"; }
+                                Lista {
+                                    nombre: "Moneda";
+                                    width: 200px;
+                                    model: Op.monedas;
+                                    current-index <=> Op.moneda;
+                                    selected => { Op.tipo-cambio = ""; Op.calcular(); }
+                                }
+                            }
+                            Campo {
+                                etiqueta: "Tipo de cambio";
+                                numerico: true;
+                                ancho: 160px;
+                                habilitado: Op.moneda != 5;
+                                sufijo: Op.moneda == 5 ? "no aplica" : "";
+                                error: Op.error-tipo-cambio;
+                                texto <=> Op.tipo-cambio;
+                                editado => { Op.calcular(); }
+                            }
+                        }
+                    }
+
+                    Panel {
+                        titulo: "Incoterm e incrementables";
+                        VerticalLayout {
+                            spacing: 4px;
+                            alignment: start;
+                            Etiqueta { text: "Incoterm"; }
+                            HorizontalLayout {
+                                alignment: start;
+                                Lista {
+                                    nombre: "Incoterm";
+                                    width: 200px;
+                                    model: Op.incoterms;
+                                    current-index <=> Op.incoterm;
+                                    selected => { Op.calcular(); }
+                                }
+                            }
+                        }
+                        Gasto {
+                            nombre: "Flete";
+                            monedas: Op.monedas-gasto;
+                            moneda-factura: Op.moneda;
+                            importe <=> Op.flete;
+                            moneda <=> Op.moneda-flete;
+                            tc <=> Op.tc-flete;
+                            nota: Op.nota-flete;
+                            error: Op.error-flete;
+                            error-tc: Op.error-tc-flete;
+                            cambio => { Op.calcular(); }
+                        }
+                        Gasto {
+                            nombre: "Seguro";
+                            monedas: Op.monedas-gasto;
+                            moneda-factura: Op.moneda;
+                            importe <=> Op.seguro;
+                            moneda <=> Op.moneda-seguro;
+                            tc <=> Op.tc-seguro;
+                            nota: Op.nota-seguro;
+                            error: Op.error-seguro;
+                            error-tc: Op.error-tc-seguro;
+                            cambio => { Op.calcular(); }
+                        }
+                        Gasto {
+                            nombre: "Otros";
+                            monedas: Op.monedas-gasto;
+                            moneda-factura: Op.moneda;
+                            importe <=> Op.otros;
+                            moneda <=> Op.moneda-otros;
+                            tc <=> Op.tc-otros;
+                            nota: Op.nota-otros;
+                            error: Op.error-otros;
+                            error-tc: Op.error-tc-otros;
+                            cambio => { Op.calcular(); }
+                        }
+                    }
+                }
+            }
+
+            // Liquidación
+            Rectangle {
+                width: root.compacto ? 320px : 408px;
+                background: Tema.superficie;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Tema.linea;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        Text {
+                            text: "Liquidación";
+                            color: Tema.texto;
+                            font-size: 15px;
+                            font-weight: 500;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                        Rectangle {
+                            width: enlace.preferred-width + 16px;
+                            height: 28px;
+                            border-radius: 4px;
+                            border-width: cuenta.has-focus ? 2px : 0px;
+                            border-color: Tema.acento;
+                            enlace := Text {
+                                text: Op.ver-cuenta ? "Ocultar cuenta" : "Ver cuenta";
+                                color: Tema.acento;
+                                font-size: 13px;
+                                font-weight: 500;
+                            }
+                            cuenta := FocusScope {
+                                accessible-role: button;
+                                accessible-label: enlace.text;
+                                accessible-action-default => { Op.ver-cuenta = !Op.ver-cuenta; }
+                                key-pressed(tecla) => {
+                                    if (tecla.text == Key.Return || tecla.text == " ") {
+                                        Op.ver-cuenta = !Op.ver-cuenta;
+                                        return accept;
+                                    }
+                                    reject
+                                }
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { Op.ver-cuenta = !Op.ver-cuenta; }
+                                }
+                            }
+                        }
+                    }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            alignment: start;
+                            Renglon {
+                                numero: 1; concepto: "Valor comercial"; dato: Op.lineas[0];
+                                abierto: Op.ver-cuenta || Op.activo == 1;
+                                activado => { Op.activo = 1; }
+                            }
+                            Renglon {
+                                numero: 2; concepto: "Incrementables"; dato: Op.lineas[1];
+                                abierto: Op.ver-cuenta || Op.activo == 2;
+                                activado => { Op.activo = 2; }
+                            }
+                            Renglon {
+                                numero: 3; concepto: "Valor en aduana"; dato: Op.lineas[2]; subtotal: true;
+                                abierto: Op.ver-cuenta || Op.activo == 3;
+                                activado => { Op.activo = 3; }
+                            }
+                            Renglon {
+                                numero: 4; concepto: "IGI"; dato: Op.lineas[3];
+                                abierto: Op.ver-cuenta || Op.activo == 4;
+                                capturable: true;
+                                captura <=> Op.captura-igi;
+                                error: Op.errores-captura[0];
+                                activado => { Op.activo = 4; }
+                                capturado => { Op.calcular(); }
+                            }
+                            Renglon {
+                                numero: 5; concepto: "Cuota compensatoria"; dato: Op.lineas[4];
+                                abierto: Op.ver-cuenta || Op.activo == 5;
+                                capturable: true;
+                                captura <=> Op.captura-cuota;
+                                error: Op.errores-captura[1];
+                                activado => { Op.activo = 5; }
+                                capturado => { Op.calcular(); }
+                            }
+                            Renglon {
+                                numero: 6; concepto: "IEPS"; dato: Op.lineas[5];
+                                abierto: Op.ver-cuenta || Op.activo == 6;
+                                capturable: true;
+                                captura <=> Op.captura-ieps;
+                                error: Op.errores-captura[2];
+                                activado => { Op.activo = 6; }
+                                capturado => { Op.calcular(); }
+                            }
+                            Renglon {
+                                numero: 7; concepto: "DTA"; dato: Op.lineas[6];
+                                abierto: Op.ver-cuenta || Op.activo == 7;
+                                capturable: true;
+                                captura <=> Op.captura-dta;
+                                error: Op.errores-captura[3];
+                                activado => { Op.activo = 7; }
+                                capturado => { Op.calcular(); }
+                            }
+                            Renglon {
+                                numero: 8; concepto: "IVA"; dato: Op.lineas[7];
+                                abierto: Op.ver-cuenta || Op.activo == 8;
+                                activado => { Op.activo = 8; }
+                            }
+                            Renglon {
+                                numero: 9; concepto: "PRV y CNT"; dato: Op.lineas[8];
+                                abierto: Op.ver-cuenta || Op.activo == 9;
+                                activado => { Op.activo = 9; }
+                            }
+                        }
+                    }
+                    // Total
+                    Rectangle {
+                        background: Tema.tinta;
+                        border-radius: 12px;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 4px;
+                            Text { text: Op.total-titulo; color: Tema.sobre-tinta-tenue; font-size: 13px; font-weight: 500; }
+                            Text {
+                                text: Op.total-importe;
+                                color: Tema.sobre-tinta;
+                                font-size: 32px;
+                                font-weight: 500;
+                                accessible-label: Op.total-titulo + " " + Op.total-importe;
+                            }
+                            if Op.total-nota != "": Text {
+                                text: Op.total-nota;
+                                color: Tema.sobre-tinta-tenue;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Las listas flotan sobre la ventana, debajo de su campo.
+    if Op.abierto-fraccion: Flotante {
+        x: campo-fraccion.caja-x - root.absolute-position.x;
+        y: campo-fraccion.caja-y - root.absolute-position.y + 40px;
+        width: campo-fraccion.caja-ancho;
+        height: min(360px, root.height - self.y - 8px);
+        VerticalLayout {
+            Rectangle {
+                height: 32px;
+                background: Tema.lienzo;
+                Columnas {
+                    Encabezado { text: "Fracción"; width: 80px; }
+                    Encabezado { text: "NICO"; width: 36px; }
+                    Encabezado { text: "Descripción"; horizontal-stretch: 1; }
+                    Encabezado { text: "IGI"; width: 64px; horizontal-alignment: right; }
+                }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                lista := ListView {
+                    property <int> objetivo: root.lista-desplazar;
+                    changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                    for fila[i] in Op.filas: Rectangle {
+                        height: 40px;
+                        background: i == Op.sel ? Tema.seleccion : Tema.superficie;
+                        accessible-role: list-item;
+                        accessible-label: fila.fraccion + " " + fila.nico + " " + fila.descripcion + " " + fila.contexto;
+                        TouchArea {
+                            clicked => { Op.usar(i); }
+                        }
+                        Columnas {
+                            Celda { text: fila.fraccion; width: 80px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                            Celda { text: fila.nico; width: 36px; font-family: "IBM Plex Mono"; font-size: 13px; }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Celda { text: fila.descripcion; }
+                                if fila.contexto != "": Celda {
+                                    text: fila.contexto;
+                                    color: Tema.tenue;
+                                    font-size: 12px;
+                                }
+                            }
+                            Celda { text: fila.igi; width: 64px; horizontal-alignment: right; }
+                        }
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
+                    }
+                }
+                if Op.filas.length == 0: Text {
+                    text: "Sin coincidencias. Prueba con el material o el uso.";
+                    color: Tema.tenue;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            Rectangle {
+                height: 28px;
+                background: Tema.lienzo;
+                Text {
+                    x: 12px;
+                    text: "Flechas para mover, Enter para usar, Esc para cerrar";
+                    color: Tema.tenue;
+                    font-size: 12px;
+                }
+            }
+        }
+    }
+
+    if Op.abierto-pais && Op.pais != "": Flotante {
+        x: campo-pais.caja-x - root.absolute-position.x;
+        y: campo-pais.caja-y - root.absolute-position.y + 40px;
+        width: 240px;
+        height: min(36px * max(1, Op.paises.length) + 2px, 218px);
+        ListView {
+            property <int> objetivo: Op.sel-pais;
+            changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+            for nombre[i] in Op.paises: Rectangle {
+                height: 36px;
+                background: i == Op.sel-pais ? Tema.seleccion : Tema.superficie;
+                accessible-role: list-item;
+                accessible-label: nombre;
+                TouchArea {
+                    clicked => { Op.usar-pais(i); }
+                }
+                Celda { x: 12px; width: parent.width - 24px; text: nombre; }
+            }
+        }
+        if Op.paises.length == 0: Text {
+            text: "Sin coincidencias";
+            color: Tema.tenue;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

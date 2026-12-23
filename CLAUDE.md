@@ -1,0 +1,64 @@
+# SICEM
+
+App de escritorio nativa que ayuda a llenar pedimentos y calcular contribuciones de comercio exterior en México.
+Empezó como proyecto web de una clase. Este directorio es el inicio del proyecto serio.
+
+## Decidido
+- App nativa y rápida para Windows, macOS y Linux (Debian, Ubuntu, Arch, CachyOS, Omarchy).
+- **Confidencial:** lo que genera el usuario se queda en su equipo. Sin servidores propios, cuentas ni telemetría.
+- **Configurable:** cada usuario adapta la app a su trabajo. No está hecha por expertos en comercio exterior.
+- **Alcance inicial:** solo lo indispensable, con datos oficiales y actualizados.
+- **Colaborativo:** el objetivo es que quienes trabajan en el área aporten.
+- **Sin responsabilidad por el uso:** es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad.
+- La interfaz va en español de México.
+- **Stack:** Rust con Slint (22/12/2026). La pantalla de cálculo (fase 1) está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
+- Dos fases: primero la pantalla de cálculo; después el tablero con barra lateral. Estilo en `DESIGN.md`.
+
+## Por decidir (hablar antes de programar)
+1. Licencia (debe excluir garantía y responsabilidad) y si el repositorio será público.
+2. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
+3. Cómo se actualizan los datos y quién los revisa.
+4. Dónde se guardan las operaciones y si se cifran.
+5. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
+6. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
+
+## Reglas para los datos
+- Nunca inventar tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
+- "Desconocido" y "0" son cosas distintas. Si falta un dato, el total se muestra como parcial.
+- No poner datos reales de clientes en el repositorio, ni en pruebas o capturas.
+
+## Contenido
+- `datos/ligie.json`: 11,556 registros con NICO, 8,183 fracciones únicas. Corte 20/04/2026.
+- `datos/cuotas-compensatorias.json`: 155 fracciones. Corte 06/01/2026.
+- `datos/descripciones.json`: textos de partida y niveles superiores de cada fracción. Ley con última reforma 29/12/2025.
+- `datos/ieps.json`: solo 3 fracciones de tabaco.
+- `datos/cuotas-listado.json`: 167 fracciones del listado oficial de la SE (06/01/2026). Lo genera `herramientas/extraer_listado_cuotas.py`.
+- `datos/{incoterms,paises,tratados,aduanas}.json`: curados a mano, sin validar por un experto.
+- `datos/fuentes/`: documentos oficiales originales.
+- `referencia/`: código web anterior. Sirve para consultar la lógica, no como base.
+- `docs/`: prompts de diseño y captura de la web.
+
+## Huecos conocidos de la versión web (no repetir)
+- **Tratados:** ninguna fracción trae tasa preferencial. Aunque se active un tratado, se cobra el IGI general.
+- **RRNA/NOM:** ninguna fracción las trae.
+- **IEPS:** fuera de las 3 fracciones de tabaco aparece 0 %, aunque el dato se desconoce.
+- **IGI especial:** 93 registros no son un porcentaje simple y se calculan con 0 %.
+- **Cuota compensatoria especial:** no se suma, pero la pantalla dice "Total a pagar".
+- **Descripciones sin contexto:** 2,947 de 11,556 registros empiezan con "Los demás". El XLSX de la tarifa no trae los textos de partida y subpartida. Sí los trae la ley: `datos/fuentes/LIGIE_texto_vigente_reforma_29122025.pdf` (Cámara de Diputados, última reforma DOF 29/12/2025, descargado el 22/12/2026 de https://www.diputados.gob.mx/LeyesBiblio/pdf/LIGIE_2022.pdf). Contiene las 1,235 partidas y 5,619 subpartidas del catálogo. `uv run herramientas/extraer_descripciones.py` genera `datos/descripciones.json`, y el buscador lo usa. **Pendiente:** que un agente aduanal revise los textos. Usar del PDF solo los textos, no las tasas.
+- 9 fracciones con cuota compensatoria no existen en el catálogo LIGIE. Falta revisar la causa.
+- EUR, CAD, JPY y MXN usan factores fijos en el código. Pueden estar desactualizados.
+- IVA fijo de 16 %. PRV + CNT fijo de $696, sin fuente citada.
+- El DTA de $462 corresponde a 2026. Hay que revisarlo para 2027.
+- Las claves de aduana no están incluidas.
+
+## Cálculo en la app (fase 1)
+- `src/calculo.rs` marca "parcial" o "Falta" cuando no tiene un dato. No rellena con 0.
+- **Pendiente:** el PDF de la SE y `cuotas-compensatorias.json` difieren: 22 fracciones solo en el PDF y 10 solo en el JSON. La app pide revisión si la fracción está en cualquiera de los dos. Falta que un experto corrija el JSON.
+- `paises.json`: se agregaron Alemania (TLCUEM) y Hong Kong (NMF) el 23/12/2026. Falta validarlos.
+- La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
+
+## Caso de regresión (reproduce la web, no es un cálculo validado)
+7304.19.01, China, FOB, 1000 × 28.50 USD, incrementables 1500 + 220 + 80 USD, TC 17.2450:
+valor en aduana 522,523.50; IGI 35 % 182,883.22; DTA 4,181; IVA 113,534.04; PRV + CNT 696; total 301,294 **sin** cuota compensatoria.
+La app muestra IGI 182,883.23: redondea en decimal (522,523.50 × 35 % = 182,883.225). El total es el mismo.
+Un agente aduanal debe aportar casos reales anonimizados para validar el cálculo.
