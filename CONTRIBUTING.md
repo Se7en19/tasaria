@@ -8,4 +8,4 @@ Gracias por ayudar. Antes de enviar un cambio:
 4. **Confidencialidad.** No incluyas datos reales de clientes, ni en pruebas ni en capturas.
 5. **Pruebas.** `cargo test --release` debe pasar.
 
-Si encuentras una falla de seguridad, no abras un issue. Escribe en privado a quien mantiene el repositorio.
+Si encuentras una falla de seguridad, no abras un issue. Usa **Security > Report a vulnerability** en GitHub: el reporte es privado.

@@ -13,7 +13,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - La interfaz va en español de México.
 - **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
-- **Repositorio:** `Se7en19/tasaria` en GitHub, privado.
+- **Repositorio:** `Se7en19/tasaria` en GitHub, público desde el 23/12/2026. El anterior quedó privado como `Se7en19/tasaria-archivo`. Los commits usan el correo privado de GitHub de la cuenta, sin líneas de coautoría: no pongas otro correo.
 - **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
 - **Publicación (23/12/2026, pedida por el usuario):** el sitio y el servidor de cuentas están en AWS Amplify, app `tasaria`, región `us-east-1`, entornos `production` (https://tasaria.amplify.app) y `preview` (https://preview-fsz3--tasaria.amplify.app). Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
 
