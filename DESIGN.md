@@ -274,8 +274,9 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 
 La página (`landing/`) y la documentación (`docs-sitio/`) usan estos colores, letra y pesos, con títulos más grandes. Las reglas de la app sobre portada y pie no aplican aquí.
 
-- La cabecera y la portada van en tinta en ambos temas. El azul de fondo aparece una sola vez, en la descarga.
-- La firma se repite: en la página, la liquidación se puede editar. En la documentación, los nueve renglones son el índice.
+- La página va siempre en oscuro, sobre el lienzo de la app, para que los videos se integren. La documentación tiene los dos temas, con cabecera y portada en tinta. El azul de fondo aparece una sola vez, en la descarga.
+- La firma se repite: en la portada de la página, la liquidación es una pieza en perspectiva, y más abajo se puede editar. En la documentación, los nueve renglones son el índice.
 - La barra lateral de la documentación copia la de la app: grupos en gris y fila elegida en blanco.
-- El tema elegido vale en todo el sitio.
-- Las imágenes son capturas reales de la app. Sin fotos de archivo, logotipos de clientes, cifras de uso ni testimonios inventados.
+- Los videos van en bucle, sin controles encima. Se detienen al mantenerlos presionados. Un botón discreto abajo a la derecha los pausa: es obligatorio por accesibilidad.
+- Movimiento: entradas de 700 a 1000 ms una sola vez, respuesta al presionar de 160 ms y nada en las páginas de consulta. Con movimiento reducido, los videos no arrancan solos.
+- Las imágenes y los videos salen de la app. Sin fotos de archivo, logotipos de clientes, cifras de uso ni testimonios inventados.

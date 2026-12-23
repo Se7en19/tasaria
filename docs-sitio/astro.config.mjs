@@ -30,8 +30,8 @@ export default defineConfig({
 			},
 			sidebar: [
 				{ label: 'Empezar', items: [{ slug: 'index', label: 'Inicio' }, 'instalar', 'primera-operacion'] },
-				{ label: 'Usar la app', items: ['tarifa', 'operaciones', 'exportar', 'atajos'] },
-				{ label: 'Referencia', items: ['calculo', 'datos', 'privacidad', 'limites', 'desarrollo'] },
+				{ label: 'Usar la app', items: ['resolver-faltantes', 'monedas', 'incoterms', 'tarifa', 'operaciones', 'exportar', 'ajustes', 'atajos', 'problemas'] },
+				{ label: 'Referencia', items: ['calculo', 'glosario', 'datos', 'privacidad', 'limites', 'desarrollo'] },
 			],
 		}),
 	],

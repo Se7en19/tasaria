@@ -32,7 +32,7 @@
 	--aviso-fondo: #33291a;
 	--sombra: 0 1px 2px rgb(17 23 40 / 0.08), 0 24px 48px -16px rgb(17 23 40 / 0.28);
 	--sombra-fila: 0 0 0 1px var(--sl-color-gray-5), 0 1px 2px rgb(17 23 40 / 0.06);
-	--curva: cubic-bezier(0.22, 1, 0.36, 1);
+	--curva: cubic-bezier(0.23, 1, 0.32, 1);
 	--ancho: min(1200px, 100% - clamp(40px, 8vw, 96px));
 
 	--sl-color-bg-nav: var(--tinta);
@@ -72,10 +72,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	@view-transition { navigation: auto; }
-	::view-transition-group(root) { animation-duration: 160ms; }
+	::view-transition-group(root) { animation-duration: 200ms; }
+
+	/* Solo el inicio entra con movimiento. Las páginas de consulta se leen sin esperas. */
+	.inicio .entrada > *, .inicio .panel { animation: subir 700ms var(--curva) backwards; }
+	.inicio .entrada > :nth-child(2) { animation-delay: 70ms; }
+	.inicio .entrada > :nth-child(3) { animation-delay: 140ms; }
+	.inicio .panel { animation-delay: 180ms; }
+	.descargar, .tema, .pagination-links a { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms var(--curva); }
+	:is(.descargar, .tema, .pagination-links a):active { transform: scale(0.98); }
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.inicio section.ancho > *, .sl-markdown-content .captura { animation: subir linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+	}
 }
+@keyframes subir { from { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) {
-	*, ::before, ::after { transition: none !important; }
+	*, ::before, ::after { transition: none !important; animation: none !important; }
 }
 
 html, body { overflow-x: clip; }

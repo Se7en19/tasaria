@@ -38,7 +38,7 @@ Las imágenes de esta documentación salen de la app, sin abrir una ventana:
 
 ```sh
 TASARIA_ESCALA=2 TASARIA_CAPTURA=carpeta cargo test --release captura::captura
-TASARIA_VIDEO=video.mp4 cargo test --release captura::video   # necesita ffmpeg
+herramientas/videos_sitio.sh   # videos de la página, necesita ffmpeg
 ```
 
 ## Reglas para los datos

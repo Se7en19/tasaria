@@ -43,6 +43,7 @@ herramientas/instalar_linux.sh
 cargo run --release     # abre la app
 cargo test --release    # ejecuta las pruebas
 herramientas/ver_sitio.sh   # página y documentación en http://127.0.0.1:4400
+herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con ffmpeg
 ```
 
 | Ruta | Contenido |
@@ -51,7 +52,7 @@ herramientas/ver_sitio.sh   # página y documentación en http://127.0.0.1:4400
 | `ui/` | Interfaz en [Slint](https://slint.dev) |
 | `datos/` | Catálogos con su fuente y fecha |
 | `docs-sitio/` | Documentación, con Astro Starlight |
-| `landing/` | Página de la app, capturas y video |
+| `landing/` | Página de la app, capturas y videos |
 | `docs/marca/` | Logotipo |
 
 ### Compilar los ejecutables
@@ -63,9 +64,21 @@ install -D target/dist/release/tasaria dist/linux/tasaria
 
 # Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig y LLVM.
 rustup target add x86_64-pc-windows-gnu
-CROSS_COMPILE=llvm- cargo zigbuild --release --target x86_64-pc-windows-gnu
+RUSTFLAGS="--remap-path-prefix=$HOME=/build" CROSS_COMPILE=llvm- cargo zigbuild --release --target x86_64-pc-windows-gnu
 install -D target/x86_64-pc-windows-gnu/release/tasaria.exe dist/windows/Tasaria.exe
 ```
+
+### Publicar el sitio
+
+La página y la documentación se publican en AWS Amplify como archivos estáticos. La app no se ejecuta en AWS, y las operaciones de cada persona siguen en su equipo.
+
+```sh
+aws login
+TASARIA_SITIO=https://dominio herramientas/publicar.sh            # entorno de prueba
+TASARIA_SITIO=https://dominio herramientas/publicar.sh production
+```
+
+El script sube solo `dist/sitio`. No uses `aws amplifygen3 deploy` sin él: ese comando sube todo el proyecto.
 
 ## Límites
 

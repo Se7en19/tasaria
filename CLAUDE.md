@@ -14,7 +14,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
 - **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
-- **No se publica nada.** El repositorio es local, sin remoto. `herramientas/ver_sitio.sh` muestra la página y la documentación en `127.0.0.1`.
+- **Todavía no se publica nada.** El repositorio es local, sin remoto. `herramientas/ver_sitio.sh` muestra la página y la documentación en `127.0.0.1`. El 23/12/2026 se pidió preparar AWS Amplify para el sitio: `amplify.jsonc` y `herramientas/publicar.sh` están listos, sin sesión ni recursos en AWS. Cada despliegue necesita confirmación. Nunca usar `aws amplifygen3 deploy` sin el script: sube todo el proyecto.
 
 ## Por decidir (hablar antes de programar)
 1. Licencia (debe excluir garantía y responsabilidad) y si el repositorio será público.
@@ -39,7 +39,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/fuentes/`: documentos oficiales originales.
 - `referencia/`: código web anterior. Sirve para consultar la lógica, no como base.
 - `docs/`: marca, diseños aprobados, prompts y captura de la web.
-- `landing/`: página de la app, con las capturas y el video que también usan el README y la documentación. La portada calcula en vivo un solo ejemplo con `landing/cuenta.js`.
+- `landing/`: página de la app, siempre en oscuro, con estructura inspirada en resend.com. Sus capturas también las usan el README y la documentación. `landing/cuenta.js` calcula en vivo un solo ejemplo y `landing/pagina.js` maneja los videos en bucle. `herramientas/videos_sitio.sh` los graba desde la app.
 - `docs-sitio/`: documentación con Astro Starlight, con cabecera, inicio y títulos propios en `src/components/`.
 - **Si cambia el cálculo o un límite**, actualiza la documentación, `docs-sitio/src/renglones.ts` y `landing/cuenta.js`. `node herramientas/prueba_cuenta.mjs` comprueba el ejemplo contra el caso de regresión.
 - `TASARIA_SITIO` pone el dominio en los vínculos canónicos, el mapa del sitio y las vistas previas. Todavía no hay dominio. `landing/social.png` es la imagen al compartir.

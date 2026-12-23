@@ -1,0 +1,8 @@
+{
+  // Sitio estático: la página y la documentación. La app de escritorio no se ejecuta en AWS.
+  // Se publica con herramientas/publicar.sh, que sube solo dist/sitio ya armado.
+  "name": "tasaria",
+  "deploy": {
+    "output_directory": "dist/sitio"
+  }
+}

@@ -6,8 +6,8 @@ import { renglones } from '../renglones';
 const base = Astro.locals.starlightRoute.siteTitleHref;
 const paginas = new Map((await getCollection('docs')).map((p) => [p.id, p.data]));
 const datos = (id: string) => ({ href: `${base}${id}/`, titulo: paginas.get(id)!.title, texto: paginas.get(id)!.description });
-const uso = ['operaciones', 'exportar', 'atajos'].map(datos);
-const referencia = ['datos', 'privacidad', 'limites', 'desarrollo'].map(datos);
+const uso = ['resolver-faltantes', 'monedas', 'operaciones', 'exportar'].map(datos);
+const referencia = ['glosario', 'datos', 'problemas', 'privacidad', 'limites'].map(datos);
 const tarifa = datos('tarifa');
 ---
 
