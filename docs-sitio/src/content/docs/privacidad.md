@@ -34,6 +34,13 @@ Si pierdes el código y tampoco puedes abrir Tasaria en tu equipo, nadie puede r
 
 Es opcional. Sirve si otras personas usan tu sesión. Créala en **Ajustes > Seguridad**, con 12 caracteres o más. Entonces la llave sale del llavero y Tasaria pide la contraseña cada vez que abre.
 
+Crear o cambiar la contraseña no cambia la llave de tus datos. Si otra persona conoció tu contraseña, o usó tu sesión antes de que la crearas, haz estos pasos:
+
+1. Cambia la contraseña.
+2. Crea un [código nuevo](#código-nuevo). Este paso cambia la llave.
+
+Las copias anteriores del archivo todavía abren con la contraseña o el código de antes.
+
 ### Código nuevo
 
 Si perdiste el código o alguien lo vio, crea otro en **Ajustes > Seguridad**. El anterior deja de abrir tu archivo, pero todavía abre los respaldos y las copias que hiciste antes.
