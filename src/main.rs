@@ -158,6 +158,17 @@ pub mod pruebas {
         op.invoke_guardar();
         assert_eq!(t.get_todas(), "2");
 
+        // El país se guarda con el nombre del catálogo, sin importar cómo se escriba.
+        op.invoke_nueva();
+        op.set_pais("japon".into());
+        op.invoke_buscar_pais("japon".into());
+        op.invoke_guardar();
+        assert_eq!(t.get_recientes().row_data(0).unwrap().origen, "Japón");
+        assert_eq!(t.get_paises_filtro().row_count(), 3);
+        t.invoke_borrar(t.get_recientes().row_data(0).unwrap().id);
+        aviso.invoke_confirmar();
+        assert_eq!(t.get_todas(), "2");
+
         // Filtros
         t.set_filtro_texto("COPIA china".into());
         t.invoke_filtrar();

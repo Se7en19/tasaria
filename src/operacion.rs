@@ -270,7 +270,9 @@ impl App {
         let texto = op.get_pais();
         if texto.is_empty() {
             op.set_error_pais(SharedString::new());
-        } else if self.catalogo.pais(&texto).is_none() {
+        } else if let Some(nombre) = self.catalogo.pais(&texto) {
+            op.set_pais(nombre.into());
+        } else {
             match &self.catalogo.buscar_paises(&texto)[..] {
                 [unico] => op.set_pais(unico.into()),
                 _ => op.set_error_pais("Elige un país de la lista.".into()),
@@ -290,7 +292,8 @@ impl App {
             nombre: op.get_nombre().into(),
             fraccion: fila.map(|f| f.fraccion.to_string()).unwrap_or_default(),
             nico: fila.map(|f| f.nico.to_string()).unwrap_or_default(),
-            pais: op.get_pais().into(),
+            // Con el nombre del catálogo: "china" y "China" son el mismo país en los filtros.
+            pais: self.catalogo.pais(&op.get_pais()).map_or_else(|| op.get_pais().into(), String::from),
             fecha: op.get_fecha().into(),
             cantidad: op.get_cantidad().into(),
             precio: op.get_precio().into(),

@@ -137,7 +137,10 @@ fn captura() {
     let Ok(carpeta) = std::env::var("TASARIA_CAPTURA") else {
         return;
     };
-    let mut e = Estudio::nuevo(1280, 800, 1.0);
+    // TASARIA_ESCALA=2 para pantallas de alta densidad.
+    let escala: f32 = std::env::var("TASARIA_ESCALA").ok().and_then(|e| e.parse().ok()).unwrap_or(1.0);
+    let real = |n: u32| (n as f32 * escala) as u32;
+    let mut e = Estudio::nuevo(real(1280), real(800), escala);
     e.v.global::<Nav>().invoke_ir(0);
     e.guarda(&carpeta, "inicio-vacio");
     e.ejemplos();
@@ -164,9 +167,180 @@ fn captura() {
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));
         e.v.global::<Aviso>().invoke_confirmar();
     }
-    e.medir(900, 600);
+    e.medir(real(900), real(600));
     for (i, pagina) in paginas.iter().enumerate() {
         e.v.global::<Nav>().invoke_ir(i as i32);
         e.guarda(&carpeta, &format!("{pagina}-angosta"));
+    }
+}
+
+/// Graba un recorrido: TASARIA_VIDEO=archivo.mp4 cargo test --release video (necesita ffmpeg)
+#[test]
+fn video() {
+    use crate::pruebas::{abajo, pulsa};
+    use slint::platform::{Key, PointerEventButton, WindowEvent};
+    use std::process::{Child, Command, Stdio};
+
+    const ESCALA: f32 = 1.5;
+    let Ok(salida) = std::env::var("TASARIA_VIDEO") else {
+        return;
+    };
+
+    struct Camara {
+        e: Estudio,
+        ffmpeg: Child,
+        puntero: (f32, f32),
+        visible: bool,
+    }
+    impl Camara {
+        /// Graba `n` cuadros a 30 por segundo.
+        fn graba(&mut self, n: usize) {
+            for _ in 0..n {
+                let mut cuadro = self.e.cuadro();
+                if self.visible {
+                    flecha(&mut cuadro, self.e.tamano, self.puntero, ESCALA);
+                }
+                self.ffmpeg.stdin.as_mut().unwrap().write_all(&cuadro).unwrap();
+            }
+        }
+        fn evento(&self, e: WindowEvent) {
+            self.e.v.window().dispatch_event(e);
+        }
+        fn mover(&mut self, x: f32, y: f32) {
+            self.visible = true;
+            let (x0, y0) = self.puntero;
+            let pasos = 12 + (((x - x0).hypot(y - y0)) / 60.0) as usize;
+            for i in 1..=pasos {
+                let t = i as f32 / pasos as f32;
+                let s = t * t * (3.0 - 2.0 * t);
+                self.puntero = (x0 + (x - x0) * s, y0 + (y - y0) * s);
+                let position = slint::LogicalPosition::new(self.puntero.0, self.puntero.1);
+                self.evento(WindowEvent::PointerMoved { position });
+                self.graba(1);
+            }
+        }
+        fn clic(&mut self, x: f32, y: f32) {
+            self.mover(x, y);
+            self.graba(5);
+            let position = slint::LogicalPosition::new(x, y);
+            let button = PointerEventButton::Left;
+            self.evento(WindowEvent::PointerPressed { position, button });
+            self.graba(3);
+            self.evento(WindowEvent::PointerReleased { position, button });
+            self.graba(6);
+        }
+        fn teclea(&mut self, texto: &str) {
+            self.visible = false;
+            for c in texto.chars() {
+                pulsa(&self.e.v, c);
+                self.graba(2);
+            }
+            self.graba(5);
+        }
+    }
+
+    let mut e = Estudio::nuevo(1920, 1200, ESCALA);
+    e.v.global::<Tablero>().invoke_elegir_tema(1);
+    e.ejemplos();
+    e.v.global::<Nav>().invoke_ir(0);
+    e.v.global::<Aviso>().set_texto("".into());
+    e.esperar(30);
+    let ffmpeg = Command::new("ffmpeg")
+        .args(["-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1200", "-r", "30", "-i", "-"])
+        .args(["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+        .arg(&salida)
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut c = Camara { e, ffmpeg, puntero: (760.0, 430.0), visible: true };
+
+    // Inicio, y una operación nueva.
+    c.graba(45);
+    c.clic(1177.0, 84.0);
+    c.graba(12);
+    c.teclea("7304.19");
+    c.graba(25);
+    pulsa(&c.e.v, Key::Return);
+    c.graba(25);
+    for (campo, flechas) in [
+        ("china", 0), ("23/12/2026", 0), ("1000", 0), ("28.50", 0), ("", 1), ("17.2450", 0), ("", 4),
+        ("1500", 0), ("", 1), ("220", 0), ("", 1), ("80", 0), ("", 1),
+    ] {
+        pulsa(&c.e.v, Key::Tab);
+        c.graba(4);
+        c.teclea(campo);
+        abajo(&c.e.v, flechas);
+        c.graba(6);
+    }
+    c.graba(30);
+    // La cuenta de cada renglón.
+    c.clic(1198.0, 142.0);
+    c.graba(75);
+    c.clic(1190.0, 142.0);
+    // Nombre y guardar.
+    c.clic(620.0, 78.0);
+    c.teclea("Tubería, diciembre");
+    c.clic(1205.0, 78.0);
+    c.graba(40);
+    // Operaciones y filtro.
+    c.clic(30.0, 139.0);
+    c.graba(40);
+    c.clic(655.0, 269.0);
+    c.graba(35);
+    c.clic(569.0, 269.0);
+    c.graba(20);
+    // Tema oscuro y consulta de la tarifa.
+    c.clic(1247.0, 26.0);
+    c.graba(35);
+    c.clic(120.0, 243.0);
+    c.graba(12);
+    c.teclea("café tostado");
+    c.graba(45);
+    c.clic(100.0, 103.0);
+    c.graba(75);
+
+    drop(c.ffmpeg.stdin.take());
+    assert!(c.ffmpeg.wait().unwrap().success());
+}
+
+/// Dibuja el puntero sobre el cuadro.
+fn flecha(cuadro: &mut [u8], (ancho, alto): (u32, u32), (x, y): (f32, f32), escala: f32) {
+    // Contorno de una flecha clásica, en píxeles lógicos.
+    const FORMA: [(f32, f32); 7] =
+        [(0.0, 0.0), (0.0, 17.0), (4.0, 13.3), (6.6, 19.2), (9.2, 18.0), (6.7, 12.3), (12.0, 12.0)];
+    let dentro = |px: f32, py: f32| {
+        let mut si = false;
+        for i in 0..FORMA.len() {
+            let ((x1, y1), (x2, y2)) = (FORMA[i], FORMA[(i + 1) % FORMA.len()]);
+            if (y1 > py) != (y2 > py) && px < (x2 - x1) * (py - y1) / (y2 - y1) + x1 {
+                si = !si;
+            }
+        }
+        si
+    };
+    let cobertura = |px: f32, py: f32, margen: f32| {
+        // Nueve muestras por píxel; con margen, basta que alguna vecina esté dentro.
+        let mut n = 0;
+        for i in 0..9 {
+            let (dx, dy) = ((i % 3) as f32 / 3.0 / escala, (i / 3) as f32 / 3.0 / escala);
+            let vecinas = [(0.0, 0.0), (margen, 0.0), (-margen, 0.0), (0.0, margen), (0.0, -margen)];
+            n += vecinas.iter().any(|(mx, my)| dentro(px + dx + mx, py + dy + my)) as u32;
+        }
+        n as f32 / 9.0
+    };
+    for fila in -2..(22.0 * escala) as i32 {
+        for col in -2..(15.0 * escala) as i32 {
+            let (cx, cy) = ((x * escala) as i32 + col, (y * escala) as i32 + fila);
+            if cx < 0 || cy < 0 || cx >= ancho as i32 || cy >= alto as i32 {
+                continue;
+            }
+            let (px, py) = (col as f32 / escala, fila as f32 / escala);
+            let (borde, relleno) = (cobertura(px, py, 1.1), cobertura(px, py, 0.0));
+            let i = (cy as usize * ancho as usize + cx as usize) * 3;
+            for canal in &mut cuadro[i..i + 3] {
+                let con_borde = *canal as f32 * (1.0 - borde) + 255.0 * borde;
+                *canal = (con_borde * (1.0 - relleno) + 20.0 * relleno) as u8;
+            }
+        }
     }
 }
