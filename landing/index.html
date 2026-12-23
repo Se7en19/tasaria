@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tasaria, contribuciones de importación en tu escritorio</title>
+<meta name="description" content="App de escritorio para calcular las contribuciones de una importación a México. Muestra la cuenta de cada renglón y guarda todo en tu equipo.">
+<meta name="theme-color" content="#111728">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script>
+try { const t = localStorage.getItem('tema'); if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t; } catch {}
+</script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<div class="tinta">
+<header class="ancho barra">
+  <a class="marca" href="#" aria-label="Tasaria, inicio">
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M0 0h20v2H0zM0 4h20v4H0zM8 8h4v12H8z" fill="currentColor"/></svg>
+    Tasaria
+  </a>
+  <nav aria-label="Principal">
+    <a href="#cuenta">Cálculo</a>
+    <a href="#tarifa">Tarifa</a>
+    <a href="#privacidad">Privacidad</a>
+    <a href="documentacion/index.html">Documentación</a>
+  </nav>
+  <button class="tema" type="button" aria-label="Cambiar entre tema claro y oscuro" hidden>
+    <svg class="claro" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg class="oscuro" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+</header>
+</div>
+
+<main id="contenido">
+<div class="tinta">
+<section class="portada ancho">
+  <h1>Calcula las contribuciones de una importación a México</h1>
+  <div class="entrada">
+    <p>App de escritorio para agentes aduanales e importadores. Muestra la cuenta de cada renglón y guarda todo en tu equipo.</p>
+    <div class="acciones">
+      <a class="boton" href="#descargar">Descargar Tasaria</a>
+      <a class="boton secundario" href="#video">Ver el video</a>
+    </div>
+  </div>
+  <div class="raya" aria-hidden="true"></div>
+  <div class="captura">
+    <img class="claro" src="capturas/calculo-claro.webp" width="2560" height="1600" fetchpriority="high" alt="Una operación en Tasaria: a la izquierda la captura, a la derecha la liquidación con total parcial de 301,294 pesos">
+    <img class="oscuro" src="capturas/calculo-oscuro.webp" width="2560" height="1600" loading="lazy" alt="Una operación en Tasaria: a la izquierda la captura, a la derecha la liquidación con total parcial de 301,294 pesos">
+  </div>
+</section>
+</div>
+
+<section id="cuenta" class="ancho doble">
+  <div class="texto">
+    <h2>Cada importe muestra su cuenta</h2>
+    <p>Abre un renglón. Aparecen su operación y su fuente, y se marcan los renglones que usa.</p>
+    <p>Si falta un dato, el renglón dice «Falta» y el total queda parcial. La app nunca lo rellena con cero.</p>
+  </div>
+  <div class="liquidacion">
+    <details name="cuenta" id="r1"><summary><span class="n">1</span><span>Valor comercial</span><span class="importe">$491,482.50</span></summary><p>1000 × 28.50 USD × 17.245</p></details>
+    <details name="cuenta" id="r2"><summary><span class="n">2</span><span>Incrementables</span><span class="importe">$31,041.00</span></summary><p>Flete 1,500, seguro 220 y otros 80 USD × 17.245</p></details>
+    <details name="cuenta" id="r3"><summary><span class="n">3</span><span>Valor en aduana</span><span class="importe">$522,523.50</span></summary><p>(1) + (2)</p></details>
+    <details name="cuenta" id="r4"><summary><span class="n">4</span><span>IGI</span><span class="importe">$182,883.23</span></summary><p>35 % × (3). Tasa general de la LIGIE, corte 20/04/2026.</p></details>
+    <details name="cuenta" id="r5"><summary><span class="n">5</span><span>Cuota compensatoria</span><span class="importe falta">Falta</span></summary><p>La fracción figura en el listado de la SE del 06/01/2026. Captura el importe.</p></details>
+    <details name="cuenta" id="r6"><summary><span class="n">6</span><span>IEPS</span><span class="importe falta">Falta</span></summary><p>La app no tiene datos de IEPS de esta fracción. Escribe 0 si no aplica.</p></details>
+    <details name="cuenta" id="r7"><summary><span class="n">7</span><span>DTA</span><span class="importe">$4,181.00</span></summary><p>8 al millar de (3), mínimo $462 en 2026. Art. 49 LFD, por validar.</p></details>
+    <details name="cuenta" id="r8" open><summary><span class="n">8</span><span>IVA</span><span class="importe"><span class="falta">parcial</span> $113,534.04</span></summary><p>16 % × (3 a 7). Art. 27 LIVA, por validar.</p></details>
+    <details name="cuenta" id="r9"><summary><span class="n">9</span><span>PRV y CNT</span><span class="importe">$696.00</span></summary><p>Prevalidación $310, contraprestación $290 e IVA $96. Por validar.</p></details>
+    <div class="total"><span>Total parcial</span><strong>$301,294.00</strong><span>Falta: cuota compensatoria, IEPS</span></div>
+  </div>
+</section>
+
+<section id="tarifa" class="ancho">
+  <div class="cabeza">
+    <h2>La tarifa completa, con los textos de la ley</h2>
+    <p>Busca por fracción o por palabras entre 11,556 registros con NICO. Cada resultado trae su partida y subpartida, aunque la descripción solo diga «Los demás».</p>
+  </div>
+  <div class="captura">
+    <img class="claro" src="capturas/tarifa-claro.webp" width="2560" height="1600" loading="lazy" alt="Búsqueda de tubos acero en la tarifa, con IGI y cuota compensatoria de la fracción elegida">
+    <img class="oscuro" src="capturas/tarifa-oscuro.webp" width="2560" height="1600" loading="lazy" alt="Búsqueda de tubos acero en la tarifa, con IGI y cuota compensatoria de la fracción elegida">
+  </div>
+</section>
+
+<div class="tinta">
+<section id="video" class="ancho">
+  <div class="cabeza">
+    <h2>Una operación completa en 42 segundos</h2>
+    <p>De la búsqueda de la fracción a la operación guardada, con datos de ejemplo. El video no tiene sonido.</p>
+  </div>
+  <video controls muted playsinline preload="none" loading="lazy" width="1920" height="1200" poster="video/portada.webp" aria-label="Demostración de Tasaria: búsqueda de fracción, captura, liquidación, guardado y lista de operaciones">
+    <source src="video/tasaria.mp4" type="video/mp4">
+    <a href="video/tasaria.mp4">Descargar el video</a>
+  </video>
+</section>
+</div>
+
+<section id="temas" class="temas">
+  <div class="fijo ancho">
+    <div class="cabeza">
+      <h2>Tema claro y tema oscuro</h2>
+      <p>Elige uno o deja que siga el de tu sistema.</p>
+    </div>
+    <div class="captura cortina">
+      <img src="capturas/operaciones-claro.webp" width="2560" height="1600" loading="lazy" alt="Lista de operaciones guardadas en tema claro">
+      <img src="capturas/operaciones-oscuro.webp" width="2560" height="1600" loading="lazy" alt="La misma lista en tema oscuro">
+    </div>
+  </div>
+</section>
+
+<section id="privacidad" class="ancho privacidad">
+  <h2>Tus operaciones viven en un archivo de tu equipo</h2>
+  <code>~/.local/share/tasaria/operaciones.json</code>
+  <div class="columnas">
+    <p>Sin cuenta, sin servidor y sin telemetría. La app funciona sin conexión.</p>
+    <p>El archivo es tuyo: cópialo para respaldarlo. No está cifrado, así que cifra el disco si guardas datos de clientes.</p>
+    <p>Exporta la liquidación para imprimirla o todas tus operaciones a CSV.</p>
+  </div>
+</section>
+
+<section id="limites" class="ancho doble">
+  <div class="texto">
+    <h2>Lo que Tasaria todavía no hace</h2>
+    <p>Ningún agente aduanal ha validado el cálculo. Compara cada resultado con tu fuente antes de declarar.</p>
+    <p><a href="documentacion/limites/index.html">Leer todos los límites</a></p>
+  </div>
+  <dl>
+    <div><dt>Tratados</dt><dd>No aplica tasas preferenciales. Puedes capturar el IGI.</dd></div>
+    <div><dt>IEPS</dt><dd>Identifica 3 fracciones de tabaco. En las demás pide el importe.</dd></div>
+    <div><dt>RRNA y NOM</dt><dd>No las incluye.</dd></div>
+    <div><dt>DTA</dt><dd>Conoce la cuota mínima de 2026. Para otro año pide el importe.</dd></div>
+    <div><dt>Pedimento</dt><dd>No lo genera ni lo transmite.</dd></div>
+  </dl>
+</section>
+
+<div class="tinta">
+<section id="descargar" class="ancho descargar">
+  <div class="raya" aria-hidden="true"></div>
+  <h2>Descarga la versión 0.1.0</h2>
+  <div class="columnas">
+    <div>
+      <h3>Linux</h3>
+      <p>Programa de 64 bits. El instalador del proyecto lo agrega a tu menú de aplicaciones.</p>
+      <a class="boton" href="descargas/tasaria" download>Descargar para Linux</a>
+    </div>
+    <div>
+      <h3>Windows</h3>
+      <p>Un solo archivo, sin instalador ni firma digital. Falta probarlo en un equipo con Windows.</p>
+      <a class="boton" href="descargas/Tasaria.exe" download>Descargar para Windows</a>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<div class="tinta">
+<footer class="ancho">
+  <p><a href="documentacion/index.html">Documentación de Tasaria</a></p>
+  <p>Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.</p>
+  <p>Las pantallas muestran operaciones de ejemplo. Hecha con <a href="https://slint.dev">Slint</a>. Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC.</p>
+</footer>
+</div>
+
+<script>
+const boton = document.querySelector('.tema'), raiz = document.documentElement;
+boton.hidden = false;
+boton.addEventListener('click', () => {
+  const oscuro = raiz.dataset.tema ? raiz.dataset.tema === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+  raiz.dataset.tema = oscuro ? 'claro' : 'oscuro';
+  try { localStorage.setItem('tema', raiz.dataset.tema); } catch {}
+});
+</script>
+</body>
+</html>

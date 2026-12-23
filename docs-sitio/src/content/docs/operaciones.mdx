@@ -1,0 +1,31 @@
+---
+title: Operaciones guardadas
+description: Encuentra, edita, duplica y borra operaciones.
+---
+import Captura from '../../components/Captura.astro';
+
+<Captura pagina="operaciones" alt="Lista de operaciones con filtros por estado y país" />
+
+Cada operación tiene un estado:
+
+| Estado | Significa |
+|---|---|
+| Completa | No falta ningún dato que la app pida. |
+| Parcial | Hay un total, pero falta algún dato. |
+| Sin total | Falta la mercancía o el valor. |
+
+«Completa» describe la captura. No significa que el resultado sea correcto para declarar.
+
+## Buscar y ordenar
+
+Escribe un nombre, una fracción o un país. Combina la búsqueda con el estado, el país de origen y el orden de la lista.
+
+## Editar, duplicar y borrar
+
+Abre un renglón para editar la operación. El botón de copiar abre una operación nueva con los mismos datos. Guárdala para conservarla. El botón de borrar pide confirmación, y una operación borrada no se puede recuperar.
+
+Si cierras la app o cambias de operación con cambios sin guardar, la app pregunta antes de descartarlos.
+
+## Inicio
+
+Inicio suma las operaciones guardadas en tu equipo: total de las completas, contribuciones por concepto, países de origen y los puntos que falta revisar en los datos. El desglose por concepto incluye las parciales.

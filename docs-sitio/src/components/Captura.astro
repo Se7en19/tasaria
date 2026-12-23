@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+interface Props { pagina: string; alt: string; }
+const { pagina, alt } = Astro.props;
+const todas = import.meta.glob<{ default: ImageMetadata }>('../../../landing/capturas/*.webp', { eager: true });
+const de = (tema: string) => {
+	const imagen = todas[`../../../landing/capturas/${pagina}-${tema}.webp`];
+	if (!imagen) throw new Error(`No existe la captura ${pagina}-${tema}`);
+	return imagen.default;
+};
+---
+<Image src={de('claro')} {alt} width={1280} densities={[1, 2]} class="captura dark:sl-hidden" />
+<Image src={de('oscuro')} {alt} width={1280} densities={[1, 2]} class="captura light:sl-hidden" />
+
+<style>
+	.captura { border: 1px solid var(--sl-color-gray-5); border-radius: 12px; }
+</style>

@@ -1,0 +1,35 @@
+/* Colores y letra de DESIGN.md */
+@font-face { font-family: Inter; src: url('../../../landing/fuentes/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../../../landing/fuentes/IBMPlexMono-Regular.woff2') format('woff2'); font-display: swap; }
+:root {
+	--sl-font: Inter;
+	--sl-font-mono: 'IBM Plex Mono';
+	--sl-color-accent-low: #232838;
+	--sl-color-accent: #5c7be0;
+	--sl-color-accent-high: #9db4ff;
+	--sl-color-white: #ecedef;
+	--sl-color-gray-1: #dcdee2;
+	--sl-color-gray-2: #b4b7be;
+	--sl-color-gray-3: #989ca5;
+	--sl-color-gray-4: #5b5f68;
+	--sl-color-gray-5: #2a2c32;
+	--sl-color-gray-6: #17181c;
+	--sl-color-black: #0f1012;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #eef0f6;
+	--sl-color-accent: #1e3fa8;
+	--sl-color-accent-high: #17327f;
+	--sl-color-white: #14161a;
+	--sl-color-gray-1: #2b2e34;
+	--sl-color-gray-2: #4b4f57;
+	--sl-color-gray-3: #63676f;
+	--sl-color-gray-4: #858890;
+	--sl-color-gray-5: #d5d5d3;
+	--sl-color-gray-6: #ececea;
+	--sl-color-gray-7: #f5f5f4;
+	--sl-color-black: #ffffff;
+}
+h1, h2, h3 { letter-spacing: -0.015em; }
+.sl-markdown-content table { font-variant-numeric: tabular-nums; }
+.sl-markdown-content kbd { padding: 0.1em 0.45em; border: 1px solid var(--sl-color-gray-5); border-radius: 5px; font: 500 0.8125em var(--sl-font-mono); }

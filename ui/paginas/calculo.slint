@@ -84,8 +84,9 @@ export component Calculo inherits Rectangle {
     changed foco-y => {
         if (Foco.x < formulario.absolute-position.x + formulario.width) {
             // 28px: la etiqueta que va arriba del control.
-            if (Foco.y - 28px < formulario.absolute-position.y) {
-                formulario.content-y += formulario.absolute-position.y - Foco.y + 28px;
+            // 76px dejan ver la etiqueta del campo y el título de su panel.
+            if (Foco.y - 76px < formulario.absolute-position.y) {
+                formulario.content-y = min(0px, formulario.content-y + formulario.absolute-position.y - Foco.y + 76px);
             } else if (Foco.y + 56px > formulario.absolute-position.y + formulario.height) {
                 formulario.content-y -= Foco.y + 56px - formulario.absolute-position.y - formulario.height;
             }

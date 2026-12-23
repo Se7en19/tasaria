@@ -8,6 +8,7 @@ colors:
   light:
     canvas: "#F5F5F4"
     surface: "#FFFFFF"
+    sidebar: "#ECECEB"
     selected: "#EEF0F6"
     text: "#14161A"
     text-secondary: "#4B4F57"
@@ -28,6 +29,7 @@ colors:
   dark:
     canvas: "#0F1012"
     surface: "#17181C"
+    sidebar: "#15161A"
     selected: "#232838"
     text: "#ECEDEF"
     text-secondary: "#B4B7BE"
@@ -99,17 +101,13 @@ motion:
     duration: 180ms
     timingFunction: cubic-bezier(0.22, 1, 0.36, 1)
 components:
-  app-header:
-    backgroundColor: "{colors.light.ink}"
-    textColor: "{colors.light.on-ink}"
-    height: 56px
   sidebar:
-    backgroundColor: "{colors.light.ink}"
-    textColor: "{colors.light.on-ink-muted}"
-    width: 224px
+    backgroundColor: "{colors.light.sidebar}"
+    textColor: "{colors.light.text-secondary}"
+    width: 232px
   sidebar-item-selected:
-    backgroundColor: "{colors.light.ink-raised}"
-    textColor: "{colors.light.on-ink}"
+    backgroundColor: "{colors.light.surface}"
+    textColor: "{colors.light.text}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     height: 36px
@@ -171,7 +169,7 @@ components:
 
 # Tasaria
 
-Versión 3, 22/12/2026. Define dos fases con un solo estilo. Se ajusta con las pantallas de Stitch y con las opiniones de usuarios reales.
+Versión 4, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajusta con las opiniones de usuarios reales.
 
 ## Overview
 
@@ -181,11 +179,9 @@ Versión 3, 22/12/2026. Define dos fases con un solo estilo. Se ajusta con las p
 
 **Regla principal: callar.** La pantalla muestra lo necesario para capturar y para leer el resultado. Todo lo demás aparece cuando el usuario lo pide o cuando algo requiere su atención. No hay textos de instrucciones ni ayudas permanentes.
 
-**Fase 1: cálculo.** Una pantalla de operación y su buscador de fracción. Encabezado de tinta con la marca. Sin barra lateral.
+**Páginas.** Trabajo: Inicio, Operaciones y Nueva operación. Consulta: Tarifa, Cuotas compensatorias, Incoterms y aduanas, y Favoritas. Al pie: Datos y Ajustes.
 
-**Fase 2: tablero.** Barra lateral con Operaciones, Tarifa, Datos y Ajustes. La pantalla de la fase 1 entra sin rehacerse. No se construye antes de validar la fase 1.
-
-**Sin datos de ejemplo.** Maquetas, prompts y capturas no llevan mercancías, países, importes ni operaciones inventadas. Las fechas de corte y los catálogos reales sí se muestran.
+**Sin datos de ejemplo en la app.** La app abre vacía. Las capturas y el video usan operaciones de ejemplo, y la página lo dice. Nunca llevan datos reales de clientes.
 
 **Marca.** Dirección B: una T cuyo travesaño es la raya gruesa del total, con una línea fina encima. Plana, de un solo color y legible a 16px. Va acompañada de la palabra "Tasaria" en Inter. No usa globos, barcos, contenedores, banderas, calculadoras ni escudos. A 16px la línea fina desaparece: la versión pequeña quita esa línea y deja la T con su raya gruesa. Fondo de la app: tinta `#111728` con la T en `#F5F5F4`. El nombre sigue siendo candidato.
 
@@ -195,7 +191,7 @@ Versión 3, 22/12/2026. Define dos fases con un solo estilo. Se ajusta con las p
 
 La marca es tinta: un azul casi negro. El trabajo ocurre sobre papel claro.
 
-- **Tinta (`ink`):** encabezado, barra lateral y bloque del total. Es el peso visual de la app.
+- **Tinta (`ink`):** marca y bloque del total. Es el peso visual de la app.
 - **Azul (`accent`):** botón principal, foco, vínculos y lo que la persona capturó.
 - **Negro (`text`):** lo que viene del catálogo o lo que la app calcula.
 - **Ámbar (`warning`):** falta un dato que la app ya sabe que necesita.
@@ -213,16 +209,13 @@ Pesos 400 y 500. Mayúscula solo al inicio de la frase. Ningún texto baja de 12
 
 Ventana de referencia: 1280 × 800. Mínima: 720 × 600. El sistema operativo dibuja la barra de título. La ventana no se desplaza: solo se desplaza la columna del formulario.
 
-**Fase 1**
-1. Encabezado de tinta, 56px: símbolo y "Tasaria".
-2. Formulario en tres paneles: "Mercancía", "Operación y valor", "Incoterm e incrementables".
-3. Liquidación, 408px, fija a la derecha, con el bloque del total.
-4. Barra de estado, 28px.
-
-**Fase 2**
-- Barra lateral de tinta, 224px. En la pantalla de operación se contrae a 56px, solo con iconos.
+- Barra lateral gris del lienzo, 232px. En la pantalla de cálculo y en ventanas angostas se contrae a iconos.
+- Barra superior: contraer, buscar en la tarifa (Ctrl K) y cambiar de tema.
 - Encabezado de página con el título y una acción principal.
-- Operaciones es la pantalla de inicio: tres cifras de resumen y la tabla.
+- Inicio: cifras, recientes, desglose, favoritas, países y pendientes.
+- Cálculo: tres paneles a la izquierda y la liquidación fija a la derecha, con el total en tinta. Los campos se reparten el ancho con `FlexboxLayout`.
+- Tarifa y cuotas: tabla y panel de detalle.
+- Barra de estado, 28px.
 
 Retícula de 4px. 16px entre paneles, 24px dentro de cada panel. El espacio vacío es parte del diseño. No se rellena.
 
@@ -257,7 +250,8 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Sin captura.** El importe muestra "—". Nunca 0.
 - **Dato faltante.** El importe se sustituye por "Falta" en ámbar, con la acción para capturarlo.
 - **Total.** Bloque de tinta. "Total", "Total parcial" o "Sin total", con una sola línea que dice qué falta.
-- **Cifra de resumen (fase 2).** Etiqueta y número. Sin gráficas, iconos ni flechas.
+- **Cifra de resumen.** Etiqueta, número y una línea. Un icono pequeño nombra el estado. Sin minigráficas ni flechas.
+- **Lista desplegable.** Se dibuja propia; un `ComboBox` invisible encima da teclado, menú y accesibilidad.
 - **Tabla.** Encabezado fijo, filas de 40px, líneas horizontales. Selección y foco se distinguen.
 - **Resultado de fracción.** Bajo la descripción, en 12px y `text-muted`, los niveles superiores de la ley, del más cercano a la partida.
 - **Vista vacía.** Una frase y una acción. Sin ilustraciones.

@@ -11,14 +11,16 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Colaborativo:** el objetivo es que quienes trabajan en el área aporten.
 - **Sin responsabilidad por el uso:** es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad.
 - La interfaz va en español de México.
-- **Stack:** Rust con Slint (22/12/2026). La pantalla de cálculo (fase 1) está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
-- Dos fases: primero la pantalla de cálculo; después el tablero con barra lateral. Estilo en `DESIGN.md`.
+- **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
+- Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
+- **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
+- **No se publica nada.** El repositorio es local, sin remoto. `herramientas/ver_sitio.sh` muestra la página y la documentación en `127.0.0.1`.
 
 ## Por decidir (hablar antes de programar)
 1. Licencia (debe excluir garantía y responsabilidad) y si el repositorio será público.
 2. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
 3. Cómo se actualizan los datos y quién los revisa.
-4. Dónde se guardan las operaciones y si se cifran.
+4. Si el archivo de operaciones se cifra.
 5. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
 6. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
 
@@ -36,7 +38,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/{incoterms,paises,tratados,aduanas}.json`: curados a mano, sin validar por un experto.
 - `datos/fuentes/`: documentos oficiales originales.
 - `referencia/`: código web anterior. Sirve para consultar la lógica, no como base.
-- `docs/`: prompts de diseño y captura de la web.
+- `docs/`: marca, diseños aprobados, prompts y captura de la web.
+- `landing/`: página de la app, con las capturas y el video que también usan el README y la documentación.
+- `docs-sitio/`: documentación con Astro Starlight. Si cambia el cálculo o un límite, actualízala.
 
 ## Huecos conocidos de la versión web (no repetir)
 - **Tratados:** ninguna fracción trae tasa preferencial. Aunque se active un tratado, se cobra el IGI general.
@@ -51,10 +55,13 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - El DTA de $462 corresponde a 2026. Hay que revisarlo para 2027.
 - Las claves de aduana no están incluidas.
 
-## Cálculo en la app (fase 1)
+## Cálculo en la app
 - `src/calculo.rs` marca "parcial" o "Falta" cuando no tiene un dato. No rellena con 0.
 - **Pendiente:** el PDF de la SE y `cuotas-compensatorias.json` difieren: 22 fracciones solo en el PDF y 10 solo en el JSON. La app pide revisión si la fracción está en cualquiera de los dos. Falta que un experto corrija el JSON.
 - `paises.json`: se agregaron Alemania (TLCUEM) y Hong Kong (NMF) el 23/12/2026. Falta validarlos.
+- El país se guarda con el nombre del catálogo, aunque se escriba sin acento o en minúsculas.
+- Exportar: el CSV neutraliza fórmulas y deja vacío lo desconocido; el HTML escapa el texto. Ningún archivo se sobrescribe.
+- `Tasaria.exe` se compila con `cargo zigbuild` y no se ha probado en Windows.
 - La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
 
 ## Caso de regresión (reproduce la web, no es un cálculo validado)

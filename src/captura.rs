@@ -152,7 +152,10 @@ fn captura() {
                 let op = e.v.global::<Op>();
                 op.invoke_nueva();
                 captura_regresion(&e.v, || ());
-                op.set_activo(3);
+                // El foco en la fracción sube el formulario al inicio.
+                op.set_turno(op.get_turno() + 1);
+                e.cuadro();
+                e.v.global::<Op>().set_activo(3);
             } else {
                 e.v.global::<Nav>().invoke_ir(i as i32);
             }

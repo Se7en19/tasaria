@@ -1,0 +1,48 @@
+---
+title: Desarrollo
+description: Compila, prueba y modifica Tasaria.
+---
+
+La app usa Rust y [Slint](https://slint.dev). No tiene base de datos ni servicios externos.
+
+```sh
+cargo run --release     # abre la app
+cargo test --release    # ejecuta las pruebas
+```
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `src/calculo.rs` | Reglas de la liquidación, sin interfaz |
+| `src/catalogo.rs` | Lectura y búsqueda de los datos |
+| `src/almacen.rs` | Archivo de operaciones |
+| `src/exportar.rs` | CSV y liquidación imprimible |
+| `src/app.rs`, `src/operacion.rs` | Unión entre la interfaz y la lógica |
+| `ui/` | Interfaz en Slint |
+| `datos/` | Catálogos y sus fuentes oficiales |
+| `herramientas/` | Extracción de datos, instalador y sitio local |
+
+## Ejecutable de Windows
+
+Se compila desde Linux con [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) y las herramientas de LLVM:
+
+```sh
+rustup target add x86_64-pc-windows-gnu
+CROSS_COMPILE=llvm- cargo zigbuild --release --target x86_64-pc-windows-gnu
+```
+
+## Capturas y video
+
+Las imágenes de esta documentación salen de la app, sin abrir una ventana:
+
+```sh
+TASARIA_ESCALA=2 TASARIA_CAPTURA=carpeta cargo test --release captura::captura
+TASARIA_VIDEO=video.mp4 cargo test --release captura::video   # necesita ffmpeg
+```
+
+## Reglas para los datos
+
+- No inventes tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
+- Un dato desconocido nunca vale `0`.
+- No agregues datos reales de clientes, ni en pruebas ni en capturas.

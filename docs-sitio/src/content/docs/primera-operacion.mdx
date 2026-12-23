@@ -1,0 +1,49 @@
+---
+title: Tu primera operación
+description: Captura una operación completa y lee su liquidación.
+---
+import { Steps } from '@astrojs/starlight/components';
+import Captura from '../../components/Captura.astro';
+
+Este ejemplo usa datos inventados para mostrar el recorrido completo. No es un caso validado por un agente aduanal.
+
+<Steps>
+
+1. Abre **Nueva operación** en la barra lateral, o presiona <kbd>Ctrl</kbd> <kbd>N</kbd>.
+
+2. En **Fracción o descripción**, escribe `7304.19.01` y presiona <kbd>Enter</kbd>. También puedes escribir palabras, como «tubos acero».
+
+3. Completa **Operación y valor**.
+
+   | Campo | Valor |
+   |---|---|
+   | País de origen | China |
+   | Fecha | 23/12/2026 |
+   | Cantidad | 1000 |
+   | Precio unitario | 28.50 |
+   | Moneda | USD |
+   | Tipo de cambio | 17.2450 |
+
+4. Elige el Incoterm **FOB** y captura los gastos en USD: flete `1500`, seguro `220` y otros `80`.
+
+5. Lee la liquidación. Dice **Total parcial** y $301,294.00, porque faltan la cuota compensatoria y el IEPS.
+
+6. Selecciona cada renglón que dice **Falta** y escribe el importe. Si la contribución no aplica, escribe `0`.
+
+7. Ponle un nombre a la operación y guárdala con <kbd>Ctrl</kbd> <kbd>S</kbd>.
+
+</Steps>
+
+<Captura pagina="calculo" alt="La operación del ejemplo con total parcial de 301,294.00 pesos" />
+
+## Lee la cuenta
+
+Selecciona un renglón para ver su operación y su fuente. La app marca los renglones que usa. Con **Ver cuenta** abres todos.
+
+## Vacío no es cero
+
+Un campo vacío significa que el dato se desconoce. Un `0` significa que confirmaste que no hay importe. La app nunca cambia uno por otro: si dejas vacío el seguro de una operación FOB, la liquidación queda parcial.
+
+## Escribe los números
+
+Usa punto para los decimales. La coma solo separa miles: `1,500.25` es válido y `28,50` marca un error.
