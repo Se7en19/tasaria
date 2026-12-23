@@ -18,9 +18,10 @@ El recuadro del total nombra lo que falta. Empieza por ahí: «Falta: cuota comp
 | Arancel especial | Calcula el IGI con el texto de la tarifa y captura el importe. |
 | La fracción figura en el listado. Elige el país de origen | Elige el país. La app revisa si la cuota aplica. |
 | La app no tiene la cuota de este país | Consulta el DOF y captura el importe. Escribe `0` si no aplica. |
-| La app no tiene datos de IEPS de esta fracción | Captura el importe. Escribe `0` si no aplica. |
-| Falta la fecha de la operación | Escribe la fecha. El DTA la necesita. |
-| La app solo tiene la cuota mínima de 2026 | Captura el DTA del año de tu operación. |
+| Depende del producto. Elige el bien | Elige el bien gravado. Escribe `0` si no causa IEPS. |
+| Falta la cantidad | Escribe la cantidad en la unidad que pide el renglón. |
+| Falta la fecha de la operación | Escribe la fecha. El DTA y el IEPS la necesitan. |
+| La app no tiene la cuota mínima de tu año | Captura el DTA del año de tu operación. |
 
 ## Por qué el IVA dice «parcial»
 

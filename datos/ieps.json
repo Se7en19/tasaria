@@ -1,17 +1,284 @@
 {
-  "2402.10.01": {
-    "tasa": 200,
-    "cuotaPorCigarro": 0.8516,
-    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 1 (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+ "corte": "2026-12-22",
+ "fuentes": [
+  "LIEPS, arts. 2o., fracción I, y 14. Última reforma DOF 07-11-2025, cuotas de 2026 por acuerdo DOF 22-12-2025. https://www.diputados.gob.mx/LeyesBiblio/pdf/LIEPS.pdf",
+  "Cuota de tabacos de 2026 y 2027: transitorio segundo del decreto DOF 07-11-2025.",
+  "Cuotas de 2027: Acuerdo 189/2026, DOF 22-12-2026. https://sidof.segob.gob.mx/notas/5808625"
+ ],
+ "anios": [
+  2026,
+  2027
+ ],
+ "bienes": [
+  {
+   "clave": "A1",
+   "nombre": "Cerveza o bebida alcohólica, hasta 14°",
+   "inciso": "A, numeral 1",
+   "tasa": "26.5",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
   },
-  "2402.20.01": {
-    "tasa": 200,
-    "cuotaPorCigarro": 0.8516,
-    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 1 \"Cigarros\" (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+  {
+   "clave": "A2",
+   "nombre": "Bebida alcohólica, más de 14° y hasta 20°",
+   "inciso": "A, numeral 2",
+   "tasa": "30",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
   },
-  "2402.90.99": {
-    "tasa": 200,
-    "cuotaPorCigarro": 0.8516,
-    "fuente": "LIEPS Art. 2o. fracc. I inciso C, numeral 2 \"Otros tabacos labrados\" (200%, reforma DOF 07-11-2025) + cuota adicional Acuerdo SHCP DOF 22-12-2025 (vigente 2026)"
+  {
+   "clave": "A3",
+   "nombre": "Bebida alcohólica, más de 20°",
+   "inciso": "A, numeral 3",
+   "tasa": "53",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "B",
+   "nombre": "Alcohol o mieles incristalizables",
+   "inciso": "B",
+   "tasa": "50",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "C1",
+   "nombre": "Cigarros",
+   "inciso": "C, numeral 1",
+   "tasa": "200",
+   "cuota": {
+    "2026": "0.8516",
+    "2027": "0.9197"
+   },
+   "unidad": "cigarros",
+   "divisor": "1"
+  },
+  {
+   "clave": "C2",
+   "nombre": "Puros y otros tabacos labrados",
+   "inciso": "C, numeral 2",
+   "tasa": "200",
+   "cuota": {
+    "2026": "0.8516",
+    "2027": "0.9197"
+   },
+   "unidad": "gramos de tabaco",
+   "divisor": "0.75"
+  },
+  {
+   "clave": "C3",
+   "nombre": "Puros y tabacos hechos a mano",
+   "inciso": "C, numeral 3",
+   "tasa": "32",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "C4",
+   "nombre": "Otros productos con nicotina",
+   "inciso": "C, numeral 4",
+   "tasa": "100",
+   "cuota": {
+    "2026": "0.8516",
+    "2027": "0.9197"
+   },
+   "unidad": "miligramos de nicotina",
+   "divisor": "8"
+  },
+  {
+   "clave": "F",
+   "nombre": "Energetizante sin azúcares ni edulcorantes",
+   "inciso": "F",
+   "tasa": "25",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "FG1",
+   "nombre": "Energetizante con azúcares",
+   "inciso": "F e inciso G",
+   "tasa": "25",
+   "cuota": {
+    "2026": "3.0818",
+    "2027": "3.2010"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "FG2",
+   "nombre": "Energetizante con edulcorantes",
+   "inciso": "F e inciso G",
+   "tasa": "25",
+   "cuota": {
+    "2026": "1.5000",
+    "2027": "1.5580"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "G1",
+   "nombre": "Bebida saborizada con azúcares",
+   "inciso": "G",
+   "tasa": null,
+   "cuota": {
+    "2026": "3.0818",
+    "2027": "3.2010"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "G2",
+   "nombre": "Bebida saborizada con edulcorantes",
+   "inciso": "G",
+   "tasa": null,
+   "cuota": {
+    "2026": "1.5000",
+    "2027": "1.5580"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "H1",
+   "nombre": "Propano",
+   "inciso": "H, numeral 1",
+   "tasa": null,
+   "cuota": {
+    "2026": "0.101248",
+    "2027": "0.105166"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "H2",
+   "nombre": "Butano",
+   "inciso": "H, numeral 2",
+   "tasa": null,
+   "cuota": {
+    "2026": "0.131025",
+    "2027": "0.136095"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "H4",
+   "nombre": "Turbosina y otros kerosenos",
+   "inciso": "H, numeral 4",
+   "tasa": null,
+   "cuota": {
+    "2026": "0.212108",
+    "2027": "0.220316"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "H6",
+   "nombre": "Combustóleo",
+   "inciso": "H, numeral 6",
+   "tasa": null,
+   "cuota": {
+    "2026": "0.229975",
+    "2027": "0.238875"
+   },
+   "unidad": "litros",
+   "divisor": "1"
+  },
+  {
+   "clave": "H7",
+   "nombre": "Coque de petróleo",
+   "inciso": "H, numeral 7",
+   "tasa": null,
+   "cuota": {
+    "2026": "26.6930",
+    "2027": "27.7260"
+   },
+   "unidad": "toneladas",
+   "divisor": "1"
+  },
+  {
+   "clave": "H8",
+   "nombre": "Coque de carbón",
+   "inciso": "H, numeral 8",
+   "tasa": null,
+   "cuota": {
+    "2026": "62.5771",
+    "2027": "64.9988"
+   },
+   "unidad": "toneladas",
+   "divisor": "1"
+  },
+  {
+   "clave": "H9",
+   "nombre": "Carbón mineral",
+   "inciso": "H, numeral 9",
+   "tasa": null,
+   "cuota": {
+    "2026": "47.1189",
+    "2027": "48.9424"
+   },
+   "unidad": "toneladas",
+   "divisor": "1"
+  },
+  {
+   "clave": "H10",
+   "nombre": "Otros combustibles fósiles",
+   "inciso": "H, numeral 10",
+   "tasa": null,
+   "cuota": {
+    "2026": "68.1134",
+    "2027": "70.7493"
+   },
+   "unidad": "toneladas de carbono",
+   "divisor": "1"
+  },
+  {
+   "clave": "I1",
+   "nombre": "Plaguicida, categorías 1 y 2",
+   "inciso": "I, numeral 1",
+   "tasa": "9",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "I2",
+   "nombre": "Plaguicida, categoría 3",
+   "inciso": "I, numeral 2",
+   "tasa": "7",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "I3",
+   "nombre": "Plaguicida, categoría 4",
+   "inciso": "I, numeral 3",
+   "tasa": "6",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
+  },
+  {
+   "clave": "J",
+   "nombre": "Alimento no básico, 275 kcal o más por 100 g",
+   "inciso": "J",
+   "tasa": "8",
+   "cuota": {},
+   "unidad": "",
+   "divisor": "1"
   }
+ ]
 }

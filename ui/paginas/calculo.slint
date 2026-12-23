@@ -408,6 +408,12 @@ export component Calculo inherits Rectangle {
                                 abierto: Op.ver-cuenta || Op.activo == 6;
                                 capturable: true;
                                 captura <=> Op.captura-ieps;
+                                pregunta: "Bien gravado";
+                                opciones: Op.bienes;
+                                opcion <=> Op.bien;
+                                unidad: Op.unidad-ieps;
+                                cantidad <=> Op.cantidad-ieps;
+                                error-cantidad: Op.error-cantidad-ieps;
                                 error: Op.errores-captura[2];
                                 activado => { Op.activo = 6; }
                                 capturado => { Op.calcular(); }

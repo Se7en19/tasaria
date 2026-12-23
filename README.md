@@ -11,7 +11,7 @@
   <img src="landing/capturas/calculo-claro.webp" alt="Una operación en Tasaria con su liquidación de nueve renglones">
 </picture>
 
-Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría, y la cuenta es opcional.
+Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría, y la cuenta es opcional.
 
 > [!WARNING]
 > Es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad, y se entrega sin garantía. Ningún agente aduanal ha validado el cálculo todavía.
@@ -102,7 +102,7 @@ El script sube solo `dist/sitio`. No uses `aws amplifygen3 deploy` sin él: ese 
 
 ## Límites
 
-No aplica tasas preferenciales de tratados, no incluye RRNA ni NOM, no calcula IEPS y solo conoce la cuota mínima del DTA de 2026. La lista completa está en [Límites](docs-sitio/src/content/docs/limites.md).
+No aplica tasas preferenciales de tratados, no incluye RRNA ni NOM, no decide si una mercancía causa IEPS y solo conoce la cuota mínima del DTA de 2026. La lista completa está en [Límites](docs-sitio/src/content/docs/limites.md).
 
 ## Marca
 

@@ -3,9 +3,12 @@
 //! Regla: "desconocido" y "0" son cosas distintas. Un dato que falta nunca vale 0 en silencio.
 //! Las tasas y cuotas fijas vienen de la versión web y están POR VALIDAR por un agente aduanal.
 use rust_decimal::{Decimal, RoundingStrategy};
+use serde::Deserialize;
+use std::collections::HashMap;
 
 /// Único año para el que la app tiene la cuota mínima del DTA.
 pub const ANIO_DTA: i32 = 2026;
+/// $461.61 (LFD art. 49, fracción III), ajustado a pesos según el art. 6o.
 const DTA_MINIMO: i64 = 462;
 /// Prevalidación 310, contraprestación 290 e IVA 96.
 const PRV_CNT: i64 = 696;
@@ -59,8 +62,22 @@ pub struct Mercancia {
     /// La fracción figura en el listado de cuotas compensatorias.
     pub con_cuota: bool,
     pub cuota: Option<CuotaPais>,
-    /// Texto de la ley cuando la fracción causa IEPS.
-    pub ieps: Option<String>,
+}
+
+/// Un bien que causa IEPS (LIEPS art. 2o., fracción I). Lo elige la persona: la fracción no basta.
+#[derive(Clone, Deserialize)]
+pub struct Bien {
+    pub clave: String,
+    pub nombre: String,
+    inciso: String,
+    /// Porcentaje sobre la base del art. 14.
+    tasa: Option<Decimal>,
+    /// Pesos por unidad, según el año.
+    cuota: HashMap<i32, Decimal>,
+    /// Qué se cuenta para la cuota. Vacía si solo hay tasa.
+    pub unidad: String,
+    /// Cuántas unidades equivalen a una cuota.
+    divisor: Decimal,
 }
 
 #[derive(Default)]
@@ -76,6 +93,9 @@ pub struct Entrada {
     /// Qué gastos suma el Incoterm: flete, seguro, otros.
     pub suma: [bool; 3],
     pub gastos: [Gasto; 3],
+    pub bien: Option<Bien>,
+    /// Cantidad para la cuota del IEPS, en la unidad del bien.
+    pub cantidad_ieps: Option<Decimal>,
     /// Importes en pesos que escribió la persona: IGI, cuota, IEPS, DTA.
     pub capturas: [Option<Decimal>; 4],
 }
@@ -259,7 +279,7 @@ fn igi(m: &Mercancia, aduana: Decimal) -> Renglon {
         Igi::Tasa(t) => renglon(
             Estado::Completo,
             Some(aduana * (*t / Decimal::ONE_HUNDRED)),
-            format!("{t} % × (3). Tasa general de la LIGIE, corte 20/04/2026. Con trato preferencial, captura el importe."),
+            format!("{t} % × (3). Tasa general de la LIGIE, corte 14/10/2026. Con trato preferencial, captura el importe."),
         ),
         Igi::Especial(texto) => falta(format!("Arancel especial: {texto}. Captura el importe.")),
         Igi::Prohibida => falta("La importación de esta fracción está prohibida."),
@@ -298,20 +318,62 @@ fn cuota(e: &Entrada, m: &Mercancia, aduana: Decimal) -> Renglon {
 }
 
 fn dta(e: &Entrada, aduana: Decimal) -> Renglon {
+    // LFD art. 6o.: hasta 50 centavos baja al peso anterior; más de 50, sube al siguiente.
+    let ocho_al_millar =
+        (aduana * Decimal::new(8, 3)).round_dp_with_strategy(0, RoundingStrategy::MidpointTowardZero);
+    let minimo = Decimal::from(DTA_MINIMO);
     match e.anio {
         None => falta("Falta la fecha de la operación."),
-        Some(a) if a != ANIO_DTA => falta(format!(
-            "La app solo tiene la cuota mínima de {ANIO_DTA}. Captura el importe."
+        Some(ANIO_DTA) => renglon(
+            Estado::Completo,
+            Some(ocho_al_millar.max(minimo)),
+            format!("8 al millar de (3), mínimo ${DTA_MINIMO} ({ANIO_DTA}). Arts. 6o. y 49 LFD, por validar. Si está exenta, escribe 0."),
+        ),
+        // El mínimo solo se actualiza con la inflación: no llega al doble de un año a otro.
+        Some(a) if a == ANIO_DTA + 1 && ocho_al_millar >= minimo * Decimal::TWO => renglon(
+            Estado::Completo,
+            Some(ocho_al_millar),
+            format!("8 al millar de (3). Arts. 6o. y 49 LFD, por validar. La cuota mínima de {a} no influye en este importe. Si está exenta, escribe 0."),
+        ),
+        Some(a) => falta(format!(
+            "La app no tiene la cuota mínima de {a} y puede influir en este importe. Captura el importe."
         )),
-        Some(_) => {
-            let ocho_al_millar = (aduana * Decimal::new(8, 3)).ceil();
-            renglon(
-                Estado::Completo,
-                Some(ocho_al_millar.max(Decimal::from(DTA_MINIMO))),
-                format!("8 al millar de (3), mínimo ${DTA_MINIMO} ({ANIO_DTA}). Art. 49 LFD, por validar. Si está exenta, escribe 0."),
-            )
+    }
+}
+
+/// `base`: valor en aduana, IGI, cuota compensatoria y DTA (LIEPS art. 14).
+fn ieps(e: &Entrada, base: &[&Renglon]) -> Renglon {
+    let Some(b) = &e.bien else {
+        return falta("Depende del producto, no solo de la fracción. Elige el bien, o escribe 0 si no causa. Gasolinas y diésel: captura el importe.");
+    };
+    let anio = match e.anio {
+        None => return falta("Falta la fecha de la operación."),
+        Some(a @ (2026 | 2027)) => a,
+        Some(_) => return falta("La app tiene las tasas y cuotas de 2026 y 2027. Captura el importe."),
+    };
+    let mut importe = Decimal::ZERO;
+    let mut cuenta = Vec::new();
+    let mut estado = Estado::Completo;
+    if let Some(t) = b.tasa {
+        importe += base.iter().filter_map(|r| r.importe).sum::<Decimal>() * (t / Decimal::ONE_HUNDRED);
+        cuenta.push(format!("{t} % × (3 + 4 + 5 + 7)"));
+        if base.iter().any(|r| r.estado != Estado::Completo) {
+            estado = Estado::Parcial;
         }
     }
+    if let Some(cuota) = b.cuota.get(&anio) {
+        let Some(cantidad) = e.cantidad_ieps else {
+            return falta(format!("Falta la cantidad: {}.", b.unidad));
+        };
+        importe += cantidad / b.divisor * cuota;
+        let entre = if b.divisor == Decimal::ONE { String::new() } else { format!(" ÷ {}", b.divisor) };
+        cuenta.push(format!("${cuota} × {} {}{entre}", miles(cantidad, cantidad.scale()), b.unidad));
+    }
+    renglon(
+        estado,
+        Some(importe),
+        format!("{}. {}, {anio}. LIEPS arts. 2o., fr. I, inciso {}, y 14. Por validar.", cuenta.join(" + "), b.nombre, b.inciso),
+    )
 }
 
 pub fn liquidar(e: &Entrada) -> Liquidacion {
@@ -333,6 +395,18 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
     let en_aduana = renglon(estado_aduana, aduana, "(1) + (2)");
 
     // Renglones 4 a 7: se calculan o se capturan.
+    let o_captura = |i: usize, r: Renglon| -> Renglon {
+        let prohibida = i == 0 && matches!(e.mercancia, Some(Mercancia { igi: Igi::Prohibida, .. }));
+        match e.capturas[i].filter(|_| !prohibida) {
+            Some(c) => Renglon {
+                estado: Estado::Completo,
+                importe: Some(c),
+                detalle: format!("Importe que escribiste. {}", r.detalle),
+                capturado: true,
+            },
+            None => r,
+        }
+    };
     let calculado = |i: usize| -> Renglon {
         let Some(v) = aduana else {
             return vacio("");
@@ -341,27 +415,19 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
             (3, _) => dta(e, v),
             (_, None) => return vacio(""),
             (0, Some(m)) => igi(m, v),
-            (1, Some(m)) => cuota(e, m, v),
-            (_, Some(m)) => falta(match &m.ieps {
-                Some(ley) => format!("Causa IEPS: {ley}. La app no conoce el número de piezas. Captura el importe."),
-                None => "La app no tiene datos de IEPS de esta fracción. Escribe 0 si no aplica.".into(),
-            }),
+            (_, Some(m)) => cuota(e, m, v),
         };
-        let prohibida = i == 0 && matches!(e.mercancia, Some(Mercancia { igi: Igi::Prohibida, .. }));
-        if let Some(c) = e.capturas[i].filter(|_| !prohibida) {
-            r = Renglon {
-                estado: Estado::Completo,
-                importe: Some(c),
-                detalle: format!("Importe que escribiste. {}", r.detalle),
-                capturado: true,
-            };
-        }
-        if estado_aduana == Estado::Parcial && r.estado == Estado::Completo && !r.capturado {
+        if estado_aduana == Estado::Parcial && r.estado == Estado::Completo {
             r.estado = Estado::Parcial;
         }
-        r
+        o_captura(i, r)
     };
-    let [igi, cuota, ieps, dta] = [0, 1, 2, 3].map(calculado);
+    let [igi, cuota, dta] = [0, 1, 3].map(calculado);
+    let ieps = if aduana.is_none() || e.mercancia.is_none() {
+        vacio("")
+    } else {
+        o_captura(2, ieps(e, &[&en_aduana, &igi, &cuota, &dta]))
+    };
 
     let base = [&en_aduana, &igi, &cuota, &ieps, &dta];
     let iva = if aduana.is_none() || e.mercancia.is_none() {
@@ -428,14 +494,13 @@ mod pruebas {
         Gasto { importe: n(importe), moneda: "USD".into(), tipo_cambio: None }
     }
 
-    /// Caso de regresión de CLAUDE.md: reproduce la web, no es un cálculo validado.
+    /// Caso de regresión de CLAUDE.md. No es un cálculo validado.
     fn regresion() -> Entrada {
         Entrada {
             mercancia: Some(Mercancia {
                 igi: Igi::Tasa(Decimal::from(35)),
                 con_cuota: true,
                 cuota: Some(CuotaPais { aplica: true, tasa: None, texto: "USD por tonelada.".into() }),
-                ieps: None,
             }),
             hay_pais: true,
             anio: Some(2026),
@@ -446,6 +511,8 @@ mod pruebas {
             incoterm: "FOB".into(),
             suma: [true; 3],
             gastos: [gasto("1500"), gasto("220"), gasto("80")],
+            bien: None,
+            cantidad_ieps: None,
             capturas: [None; 4],
         }
     }
@@ -459,10 +526,10 @@ mod pruebas {
         let l = liquidar(&regresion());
         assert_eq!(
             importes(&l),
-            ["$491,482.50", "$31,041.00", "$522,523.50", "$182,883.23", "", "", "$4,181.00", "$113,534.04", "$696.00"]
+            ["$491,482.50", "$31,041.00", "$522,523.50", "$182,883.23", "", "", "$4,180.00", "$113,533.88", "$696.00"]
         );
         assert_eq!(l.total.titulo, "Total parcial");
-        assert_eq!(l.total.importe, Some(Decimal::from(301294)));
+        assert_eq!(l.total.importe, Some(Decimal::from(301293)));
         assert_eq!(l.total.nota, "Falta: cuota compensatoria, IEPS");
     }
 
@@ -472,7 +539,7 @@ mod pruebas {
         e.capturas = [None, Some(Decimal::ZERO), Some(Decimal::ZERO), None];
         let l = liquidar(&e);
         assert_eq!(l.total.titulo, "Total");
-        assert_eq!(l.total.importe, Some(Decimal::from(301294)));
+        assert_eq!(l.total.importe, Some(Decimal::from(301293)));
     }
 
     #[test]
@@ -514,7 +581,7 @@ mod pruebas {
     #[test]
     fn huecos_que_no_se_rellenan() {
         let mut e = regresion();
-        e.anio = Some(2027);
+        e.anio = Some(2028);
         assert_eq!(liquidar(&e).renglones[6].estado, Estado::Falta);
         e.hay_pais = false;
         assert_eq!(liquidar(&e).renglones[4].estado, Estado::Falta);
@@ -524,6 +591,61 @@ mod pruebas {
         e.capturas = [Some(Decimal::ZERO); 4];
         let l = liquidar(&e);
         assert_eq!((l.total.titulo, l.total.importe), ("Sin total", None));
+    }
+
+    #[test]
+    fn dta_minimo_y_ajuste_a_pesos() {
+        let dta = |valor: &str, anio| {
+            let r = dta(&Entrada { anio: Some(anio), ..Default::default() }, n(valor).unwrap());
+            (r.estado, r.importe.map(pesos).unwrap_or_default())
+        };
+        assert_eq!(dta("1000", 2026), (Estado::Completo, "$462.00".into()));
+        // 1,000.50 baja y 1,000.504 sube.
+        assert_eq!(dta("125062.50", 2026).1, "$1,000.00");
+        assert_eq!(dta("125063", 2026).1, "$1,001.00");
+        // Sin la cuota de 2027, solo se calcula si el mínimo no puede influir.
+        assert_eq!(dta("125062.50", 2027), (Estado::Completo, "$1,000.00".into()));
+        assert_eq!(dta("100000", 2027).0, Estado::Falta);
+        assert_eq!(dta("125062.50", 2025).0, Estado::Falta);
+    }
+
+    #[test]
+    fn ieps_por_tasa_por_cuota_y_ambas() {
+        let bien = |tasa, cuota: &str, divisor: &str| {
+            Some(Bien {
+                clave: "X".into(),
+                nombre: "Bien".into(),
+                inciso: "X".into(),
+                tasa: n(tasa),
+                cuota: n(cuota).map(|c| (2026, c)).into_iter().collect(),
+                unidad: "gramos".into(),
+                divisor: n(divisor).unwrap(),
+            })
+        };
+        let mut e = regresion();
+        e.capturas[1] = Some(Decimal::ZERO);
+        let ieps = |e: &Entrada| {
+            let r = &liquidar(e).renglones[5];
+            (r.estado, r.importe.map(pesos).unwrap_or_default())
+        };
+        // 53 % × (522,523.50 + 182,883.225 + 0 + 4,180)
+        e.bien = bien("53", "", "1");
+        assert_eq!(ieps(&e), (Estado::Completo, "$376,080.96".into()));
+        assert_eq!(liquidar(&e).total.titulo, "Total");
+        // Sin la cuota compensatoria, la base está incompleta.
+        e.capturas[1] = None;
+        assert_eq!(ieps(&e).0, Estado::Parcial);
+        // Solo cuota: no depende de la base.
+        e.bien = bien("", "3.0818", "1");
+        assert_eq!(ieps(&e).0, Estado::Falta);
+        e.cantidad_ieps = n("1000");
+        assert_eq!(ieps(&e), (Estado::Completo, "$3,081.80".into()));
+        // Ambas, con el peso del tabaco entre 0.75.
+        e.capturas[1] = Some(Decimal::ZERO);
+        e.bien = bien("200", "0.8516", "0.75");
+        assert_eq!(ieps(&e), (Estado::Completo, "$1,420,308.92".into()));
+        e.anio = Some(2025);
+        assert_eq!(ieps(&e).0, Estado::Falta);
     }
 
     #[test]

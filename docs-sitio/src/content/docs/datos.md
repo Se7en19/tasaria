@@ -10,11 +10,11 @@ La pantalla **Datos** muestra esta misma información dentro de la app.
 
 | Catálogo | Registros | Corte | Situación |
 |---|---:|---|---|
-| Tarifa LIGIE con NICO | 11,556 | 20/04/2026 | Fuente oficial |
+| Tarifa LIGIE con NICO | 11,556 | 14/10/2026 | Fuente oficial |
 | Textos de partida y subpartida | 8,183 fracciones | 29/12/2025 | Texto de la ley, extraído de su PDF |
 | Listado de cuotas compensatorias | 167 | 06/01/2026 | Fuente oficial |
 | Detalle de cuotas compensatorias | 155 | 06/01/2026 | Incompleto |
-| IEPS | 3 | Sin fecha | Solo tabaco |
+| Tasas y cuotas de IEPS | 25 | 22/12/2026 | Fuente oficial |
 | Tratados | 13 | Sin fecha | Sin tasas preferenciales |
 | Incoterms | 11 | Sin fecha | Sin validar |
 | Países | 195 | Sin fecha | Sin validar |

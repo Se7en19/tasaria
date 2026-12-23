@@ -6,14 +6,14 @@ const r = liquidar(base);
 // Caso de regresión de CLAUDE.md, con el redondeo de la app.
 assert.deepEqual(
   [r.comercial, r.gastos, r.aduana, r.igi, r.dta, r.iva, r.prv, r.total].map(pesos),
-  ['$491,482.50', '$31,041.00', '$522,523.50', '$182,883.23', '$4,181.00', '$113,534.04', '$696.00', '$301,294.00'],
+  ['$491,482.50', '$31,041.00', '$522,523.50', '$182,883.23', '$4,180.00', '$113,533.88', '$696.00', '$301,293.00'],
 );
 assert.deepEqual(r.faltan, ['cuota compensatoria', 'IEPS']);
 // Con 0 confirmado el importe es el mismo, pero ya no falta nada.
 const completo = liquidar({ ...base, cuota: 0n, ieps: 0n });
-assert.deepEqual([pesos(completo.total), completo.faltan], ['$301,294.00', []]);
+assert.deepEqual([pesos(completo.total), completo.faltan], ['$301,293.00', []]);
 // La cuota entra a la base del IVA: 1000 + 160.
-assert.equal(pesos(liquidar({ ...base, cuota: numero('1,000'), ieps: 0n }).total), '$302,454.00');
+assert.equal(pesos(liquidar({ ...base, cuota: numero('1,000'), ieps: 0n }).total), '$302,453.00');
 // DTA mínimo.
 assert.equal(pesos(liquidar({ ...base, cantidad: numero('1') }).dta), '$462.00');
 assert.equal(liquidar({ ...base, tc: null }), null);

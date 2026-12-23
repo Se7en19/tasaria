@@ -166,6 +166,15 @@ fn captura() {
             }
             e.guarda(&carpeta, &format!("{pagina}-{sufijo}"));
         }
+        // IEPS con tasa y cuota.
+        let op = e.v.global::<Op>();
+        op.set_captura_cuota("0".into());
+        op.set_bien(6);
+        op.set_cantidad_ieps("20000".into());
+        op.invoke_calcular();
+        op.set_activo(6);
+        e.v.global::<Nav>().invoke_ir(2);
+        e.guarda(&carpeta, &format!("ieps-{sufijo}"));
         // Lo capturado no se guarda: se limpia para la siguiente vuelta.
         e.v.global::<Op>().invoke_nueva();
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));

@@ -119,7 +119,7 @@ footer {{ color: #63676f; font-size: 12px; margin-top: 32px; }}
 {filas}</table>
 <div class="total"><span>{}</span><span>{total}</span></div>
 <p>{}</p>
-<footer>Tarifa con corte 20/04/2026. Cuotas compensatorias del 06/01/2026.<br>{AVISO}<br>Hecho con Tasaria.</footer>
+<footer>Tarifa con corte 14/10/2026. Cuotas compensatorias del 06/01/2026.<br>{AVISO}<br>Hecho con Tasaria.</footer>
 </html>
 "#,
         l.total.titulo,

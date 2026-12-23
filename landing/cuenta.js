@@ -28,7 +28,7 @@ export function liquidar({ cantidad, precio, tc, cuota, ieps }) {
   const gastos = GASTOS_USD * tc * 10n ** 12n;
   const aduana = comercial + gastos;
   const igi = (aduana * IGI) / 100n;
-  const ochoAlMillar = ((aduana * 8n) / 1000n + U - 1n) / U;
+  const ochoAlMillar = ((aduana * 8n) / 1000n + U / 2n - 1n) / U; // hasta 50 centavos baja (LFD art. 6o.)
   const dta = (ochoAlMillar > DTA_MINIMO ? ochoAlMillar : DTA_MINIMO) * U;
   const c = cuota == null ? null : cuota * 10n ** 12n;
   const i = ieps == null ? null : ieps * 10n ** 12n;

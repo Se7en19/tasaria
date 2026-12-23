@@ -31,10 +31,10 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - No poner datos reales de clientes en el repositorio, ni en pruebas o capturas.
 
 ## Contenido
-- `datos/ligie.json`: 11,556 registros con NICO, 8,183 fracciones únicas. Corte 20/04/2026.
+- `datos/ligie.json`: 11,556 registros con NICO, 8,183 fracciones únicas. Corte 14/10/2026. `uv run herramientas/revisar_tarifa.py` lo compara con el Excel de la SNICE.
 - `datos/cuotas-compensatorias.json`: 155 fracciones. Corte 06/01/2026.
 - `datos/descripciones.json`: textos de partida y niveles superiores de cada fracción. Ley con última reforma 29/12/2025.
-- `datos/ieps.json`: solo 3 fracciones de tabaco.
+- `datos/ieps.json`: 25 bienes gravados con tasa y cuotas de 2026 y 2027, tomados de la LIEPS y del Acuerdo 189/2026. La persona elige el bien: la fracción no basta. Cada diciembre hay cuotas nuevas.
 - `datos/cuotas-listado.json`: 167 fracciones del listado oficial de la SE (06/01/2026). Lo genera `herramientas/extraer_listado_cuotas.py`.
 - `datos/{incoterms,paises,tratados,aduanas}.json`: curados a mano, sin validar por un experto.
 - `datos/fuentes/`: documentos oficiales originales.
@@ -55,7 +55,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - 9 fracciones con cuota compensatoria no existen en el catálogo LIGIE. Falta revisar la causa.
 - EUR, CAD, JPY y MXN usan factores fijos en el código. Pueden estar desactualizados.
 - IVA fijo de 16 %. PRV + CNT fijo de $696, sin fuente citada.
-- El DTA de $462 corresponde a 2026. Hay que revisarlo para 2027.
+- El DTA de $462 corresponde a 2026 ($461.61 ajustado). La cuota de 2027 sale en el Anexo 4 de la RMF 2027: agrégala a `src/calculo.rs` cuando se publique.
 - Las claves de aduana no están incluidas.
 
 ## Cálculo en la app
@@ -71,8 +71,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Releases:** `CHANGELOG.md`, etiqueta `vx.y.z` y `herramientas/lanzar.sh`. Los pasos están en "Versiones" del README. Nunca reemplaces los archivos de un release publicado: sube la versión.
 - La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
 
-## Caso de regresión (reproduce la web, no es un cálculo validado)
+## Caso de regresión (no es un cálculo validado)
 7304.19.01, China, FOB, 1000 × 28.50 USD, incrementables 1500 + 220 + 80 USD, TC 17.2450:
-valor en aduana 522,523.50; IGI 35 % 182,883.22; DTA 4,181; IVA 113,534.04; PRV + CNT 696; total 301,294 **sin** cuota compensatoria.
+valor en aduana 522,523.50; IGI 35 % 182,883.22; DTA 4,180; IVA 113,533.88; PRV + CNT 696; total 301,293 **sin** cuota compensatoria.
+La web daba DTA 4,181 y total 301,294 porque siempre redondeaba hacia arriba. El art. 6o. LFD manda bajar hasta 50 centavos (corregido el 23/12/2026).
 La app muestra IGI 182,883.23: redondea en decimal (522,523.50 × 35 % = 182,883.225). El total es el mismo.
 Un agente aduanal debe aportar casos reales anonimizados para validar el cálculo.

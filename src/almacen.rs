@@ -29,6 +29,8 @@ pub struct Captura {
     pub gastos: [[String; 3]; 3],
     /// Importes escritos a mano: IGI, cuota, IEPS, DTA.
     pub importes: [String; 4],
+    /// Bien que causa IEPS: su clave en `datos/ieps.json` y la cantidad para la cuota.
+    pub ieps: [String; 2],
 }
 
 #[derive(Clone, Default, PartialEq, Debug, Serialize, Deserialize)]

@@ -280,6 +280,13 @@ export component Renglon inherits Rectangle {
     in property <bool> subtotal;
     in property <string> error;
     in-out property <string> captura;
+    // Opcional: una lista y una cantidad que deciden el importe.
+    in property <string> pregunta;
+    in property <[string]> opciones;
+    in-out property <int> opcion;
+    in property <string> unidad;
+    in property <string> error-cantidad;
+    in-out property <string> cantidad;
     callback activado();
     callback capturado();
 
@@ -345,6 +352,25 @@ export component Renglon inherits Rectangle {
             padding-bottom: 8px;
             spacing: 8px;
             if root.dato.detalle != "": Nota { text: root.dato.detalle; color: Tema.texto-2; }
+            if root.pregunta != "": VerticalLayout {
+                spacing: 4px;
+                Etiqueta { text: root.pregunta; }
+                Lista {
+                    nombre: root.pregunta;
+                    model: root.opciones;
+                    current-index <=> root.opcion;
+                    // El importe escrito tendría prioridad sobre lo que se acaba de elegir.
+                    selected => { root.cantidad = ""; root.captura = ""; root.capturado(); }
+                }
+            }
+            if root.unidad != "": Campo {
+                etiqueta: "Cantidad en " + root.unidad;
+                ancho: 180px;
+                numerico: true;
+                error: root.error-cantidad;
+                texto <=> root.cantidad;
+                editado => { root.captura = ""; root.capturado(); }
+            }
             if root.capturable: Campo {
                 etiqueta: "Importe en pesos";
                 ancho: 180px;

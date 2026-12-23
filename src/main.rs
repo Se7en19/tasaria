@@ -113,8 +113,8 @@ pub mod pruebas {
         assert_eq!(linea(&v, 2), "$522,523.50");
         assert_eq!(linea(&v, 3), "$182,883.23");
         assert_eq!(linea(&v, 4), "Falta");
-        assert_eq!(linea(&v, 7), "$113,534.04");
-        assert_eq!((op.get_total_titulo(), op.get_total_importe()), ("Total parcial".into(), "$301,294.00".into()));
+        assert_eq!(linea(&v, 7), "$113,533.88");
+        assert_eq!((op.get_total_titulo(), op.get_total_importe()), ("Total parcial".into(), "$301,293.00".into()));
 
         // Cero en cuota e IEPS completa el total; un importe para otro valor en aduana se descarta.
         op.set_captura_cuota("0".into());
@@ -193,6 +193,36 @@ pub mod pruebas {
         t.invoke_borrar(fila.id);
         aviso.invoke_confirmar();
         assert_eq!(t.get_todas(), "1");
+    }
+
+    /// El bien gravado se guarda, vuelve al abrir y se quita al cambiar de fracción.
+    #[test]
+    fn ieps_se_elige_y_se_guarda() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("ieps");
+        let v = ventana(&c);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+        control(&v, 'n');
+        captura_regresion(&v, || ());
+        let cigarros = op.get_bienes().iter().position(|b| b == "Cigarros").unwrap() as i32;
+        op.set_captura_cuota("0".into());
+        op.set_bien(cigarros);
+        op.invoke_calcular();
+        assert_eq!((linea(&v, 5), op.get_unidad_ieps()), ("Falta".into(), "cigarros".into()));
+        op.set_cantidad_ieps("1000".into());
+        op.invoke_calcular();
+        // 200 % × 709,586.725 + 1,000 × 0.8516
+        assert_eq!((linea(&v, 5), op.get_total_titulo()), ("$1,420,025.05".into(), "Total".into()));
+        op.invoke_guardar();
+        let id = t.get_operaciones().row_data(0).unwrap().id;
+
+        let v = ventana(&c);
+        let op = v.global::<Op>();
+        v.global::<Tablero>().invoke_abrir(id);
+        assert_eq!((op.get_bien(), linea(&v, 5)), (cigarros, "$1,420,025.05".into()));
+        op.invoke_buscar("7204.21.01".into());
+        op.invoke_usar(0);
+        assert_eq!((op.get_bien(), op.get_cantidad_ieps(), linea(&v, 5)), (0, "".into(), "Falta".into()));
     }
 
     /// La pantalla de acceso no deja pasar el teclado a la operación, y se puede usar la app sin cuenta.

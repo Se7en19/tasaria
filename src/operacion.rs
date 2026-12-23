@@ -46,6 +46,13 @@ fn poner_capturas(op: &Op, [igi, cuota, ieps, dta]: [SharedString; 4]) {
     op.set_captura_dta(dta);
 }
 
+/// Lo que depende de la mercancía elegida.
+fn limpiar_mercancia(op: &Op) {
+    poner_capturas(op, Default::default());
+    op.set_bien(0);
+    op.set_cantidad_ieps(SharedString::new());
+}
+
 impl App {
     fn leer_entrada(&self, v: &Ventana) -> Entrada {
         let op = v.global::<Op>();
@@ -99,6 +106,11 @@ impl App {
         op.set_nota_seguro(nota(1));
         op.set_nota_otros(nota(2));
 
+        let bien = usize::try_from(op.get_bien() - 1).ok().and_then(|i| self.catalogo.bienes.get(i)).cloned();
+        let (cantidad_ieps, error) = leer(op.get_cantidad_ieps(), true);
+        op.set_error_cantidad_ieps(error);
+        op.set_unidad_ieps(bien.as_ref().map(|b| b.unidad.as_str()).unwrap_or_default().into());
+
         let capturas = capturas(&op).map(|t| leer(t, false));
         op.set_errores_captura(ModelRc::new(VecModel::from(
             capturas.iter().map(|c| c.1.clone()).collect::<Vec<_>>(),
@@ -115,6 +127,8 @@ impl App {
             incoterm,
             suma,
             gastos: [flete, seguro, otros],
+            bien,
+            cantidad_ieps,
             capturas: capturas.map(|c| c.0),
         }
     }
@@ -198,7 +212,7 @@ impl App {
         op.set_sel(0);
         op.set_abierto_fraccion(!consulta.is_empty());
         if habia {
-            poner_capturas(&op, Default::default());
+            limpiar_mercancia(&op);
             self.mostrar_fraccion(v, None);
             self.calcular(v);
         }
@@ -218,7 +232,7 @@ impl App {
         self.seleccion.borrow_mut().fraccion = Some(i);
         op.set_consulta(self.catalogo.registros[i].fila.fraccion.clone());
         op.set_abierto_fraccion(false);
-        poner_capturas(&op, Default::default());
+        limpiar_mercancia(&op);
         self.mostrar_fraccion(v, Some(i));
         self.calcular(v);
     }
@@ -306,6 +320,14 @@ impl App {
                 gasto(op.get_otros(), op.get_moneda_otros(), op.get_tc_otros()),
             ],
             importes: capturas(&op).map(Into::into),
+            ieps: [
+                usize::try_from(op.get_bien() - 1)
+                    .ok()
+                    .and_then(|i| self.catalogo.bienes.get(i))
+                    .map(|b| b.clave.clone())
+                    .unwrap_or_default(),
+                op.get_cantidad_ieps().into(),
+            ],
         }
     }
 
@@ -333,6 +355,8 @@ impl App {
         op.set_moneda_otros(indice(op.get_monedas(), &otros[1]));
         op.set_tc_otros(otros[2].as_str().into());
         poner_capturas(&op, c.importes.each_ref().map(|t| t.as_str().into()));
+        op.set_bien(self.catalogo.bienes.iter().position(|b| b.clave == c.ieps[0]).map_or(0, |i| i as i32 + 1));
+        op.set_cantidad_ieps(c.ieps[1].as_str().into());
         op.set_abierto_fraccion(false);
         op.set_abierto_pais(false);
         op.set_error_pais(SharedString::new());

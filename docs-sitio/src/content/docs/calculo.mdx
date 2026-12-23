@@ -49,13 +49,23 @@ La cuota depende de la mercancía exacta. Confírmala en el Diario Oficial de la
 
 <Renglon n={6} />
 
-Es el impuesto especial sobre producción y servicios. La app no lo calcula. Si la contribución no aplica, escribe `0`.
+Es el impuesto especial sobre producción y servicios. Depende del producto, no solo de su fracción: por ejemplo, de los grados de alcohol o de si lleva azúcares. Por eso eliges tú el bien gravado.
+
+1. Abre el renglón 6.
+2. Elige el **bien gravado**.
+3. Si la app pide una cantidad, escríbela en la unidad que indica.
+
+La app aplica la tasa, la cuota por unidad o ambas, con los valores de 2026 y 2027. La base de la tasa suma el valor en aduana, el IGI, la cuota compensatoria y el DTA.
+
+Si la mercancía no causa IEPS o está exenta, escribe `0`. Para gasolinas y diésel, captura el importe: la app no los calcula.
 
 ## 7. DTA
 
 <Renglon n={7} />
 
-Es el derecho de trámite aduanero. La app conoce la cuota mínima de 2026. Con una fecha de otro año, pide el importe. Si la operación está exenta, escribe `0`.
+Es el derecho de trámite aduanero. Es el 8 al millar del valor en aduana, con una cuota mínima. El importe se ajusta a pesos: hasta 50 centavos baja y más de 50 sube.
+
+La app conoce la cuota mínima de 2026. Con fecha de 2027, calcula el renglón solo si el 8 al millar llega a $924, el doble del mínimo de 2026. En los demás casos pide el importe. Si la operación está exenta, escribe `0`.
 
 ## 8. IVA
 
@@ -71,7 +81,7 @@ Son la prevalidación y la contraprestación, con su IVA.
 
 ## Total
 
-El total suma los renglones 4 a 9 y se redondea a pesos. En el ejemplo es **$301,294.00** y dice «Total parcial», porque faltan la cuota compensatoria y el IEPS.
+El total suma los renglones 4 a 9 y se redondea a pesos. En el ejemplo es **$301,293.00** y dice «Total parcial», porque faltan la cuota compensatoria y el IEPS.
 
 ## Importes que escribes
 

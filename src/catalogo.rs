@@ -1,6 +1,6 @@
 //! Catálogos incluidos en el programa y búsqueda de fracciones.
 use crate::Fila;
-use crate::calculo::{CuotaPais, Igi, Mercancia};
+use crate::calculo::{Bien, CuotaPais, Igi, Mercancia};
 use rust_decimal::Decimal;
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
@@ -51,7 +51,7 @@ struct Listado {
 
 #[derive(Deserialize)]
 struct Ieps {
-    fuente: String,
+    bienes: Vec<Bien>,
 }
 
 #[derive(Deserialize)]
@@ -108,7 +108,7 @@ pub struct Catalogo {
     pub tratados: usize,
     cuotas: HashMap<String, CuotaJson>,
     listado: HashSet<String>,
-    ieps: HashMap<String, Ieps>,
+    pub bienes: Vec<Bien>,
 }
 
 fn leer<T: DeserializeOwned>(nombre: &str, texto: &str) -> T {
@@ -238,7 +238,7 @@ impl Catalogo {
                 include_str!("../datos/cuotas-compensatorias.json"),
             ),
             listado: listado.fracciones,
-            ieps: leer("ieps.json", include_str!("../datos/ieps.json")),
+            bienes: leer::<Ieps>("ieps.json", include_str!("../datos/ieps.json")).bienes,
         }
     }
 
@@ -263,7 +263,6 @@ impl Catalogo {
                     },
                 })
             }),
-            ieps: self.ieps.get(clave).map(|i| i.fuente.clone()),
         }
     }
 
@@ -272,10 +271,6 @@ impl Catalogo {
         self.registros
             .iter()
             .position(|r| r.fila.fraccion == fraccion && r.fila.nico == nico)
-    }
-
-    pub fn total_ieps(&self) -> usize {
-        self.ieps.len()
     }
 
     /// Fracciones con cuota en la app, en el listado de la SE, y las que solo están en uno.

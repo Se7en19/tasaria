@@ -2,6 +2,18 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [0.4.0] - 2026-12-23
+
+### Nuevo
+- Cálculo del IEPS. Eliges el bien gravado y la app aplica la tasa, la cuota o ambas, con los valores de 2026 y 2027.
+- DTA de 2027 cuando la cuota mínima no puede influir en el importe.
+
+### Cambios
+- Tarifa con corte 14/10/2026. Cambia una fracción: 9803.00.01 pasa de 10 % a exenta.
+
+### Correcciones
+- El DTA se ajusta a pesos como indica el artículo 6o. de la LFD: hasta 50 centavos baja. Antes siempre subía. En operaciones guardadas, el total puede bajar un peso o poco más.
+
 ## [0.3.0] - 2026-12-23
 
 ### Nuevo

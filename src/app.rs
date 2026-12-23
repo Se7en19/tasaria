@@ -393,6 +393,9 @@ impl App {
         v.global::<Op>().set_incoterms(modelo(
             std::iter::once("Elegir").chain(c.incoterms.iter().map(|(c, _)| c.as_str())).map(SharedString::from),
         ));
+        v.global::<Op>().set_bienes(modelo(
+            std::iter::once("Elegir").chain(c.bienes.iter().map(|b| b.nombre.as_str())).map(SharedString::from),
+        ));
         t.set_incoterms(modelo(c.incoterms.iter().zip(&c.incoterms_detalle).map(
             |((codigo, [flete, seguro, otros]), detalle)| FilaIncoterm {
                 codigo: codigo.as_str().into(),
@@ -411,10 +414,10 @@ impl App {
             revisar,
         };
         t.set_catalogos(modelo([
-            fila("Tarifa LIGIE con NICO", "20/04/2026", c.registros.len(), "Fuente oficial", false),
+            fila("Tarifa LIGIE con NICO", "14/10/2026", c.registros.len(), "Fuente oficial", false),
             fila("Listado de cuotas compensatorias", "06/01/2026", listado, "Fuente oficial", false),
             fila("Detalle de cuotas compensatorias", "06/01/2026", con_cuota, "Incompleto", true),
-            fila("IEPS", "Sin fecha", c.total_ieps(), "Solo tabaco", true),
+            fila("Tasas y cuotas de IEPS", "22/12/2026", c.bienes.len(), "Fuente oficial", false),
             fila("Tratados", "Sin fecha", c.tratados, "Sin tasas preferenciales", true),
             fila("Incoterms", "Sin fecha", c.incoterms.len(), "Sin validar", true),
             fila("Países", "Sin fecha", c.paises.len(), "Sin validar", true),
@@ -422,7 +425,7 @@ impl App {
         ]));
         t.set_pendientes(modelo(
             [
-                "DTA: la app solo tiene la cuota mínima de 2026.".to_string(),
+                "DTA: falta la cuota mínima de 2027.".to_string(),
                 format!("Cuotas: {solo_listado} fracciones del listado de la SE no tienen detalle en la app."),
                 "Tratados: la app no aplica tasas preferenciales.".into(),
                 format!("Cuotas: {solo_app} fracciones de la app no figuran en el listado de la SE."),

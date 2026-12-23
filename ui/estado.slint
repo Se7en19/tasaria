@@ -155,6 +155,12 @@ export global Op {
     in-out property <string> captura-cuota;
     in-out property <string> captura-ieps;
     in-out property <string> captura-dta;
+    // Bien que causa IEPS. El índice 0 es "Elegir".
+    in property <[string]> bienes;
+    in-out property <int> bien;
+    in-out property <string> cantidad-ieps;
+    in property <string> unidad-ieps;
+    in property <string> error-cantidad-ieps;
 
     // Errores de campo y notas
     in property <string> error-fecha;
