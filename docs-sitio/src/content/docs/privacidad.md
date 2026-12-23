@@ -3,7 +3,7 @@ title: Privacidad y archivos
 description: Dónde se guardan tus operaciones, cómo respaldarlas y qué no hace la app con ellas.
 ---
 
-La app no envía tus operaciones a ningún lado y no tiene telemetría. Solo se conecta a internet si usas una [cuenta](/documentacion/cuenta/), que es opcional.
+La app no envía tus operaciones a ningún lado y no tiene telemetría. Solo se conecta a internet si usas una [cuenta](/documentacion/cuenta/), que es opcional. El tratamiento de tus datos está en el [aviso de privacidad](/documentacion/aviso-de-privacidad/).
 
 ## Dónde están
 

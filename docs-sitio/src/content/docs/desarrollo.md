@@ -23,14 +23,17 @@ cargo test --release    # ejecuta las pruebas
 | `datos/` | Catálogos y sus fuentes oficiales |
 | `herramientas/` | Extracción de datos, instalador y sitio local |
 
-## Ejecutable de Windows
+## Paquetes
 
-Se compila desde Linux con [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) y las herramientas de LLVM:
+Los dos se arman desde Linux. El de Windows usa [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild), LLVM y NSIS o Docker:
 
 ```sh
+herramientas/paquete_linux.sh
 rustup target add x86_64-pc-windows-gnu
-CROSS_COMPILE=llvm- cargo zigbuild --release --target x86_64-pc-windows-gnu
+herramientas/instalador_windows.sh
 ```
+
+Para instalar tu copia del código, usa `herramientas/instalar_linux.sh`. Necesita Rust 1.95 o posterior.
 
 ## Capturas y video
 

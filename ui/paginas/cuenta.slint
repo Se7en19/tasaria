@@ -1,34 +1,8 @@
 // Acceso a la cuenta. Composición de "Pro sign in animation" (Floo.design, 21st.dev) con las reglas de DESIGN.md:
 // círculos en línea fina, sin brillo ni color, y sin movimiento continuo.
 import { Tema, Campo, Nota } from "../controles.slint";
-import { Boton, Marca, Divisor } from "../piezas.slint";
+import { Boton, Marca, Divisor, Vinculo } from "../piezas.slint";
 import { Cuenta } from "../estado.slint";
-
-component Vinculo inherits Rectangle {
-    in property <string> texto;
-    callback pulsado();
-    width: rotulo.preferred-width + 8px;
-    height: 24px;
-    border-radius: 6px;
-    border-width: foco.has-focus ? 2px : 0px;
-    border-color: Tema.acento;
-    rotulo := Text {
-        text: root.texto;
-        color: toque.has-hover ? Tema.acento-encima : Tema.acento;
-        font-size: 13px;
-        font-weight: 500;
-    }
-    foco := FocusScope {
-        accessible-role: button;
-        accessible-label: root.texto;
-        accessible-action-default => { root.pulsado(); }
-        key-pressed(e) => {
-            if (e.text == Key.Return || e.text == " ") { root.pulsado(); return accept; }
-            reject
-        }
-        toque := TouchArea { mouse-cursor: pointer; clicked => { root.pulsado(); } }
-    }
-}
 
 export component Acceso inherits Rectangle {
     property <bool> lista;
@@ -143,6 +117,17 @@ export component Acceso inherits Rectangle {
                 accessible-label: Cuenta.error;
             }
 
+            // Aviso de privacidad simplificado: el completo está a un clic.
+            if root.crear: VerticalLayout {
+                Nota { text: "Usamos tu nombre y correo solo para tu cuenta. Al crearla aceptas:"; }
+                HorizontalLayout {
+                    alignment: start;
+                    padding-left: -4px;
+                    Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/terminos/"); } }
+                    Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/aviso-de-privacidad/"); } }
+                }
+            }
+
             Boton {
                 tipo: 1;
                 con-icono: !Cuenta.ocupada;
@@ -165,12 +150,12 @@ export component Acceso inherits Rectangle {
                 alignment: center;
                 spacing: 4px;
                 Text {
-                    text: root.crear || root.recuperar ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?";
+                    text: root.crear || root.recuperar ? "¿Ya tienes cuenta?" : Cuenta.registro ? "¿No tienes cuenta?" : "El registro está cerrado por ahora.";
                     color: Tema.texto-2;
                     font-size: 13px;
                     vertical-alignment: center;
                 }
-                Vinculo {
+                if Cuenta.registro || root.crear || root.recuperar: Vinculo {
                     texto: root.crear || root.recuperar ? "Inicia sesión" : "Crea una";
                     pulsado => { Cuenta.cambiar(root.crear || root.recuperar ? 0 : 1); }
                 }

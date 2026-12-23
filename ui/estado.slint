@@ -78,6 +78,10 @@ export global Aviso {
 export global Cuenta {
     // Falso si esta copia de la app no tiene servidor de cuentas.
     in property <bool> disponible;
+    // Falso mientras no se pueden crear cuentas.
+    in property <bool> registro;
+    // Dirección del sitio, con diagonal al final.
+    in property <string> sitio;
     in-out property <bool> abierta;
     // 0 entrar, 1 crear, 2 recuperar la contraseña.
     in-out property <int> modo;

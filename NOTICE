@@ -6,4 +6,9 @@ Este producto incluye:
 - Las tipografías Inter e IBM Plex Mono, con licencia SIL Open Font License 1.1.
 - Iconos de Lucide (https://lucide.dev), con licencia ISC.
 
+- Bibliotecas de Rust. Sus licencias están en LICENCIAS.txt.
+
+Los términos de uso y el aviso de privacidad siguen la estructura de las plantillas CC0 de General Legal
+(https://github.com/General-Legal/legal-templates), adaptadas a la ley mexicana.
+
 Los documentos oficiales de datos/fuentes pertenecen a sus emisores y no están cubiertos por la licencia de Tasaria.

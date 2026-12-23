@@ -13,8 +13,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - La interfaz va en español de México.
 - **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
+- **Repositorio:** `Se7en19/tasaria` en GitHub, privado.
 - **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
-- **Publicación (23/12/2026, pedida por el usuario):** el sitio y el servidor de cuentas están en AWS Amplify, app `tasaria`, región `us-east-1`, entorno `preview`: https://preview-fsz3--tasaria.amplify.app. `production` no existe todavía. Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
+- **Publicación (23/12/2026, pedida por el usuario):** el sitio y el servidor de cuentas están en AWS Amplify, app `tasaria`, región `us-east-1`, entornos `production` (https://tasaria.amplify.app) y `preview` (https://preview-fsz3--tasaria.amplify.app). Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
 
 ## Por decidir (hablar antes de programar)
 1. Si el repositorio será público. La licencia ya es Apache 2.0 (23/12/2026), con `LICENSE` y `NOTICE`.
@@ -65,7 +66,9 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - Exportar: el CSV neutraliza fórmulas y deja vacío lo desconocido; el HTML escapa el texto. Ningún archivo se sobrescribe.
 - `herramientas/instalador_windows.sh` compila `Tasaria.exe` y arma `Tasaria-Setup-x.y.z.exe` con NSIS (`recursos/instalador/`). No se ha probado en Windows real.
 - La versión x.y.z vive solo en `Cargo.toml`; la app, el instalador y la página la toman de ahí.
-- **Cuenta:** `src/cuenta.rs` y `ui/paginas/cuenta.slint`, contra Better Auth administrado por Amplify (`backend.auth` en `amplify.jsonc`). `recursos/cuenta.json` apunta al entorno `preview`; cada entorno tiene sus propios usuarios. La sesión va en el llavero del sistema. Amplify limita 600 intentos de acceso por minuto y dirección, sin límite por cuenta, y envía hasta 100 correos de cuenta al día. **Pendiente:** aviso de privacidad formal antes de abrir el registro al público.
+- **Cuenta:** `src/cuenta.rs` y `ui/paginas/cuenta.slint`, contra Better Auth administrado por Amplify (`backend.auth` en `amplify.jsonc`). `recursos/cuenta.json` apunta al entorno `production`; cada entorno tiene sus propios usuarios. La sesión va en el llavero del sistema. Amplify limita 600 intentos de acceso por minuto y dirección, sin límite por cuenta, y envía hasta 100 correos de cuenta al día. **Registro cerrado** (decisión del usuario, 23/12/2026) hasta publicar identidad, domicilio y correo del responsable, que exige el art. 15 de la LFPDPPP. Para abrirlo: completa `aviso-de-privacidad.md`, su nota y la de `cuenta.md`; agrega la identidad y el domicilio al aviso simplificado de `ui/paginas/cuenta.slint` (art. 16); quita `disableSignUp`; pon `"registro": true` y publica una versión.
+- **Legal:** `terminos.md` y `aviso-de-privacidad.md` adaptan las plantillas CC0 de General Legal a la LFPDPPP (DOF 20/03/2025, reforma 14/11/2025) y a la LFPC (art. 90: no admite tribunales extranjeros, renuncia de derechos ni excluir toda la responsabilidad civil). **Pendiente:** que los revise un abogado mexicano. Si cambia qué datos se tratan, actualiza el aviso.
+- **Releases:** `CHANGELOG.md`, etiqueta `vx.y.z` y `herramientas/lanzar.sh`. Los pasos están en "Versiones" del README. Nunca reemplaces los archivos de un release publicado: sube la versión.
 - La app no aplica tasas preferenciales ni estímulo fronterizo de IVA. La persona puede capturar el IGI.
 
 ## Caso de regresión (reproduce la web, no es un cálculo validado)

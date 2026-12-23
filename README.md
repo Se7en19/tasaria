@@ -28,11 +28,9 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 
 ## Instalar
 
-**Linux.** Necesitas Rust 1.95 o posterior. El script agrega Tasaria al menú de aplicaciones y no usa `sudo`.
+Los paquetes están en [Releases](https://github.com/Se7en19/tasaria/releases), con `SHA256SUMS` para comprobarlos.
 
-```sh
-herramientas/instalar_linux.sh
-```
+**Linux.** Descomprime `tasaria-x.y.z-linux-x86_64.tar.gz` y ejecuta `instalar.sh`. Agrega Tasaria al menú de aplicaciones y no usa `sudo`. Para compilar tu copia del código, usa `herramientas/instalar_linux.sh` con Rust 1.95 o posterior.
 
 **Windows.** Abre `Tasaria-Setup-x.y.z.exe`. Instala Tasaria solo para tu usuario y no pide permisos de administrador. No tiene firma digital y falta probarlo en un equipo con Windows.
 
@@ -40,7 +38,16 @@ herramientas/instalar_linux.sh
 
 ## Versiones
 
-Tasaria usa números `x.y.z`: `x` cambia si algo deja de ser compatible, `y` si hay funciones nuevas y `z` si solo hay correcciones. El número se cambia en `Cargo.toml`; la app, el instalador y la página lo toman de ahí.
+Tasaria usa números `x.y.z`: `x` cambia si algo deja de ser compatible, `y` si hay funciones nuevas y `z` si solo hay correcciones. El número se cambia en `Cargo.toml`; la app, los paquetes y la página lo toman de ahí.
+
+Para publicar una versión:
+
+1. Cambia `version` en `Cargo.toml` y agrega su sección a [CHANGELOG.md](CHANGELOG.md).
+2. Si cambiaron las dependencias, corre `herramientas/licencias.sh`.
+3. Corre las pruebas, `herramientas/paquete_linux.sh` y `herramientas/instalador_windows.sh`.
+4. Haz commit y push a `main`.
+5. Corre `herramientas/lanzar.sh`. Crea la etiqueta y el release con las notas, los paquetes y sus sumas.
+6. Publica el sitio con `herramientas/publicar.sh`.
 
 ## Desarrollar
 
@@ -63,9 +70,8 @@ herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con f
 ### Compilar los ejecutables
 
 ```sh
-# Linux. La opción quita la ruta de tu carpeta personal del programa.
-RUSTFLAGS="--remap-path-prefix=$HOME=/build" cargo build --release --target-dir target/dist
-install -D target/dist/release/tasaria dist/linux/tasaria
+# Linux
+herramientas/paquete_linux.sh
 
 # Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig, LLVM y NSIS o Docker.
 rustup target add x86_64-pc-windows-gnu
@@ -74,7 +80,7 @@ herramientas/instalador_windows.sh
 
 ### Servidor de cuentas
 
-`amplify.jsonc` define el inicio de sesión y `recursos/cuenta.json` guarda su dirección pública y su clave publicable, que no es secreta. Con `"servidor": ""`, la app se compila sin cuentas.
+`amplify.jsonc` define el inicio de sesión y `recursos/cuenta.json` guarda su dirección pública y su clave publicable, que no es secreta. Con `"servidor": ""`, la app se compila sin cuentas. `"registro": false` y `disableSignUp` cierran el alta de cuentas nuevas.
 
 Para probar el ciclo completo de una cuenta, levanta un servidor local con `aws amplifygen3 local run` y ejecuta:
 
@@ -118,4 +124,4 @@ La letra es Inter. IBM Plex Mono se usa solo para claves. Las reglas completas e
 
 ## Licencias
 
-El código de Tasaria tiene licencia [Apache 2.0](LICENSE), que excluye garantía y responsabilidad. Los créditos de terceros están en [NOTICE](NOTICE). La app usa Slint con su licencia gratuita, que pide mostrar su crédito. Inter e IBM Plex Mono tienen licencia OFL, y los iconos Lucide, licencia ISC.
+El código de Tasaria tiene licencia [Apache 2.0](LICENSE), que excluye garantía y responsabilidad. Los créditos de terceros están en [NOTICE](NOTICE) y sus textos en [LICENCIAS.txt](recursos/LICENCIAS.txt). El uso de la app y del sitio sigue los [términos de uso](docs-sitio/src/content/docs/terminos.md) y el [aviso de privacidad](docs-sitio/src/content/docs/aviso-de-privacidad.md). La app usa Slint con su licencia gratuita, que pide mostrar su crédito. Inter e IBM Plex Mono tienen licencia OFL, y los iconos Lucide, licencia ISC.

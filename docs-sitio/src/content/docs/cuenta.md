@@ -5,9 +5,13 @@ description: Crea una cuenta opcional en Tasaria, inicia sesión, cambia tu cont
 
 La cuenta es opcional. Tasaria calcula, guarda y exporta igual sin ella, y tus operaciones nunca salen de tu equipo.
 
+:::note
+El registro está cerrado por ahora. Se abrirá cuando el [aviso de privacidad](/documentacion/aviso-de-privacidad/) esté completo.
+:::
+
 ## Crear una cuenta
 
-1. Abre **Ajustes** y selecciona **Iniciar sesión**. La pantalla también aparece la primera vez que abres la app.
+1. Abre **Ajustes** y selecciona **Iniciar sesión**. Con el registro abierto, la pantalla también aparece la primera vez que abres la app.
 2. Selecciona **Crea una**.
 3. Escribe tu nombre, tu correo y una contraseña de 12 caracteres o más.
 4. Abre el vínculo que recibes por correo.

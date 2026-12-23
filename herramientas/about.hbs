@@ -1,0 +1,15 @@
+LICENCIAS DE TERCEROS
+
+Tasaria incluye los componentes de esta lista. Cada uno conserva su licencia y sus autores.
+{{#each licenses}}
+
+================================================================================
+{{{name}}} ({{{id}}})
+
+Se aplica a:
+{{#each used_by}}
+- {{{crate.name}}} {{{crate.version}}} {{{crate.repository}}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

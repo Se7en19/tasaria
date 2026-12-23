@@ -1,12 +1,21 @@
 #!/bin/sh
-# Instala Tasaria para la persona actual, sin sudo. Uso: herramientas/instalar_linux.sh
+# Instala Tasaria para la persona actual, sin sudo.
+# En el paquete descargado usa el programa incluido. En el código fuente lo compila.
 set -eu
-cd "$(dirname "$0")/.."
-cargo build --release
+cd "$(dirname "$0")"
+if [ -f tasaria ]; then
+    programa=tasaria
+    icono=tasaria.svg
+else
+    cd ..
+    cargo build --release
+    programa=target/release/tasaria
+    icono=docs/marca/icono-app.svg
+fi
 bin="$HOME/.local/bin"
 datos="${XDG_DATA_HOME:-$HOME/.local/share}"
-install -Dm755 target/release/tasaria "$bin/tasaria"
-install -Dm644 docs/marca/icono-app.svg "$datos/icons/hicolor/scalable/apps/tasaria.svg"
+install -Dm755 "$programa" "$bin/tasaria"
+install -Dm644 "$icono" "$datos/icons/hicolor/scalable/apps/tasaria.svg"
 mkdir -p "$datos/applications"
 cat > "$datos/applications/tasaria.desktop" <<FIN
 [Desktop Entry]

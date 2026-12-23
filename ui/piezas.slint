@@ -381,3 +381,30 @@ export component Marca inherits Rectangle {
     Rectangle { x: root.lado * 0.23; y: root.lado * 0.335; width: root.lado * 0.54; height: root.lado * 0.11; background: Tema.sobre-tinta; }
     Rectangle { x: root.lado * 0.445; y: root.lado * 0.44; width: root.lado * 0.11; height: root.lado * 0.33; background: Tema.sobre-tinta; }
 }
+
+// Texto que se pulsa, para acciones menores.
+export component Vinculo inherits Rectangle {
+    in property <string> texto;
+    callback pulsado();
+    width: rotulo.preferred-width + 8px;
+    height: 24px;
+    border-radius: 6px;
+    border-width: foco.has-focus ? 2px : 0px;
+    border-color: Tema.acento;
+    rotulo := Text {
+        text: root.texto;
+        color: toque.has-hover ? Tema.acento-encima : Tema.acento;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    foco := FocusScope {
+        accessible-role: button;
+        accessible-label: root.texto;
+        accessible-action-default => { root.pulsado(); }
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") { root.pulsado(); return accept; }
+            reject
+        }
+        toque := TouchArea { mouse-cursor: pointer; clicked => { root.pulsado(); } }
+    }
+}

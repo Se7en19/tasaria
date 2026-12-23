@@ -141,6 +141,7 @@ fn captura() {
     let escala: f32 = std::env::var("TASARIA_ESCALA").ok().and_then(|e| e.parse().ok()).unwrap_or(1.0);
     let real = |n: u32| (n as f32 * escala) as u32;
     let mut e = Estudio::nuevo(real(1280), real(800), escala);
+    e.v.global::<Cuenta>().set_sitio("https://ejemplo.mx/".into());
     e.v.global::<Nav>().invoke_ir(0);
     e.guarda(&carpeta, "inicio-vacio");
     e.ejemplos();
@@ -182,6 +183,7 @@ fn captura() {
     // Con sesión abierta, y el formulario más alto con todos sus errores.
     let c = e.v.global::<Cuenta>();
     c.set_disponible(true);
+    c.set_registro(true);
     c.set_activa(true);
     c.set_de_nombre("Ana Prueba".into());
     c.set_de_correo("ana@prueba.mx".into());

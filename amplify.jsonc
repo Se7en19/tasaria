@@ -12,6 +12,9 @@
       "emailAndPassword": {
         "enabled": true,
         "requireEmailVerification": true,
+        // Cerrado hasta publicar identidad, domicilio y contacto en el aviso de privacidad.
+        // Para abrirlo: quita esta línea y pon "registro": true en recursos/cuenta.json.
+        "disableSignUp": true,
         "minPasswordLength": 12
       },
       // Pide confirmar por correo.

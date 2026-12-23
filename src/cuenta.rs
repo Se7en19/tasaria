@@ -20,8 +20,10 @@ const MAXIMO: usize = 128;
 pub struct Servidor {
     servidor: String,
     clave: String,
-    /// A dónde lleva la página de contraseña al terminar.
-    sitio: String,
+    /// El sitio: páginas legales y destino al terminar de cambiar la contraseña.
+    pub sitio: String,
+    /// Si se pueden crear cuentas. Debe coincidir con `disableSignUp` en amplify.jsonc.
+    pub registro: bool,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -47,6 +49,7 @@ impl Falla {
                 "EMAIL_NOT_VERIFIED" => "Falta confirmar tu correo. Abre el vínculo que te enviamos.",
                 "INVALID_EMAIL" | "VALIDATION_ERROR" => "Revisa el correo: el servidor no lo acepta.",
                 "PASSWORD_COMPROMISED" => "Esa contraseña apareció en una filtración. Usa otra.",
+                "EMAIL_PASSWORD_SIGN_UP_DISABLED" => "El registro está cerrado por ahora. Puedes seguir sin cuenta.",
                 "429" => "Demasiados intentos. Espera un minuto.",
                 _ => "El servidor de cuentas no pudo responder. Inténtalo más tarde.",
             },
@@ -85,10 +88,13 @@ fn revisar(modo: i32, nombre: &str, correo: &str, contrasena: &str) -> [&'static
 }
 
 impl Servidor {
+    pub fn incluido() -> Self {
+        serde_json::from_str(include_str!("../recursos/cuenta.json")).expect("cuenta.json es válido")
+    }
+
     /// Sin dirección, la app no ofrece cuentas.
-    pub fn incluido() -> Option<Self> {
-        let s: Self = serde_json::from_str(include_str!("../recursos/cuenta.json")).expect("cuenta.json es válido");
-        (!s.servidor.is_empty()).then_some(s)
+    pub fn disponible(&self) -> bool {
+        !self.servidor.is_empty()
     }
 
     fn pedir(&self, metodo: &str, ruta: &str, cuerpo: Option<Value>, cookie: Option<&str>) -> Result<Respuesta, Falla> {
@@ -231,7 +237,9 @@ pub fn conectar(v: &Ventana, servidor: Servidor, bienvenida: bool) {
     let abierta = Abierta::default();
     let c = v.global::<Cuenta>();
     c.set_disponible(true);
-    c.set_abierta(bienvenida);
+    c.set_registro(servidor.registro);
+    // Sin registro, casi nadie tiene con qué entrar: no se interrumpe el arranque.
+    c.set_abierta(bienvenida && servidor.registro);
 
     // La sesión guardada se muestra de inmediato y se confirma después. Sin conexión, sigue abierta.
     let (s, a) = (servidor.clone(), abierta.clone());
@@ -406,7 +414,7 @@ mod pruebas {
         let (Ok(servidor), Ok(correos)) = (std::env::var("TASARIA_PRUEBA_CUENTA"), std::env::var("TASARIA_PRUEBA_CORREO")) else {
             return;
         };
-        let s = Servidor { sitio: servidor.clone(), servidor, clave: "hpk_v1.local".into() };
+        let s = Servidor { sitio: servidor.clone(), servidor, clave: "hpk_v1.local".into(), registro: true };
         let correo = format!("prueba{}@tasaria.mx", std::process::id());
         let clave = "una clave larga 1";
         let rechazo = |c: &str| Some(Falla::Rechazo(c.into()));
@@ -446,7 +454,7 @@ mod pruebas {
     fn servidor_publicado() {
         let Ok(datos) = std::env::var("TASARIA_PRUEBA_REAL") else { return };
         let (correo, clave) = datos.split_once(' ').unwrap();
-        let s = Servidor::incluido().unwrap();
+        let s = Servidor::incluido();
         assert_eq!(s.entrar(correo, "no es la clave").err(), Some(Falla::Rechazo("INVALID_EMAIL_OR_PASSWORD".into())));
         let sesion = s.entrar(correo, clave).unwrap();
         assert_eq!(s.vigente(&sesion).unwrap().unwrap().correo, correo);

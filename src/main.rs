@@ -30,7 +30,9 @@ fn main() -> Result<(), slint::PlatformError> {
     // Con el archivo dañado no se sabe si ya la vio: no estorba.
     let bienvenida = almacen.1.is_none() && !almacen.0.datos.bienvenida;
     app::conectar(&ventana, Catalogo::cargar(), almacen, dirs::download_dir().unwrap_or(casa));
-    if let Some(servidor) = cuenta::Servidor::incluido() {
+    let servidor = cuenta::Servidor::incluido();
+    ventana.global::<Cuenta>().set_sitio(servidor.sitio.as_str().into());
+    if servidor.disponible() {
         cuenta::conectar(&ventana, servidor, bienvenida);
     }
     ventana.run()

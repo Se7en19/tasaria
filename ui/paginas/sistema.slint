@@ -1,7 +1,7 @@
 // Sistema: estado de los datos y ajustes.
 import { ScrollView, AboutSlint } from "std-widgets.slint";
 import { Tema, Nota } from "../controles.slint";
-import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca } from "../piezas.slint";
+import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo } from "../piezas.slint";
 import { Tablero, Cuenta } from "../estado.slint";
 
 export component Datos inherits Rectangle {
@@ -126,7 +126,7 @@ export component Ajustes inherits Rectangle {
                     VerticalLayout {
                         Ajuste {
                             nombre: Cuenta.activa ? Cuenta.de-nombre : "Sin cuenta";
-                            detalle: Cuenta.activa ? Cuenta.de-correo : "La app funciona igual sin ella.";
+                            detalle: Cuenta.activa ? Cuenta.de-correo : (Cuenta.registro ? "La app funciona igual sin ella." : "El registro está cerrado por ahora. La app funciona igual.");
                             if !Cuenta.activa: Boton {
                                 texto: "Iniciar sesión";
                                 pulsado => { Cuenta.cambiar(0); Cuenta.abierta = true; }
@@ -192,6 +192,14 @@ export component Ajustes inherits Rectangle {
                             wrap: word-wrap;
                         }
                         Nota { text: "Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC."; }
+                        if Cuenta.sitio != "": HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            padding-left: -4px;
+                            Vinculo { texto: "Términos de uso"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/terminos/"); } }
+                            Vinculo { texto: "Aviso de privacidad"; pulsado => { Platform.open-url(Cuenta.sitio + "documentacion/aviso-de-privacidad/"); } }
+                            Vinculo { texto: "Licencias"; pulsado => { Platform.open-url(Cuenta.sitio + "licencias.txt"); } }
+                        }
                         HorizontalLayout {
                             alignment: start;
                             AboutSlint { width: 112px; height: 90px; }

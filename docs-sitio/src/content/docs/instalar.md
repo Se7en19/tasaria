@@ -1,6 +1,6 @@
 ---
 title: Instalar
-description: Instala Tasaria en Windows con su instalador, o en Linux con un script.
+description: Instala Tasaria en Windows o en Linux con el paquete de cada sistema.
 head:
   - tag: title
     content: "Instalar Tasaria en Linux y Windows | Tasaria"
@@ -10,13 +10,15 @@ La versión actual está en la [página de descargas](/#descargar).
 
 ## Linux
 
-Necesitas [Rust](https://www.rust-lang.org/tools/install) 1.95 o posterior.
+1. Descarga `tasaria-x.y.z-linux-x86_64.tar.gz` desde la [página de Tasaria](/#descargar).
+2. Descomprímelo y ejecuta su instalador:
 
 ```sh
-herramientas/instalar_linux.sh
+tar -xzf tasaria-x.y.z-linux-x86_64.tar.gz
+tasaria-x.y.z/instalar.sh
 ```
 
-El script compila la app y la agrega a tu menú de aplicaciones. No pide `sudo` y solo escribe en tu carpeta personal:
+El instalador agrega la app a tu menú de aplicaciones. No pide `sudo` y solo escribe en tu carpeta personal:
 
 | Archivo | Ubicación |
 |---|---|
@@ -24,7 +26,7 @@ El script compila la app y la agrega a tu menú de aplicaciones. No pide `sudo` 
 | Acceso del menú | `~/.local/share/applications/tasaria.desktop` |
 | Icono | `~/.local/share/icons/hicolor/scalable/apps/tasaria.svg` |
 
-Para desinstalarla, borra esos tres archivos. Tus operaciones están en [otra carpeta](/documentacion/privacidad/) y no se borran.
+Para actualizar, repite los pasos con la versión nueva. Para desinstalarla, borra esos tres archivos. Tus operaciones están en [otra carpeta](/documentacion/privacidad/) y no se borran.
 
 ## Windows
 

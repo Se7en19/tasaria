@@ -25,4 +25,4 @@ Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia
 
 ## Responsabilidad
 
-Tasaria se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.
+Tasaria se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar. Consulta los [términos de uso](/documentacion/terminos/).
