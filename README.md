@@ -11,7 +11,7 @@
   <img src="landing/capturas/calculo-claro.webp" alt="Una operación en Tasaria con su liquidación de nueve renglones">
 </picture>
 
-Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría ni cuentas.
+Tasaria es una app de escritorio para agentes aduanales, importadores y estudiantes. Calcula IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación, y muestra la operación y la fuente de cada renglón. Tus operaciones se guardan cifradas en un archivo de tu equipo y no se envían a ningún servidor. No hay telemetría ni cuentas.
 
 > [!WARNING]
 > Es una herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad, y se entrega sin garantía. Ningún agente aduanal ha validado el cálculo todavía.

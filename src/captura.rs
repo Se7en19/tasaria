@@ -1,9 +1,9 @@
 //! Capturas de la app sin abrir ventana: TASARIA_CAPTURA=carpeta cargo test --release captura
 //!
 //! Los datos son de ejemplo y viven en una carpeta temporal.
-use crate::almacen::{Almacen, pruebas::Carpeta};
+use crate::almacen::pruebas::{Carpeta, abrir};
 use crate::pruebas::{captura_regresion, escribe};
-use crate::{Aviso, Catalogo, Nav, Op, Tablero, Tema, Ventana, app};
+use crate::{Aviso, Catalogo, Nav, Op, Seguro, Tablero, Tema, Ventana, app};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model, Rgb8Pixel};
@@ -36,7 +36,7 @@ impl Estudio {
         slint::platform::set_platform(Box::new(Memoria(ventana.clone(), reloj.clone()))).unwrap();
         let datos = Carpeta::nueva("captura");
         let v = Ventana::new().unwrap();
-        app::conectar(&v, Catalogo::cargar(), Almacen::abrir(datos.0.join("operaciones.json")), datos.0.clone());
+        app::conectar(&v, Catalogo::cargar(), abrir(datos.0.join("operaciones.json")), datos.0.clone());
         let t = v.global::<Tablero>();
         t.set_ruta_datos("~/.local/share/tasaria/operaciones.json".into());
         t.set_carpeta_exportar("~/Descargas".into());
@@ -204,6 +204,11 @@ fn captura() {
             e.guarda(&carpeta, &format!("ajustes-{seccion}-{sufijo}"));
         }
         e.v.global::<Nav>().set_ajustes(false);
+        for (nombre, modo) in [("crear", 1), ("abrir", 2), ("codigo", 5), ("contrasena", 6)] {
+            seguridad(&e, modo);
+            e.guarda(&carpeta, &format!("seguridad-{nombre}-{sufijo}"));
+        }
+        seguridad(&e, 0);
         // Los otros temas de color, en la pantalla con más elementos.
         e.v.global::<Nav>().invoke_ir(1);
         for color in 1..5 {
@@ -235,7 +240,19 @@ fn captura() {
             e.guarda(&carpeta, &format!("ajustes-{seccion}-{sufijo}"));
         }
         e.v.global::<Nav>().set_ajustes(false);
+        // El caso más alto: primera vez en un equipo sin llavero.
+        seguridad(&e, 1);
+        e.v.global::<Seguro>().set_sin_llavero(true);
+        e.guarda(&carpeta, &format!("seguridad-crear-{sufijo}"));
+        seguridad(&e, 0);
     }
+}
+
+fn seguridad(e: &Estudio, modo: i32) {
+    let s = e.v.global::<Seguro>();
+    s.set_codigo("ABCDE-FGHJK-MNPQR-STVWX-YZ0123".into());
+    s.set_sin_llavero(false);
+    s.set_modo(modo);
 }
 
 fn trato(e: &Estudio, pais: &str, tratado: i32) {
@@ -248,7 +265,7 @@ fn trato(e: &Estudio, pais: &str, tratado: i32) {
     op.set_activo(4);
 }
 
-const SECCIONES: [&str; 5] = ["apariencia", "iniciales", "importador", "archivos", "acerca"];
+const SECCIONES: [&str; 6] = ["apariencia", "iniciales", "importador", "archivos", "seguridad", "acerca"];
 
 /// Graba un recorrido: TASARIA_VIDEO=archivo.mp4 cargo test --release video (necesita ffmpeg)
 #[test]

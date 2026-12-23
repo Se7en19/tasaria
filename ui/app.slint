@@ -1,16 +1,17 @@
 // Ventana principal: barra lateral, barra superior, páginas, avisos y diálogo.
 import { Tema, Foco, Linea, Nota } from "controles.slint";
 import { Icono, Boton, Marca, Divisor } from "piezas.slint";
-import { Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado } from "estado.slint";
+import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
 import { Tarifa, Cuotas, Referencias, Favoritas } from "paginas/consulta.slint";
 import { Datos, Ajustes } from "paginas/sistema.slint";
+import { Seguridad } from "paginas/seguridad.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Op, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado }
+export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -183,6 +184,8 @@ export component Ventana inherits Window {
                 Aviso.tecla(e);
                 return accept;
             }
+            // Detrás de la pantalla de seguridad no hay atajos.
+            if (Seguro.modo != 0) { return accept; }
             if (e.modifiers.control && !e.modifiers.alt) {
                 if (e.text == "k") { Nav.ir(3); return accept; }
                 if (e.text == "n") { Op.nueva(); return accept; }
@@ -289,6 +292,8 @@ export component Ventana inherits Window {
     if Nav.ajustes: Ajustes {
         cerrar => { Nav.ajustes = false; atajos.focus(); }
     }
+
+    if Seguro.modo != 0: Seguridad { }
 
     // Aviso breve
     Rectangle {

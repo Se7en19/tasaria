@@ -41,4 +41,4 @@ La app crea una carpeta nueva y muestra su ruta. Nunca reemplaza una anterior.
 
 ## Dónde quedan los datos
 
-El RFC, la CURP y los domicilios se guardan con la operación en `operaciones.json`, y en los archivos que generas. No se envían a ningún lado y no están cifrados. Consulta [Privacidad y archivos](/documentacion/privacidad/).
+El RFC, la CURP y los domicilios se guardan con la operación en `operaciones.json`, que va cifrado. Los PDF y el CSV que generas no van cifrados. Nada se envía a ningún lado. Consulta [Privacidad y archivos](/documentacion/privacidad/).

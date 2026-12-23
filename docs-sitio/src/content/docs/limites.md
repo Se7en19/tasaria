@@ -28,6 +28,7 @@ Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia
 - Los catálogos de Incoterms y países.
 - El borrador del pedimento, que ningún agente aduanal ha revisado.
 - Los textos de partida y subpartida extraídos de la ley.
+- El [cifrado](/documentacion/privacidad/#cifrado) de la app, que ningún especialista independiente ha auditado.
 
 ## Responsabilidad
 

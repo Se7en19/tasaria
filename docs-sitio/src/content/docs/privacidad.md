@@ -1,6 +1,6 @@
 ---
 title: Privacidad y archivos
-description: Dónde se guardan tus operaciones, cómo respaldarlas y qué no hace la app con ellas.
+description: Dónde se guardan tus operaciones, cómo se cifran, cómo respaldarlas y qué no hace la app con ellas.
 ---
 
 La app no envía tus operaciones a ningún lado y no tiene telemetría. No se conecta a internet. Los vínculos de **Acerca de** se abren en tu navegador. El sitio tiene su [aviso de privacidad](/documentacion/aviso-de-privacidad/).
@@ -14,25 +14,57 @@ La app no envía tus operaciones a ningún lado y no tiene telemetría. No se co
 
 **Ajustes > Archivos** muestra la ruta exacta y abre la carpeta. El archivo contiene tus operaciones, tus favoritas y tus ajustes. Si llenas el [pedimento](/documentacion/pedimento/) o los datos del importador, también guarda el RFC, la CURP y los domicilios que escribas.
 
-:::caution
-El archivo no está cifrado. En Linux solo tu usuario puede leerlo. Si compartes el equipo o guardas datos de clientes, cifra el disco.
+## Cifrado
+
+Tus datos se guardan cifrados en tu equipo con AES-256-GCM. La llave es al azar y se queda en el llavero de tu sesión: el Administrador de credenciales en Windows o el servicio de llaves en Linux. Por eso Tasaria abre sin preguntar.
+
+La primera vez, la app muestra un **código de recuperación**.
+
+1. Pulsa **Guardar PDF** y elige la carpeta, o pulsa **Copiar**.
+2. Guarda el código fuera de este equipo. Por ejemplo, impreso o en un gestor de contraseñas.
+3. Escribe los últimos 4 caracteres y pulsa **Continuar**.
+
+Usas el código si cambias de equipo, si falla el llavero o si olvidas tu contraseña.
+
+:::danger
+Si pierdes el código y tampoco puedes abrir Tasaria en tu equipo, nadie puede recuperar tus datos. Los autores no tienen una copia.
 :::
+
+### Contraseña
+
+Es opcional. Sirve si otras personas usan tu sesión. Créala en **Ajustes > Seguridad**, con 12 caracteres o más. Entonces la llave sale del llavero y Tasaria pide la contraseña cada vez que abre.
+
+### Código nuevo
+
+Si perdiste el código o alguien lo vio, crea otro en **Ajustes > Seguridad**. El anterior deja de abrir tu archivo, pero todavía abre los respaldos y las copias que hiciste antes.
+
+### Lo que el cifrado no protege
+
+- Los PDF, CSV y HTML que exportas, y la hoja del código.
+- Los respaldos y las copias que hiciste con la versión 1.0.0 o anteriores. Bórralos si ya no los necesitas. Un disco puede conservar restos del archivo anterior.
+- Tu sesión abierta. Otro programa que corra en ella puede pedir la llave.
+- El portapapeles. Si pulsas **Copiar**, el código queda ahí: pégalo y borra el historial.
+- Un equipo con programas dañinos.
+
+Ningún especialista independiente ha auditado este cifrado. Si guardas datos de clientes, cifra también el disco. Lee los [términos](/documentacion/terminos/#cifrado-y-código-de-recuperación).
+
+### Detalles técnicos
+
+Cada vez que guardas, la app usa un nonce nuevo y autentica la cabecera del archivo. El código y la contraseña protegen una copia de la llave con Argon2id (64 MiB, 3 pasadas). La app usa las bibliotecas de [RustCrypto](https://github.com/RustCrypto).
 
 ## Respaldar
 
 En **Ajustes > Archivos**, pulsa **Respaldar**. La app guarda `Respaldo de Tasaria.json` en tu carpeta para exportar, con operaciones, favoritas, valores iniciales y datos del importador.
 
-:::caution
-El respaldo no está cifrado. Guárdalo donde guardarías un expediente.
-:::
+El respaldo va cifrado. Se abre con el código o la contraseña que tenías al hacerlo, así que conserva también ese código.
 
 ## Restaurar
 
 1. En **Ajustes > Archivos**, pulsa **Restaurar**.
-2. Elige el respaldo.
+2. Elige el respaldo. Si es de otro equipo o de otro código, la app pide su código o su contraseña.
 3. Confirma. Las operaciones del respaldo reemplazan a las actuales.
 
-Antes de reemplazar, la app guarda lo que tenías en `Antes de restaurar.json`, junto a `operaciones.json`. Si el archivo no es un respaldo de Tasaria, no cambia nada.
+Antes de reemplazar, la app guarda lo que tenías en `Antes de restaurar.json`, junto a `operaciones.json`. Si el archivo no es un respaldo de Tasaria, no cambia nada. Los respaldos de la versión 1.0.0, sin cifrar, también se pueden restaurar.
 
 ## Borrar todo
 
@@ -48,4 +80,4 @@ TASARIA_DATOS=/ruta/de/pruebas tasaria
 
 ## Si el archivo se daña
 
-Si la app no puede leer el archivo, lo avisa y no lo reemplaza. Muévelo a otra carpeta para empezar de nuevo, o restaura tu respaldo.
+Si la app no puede leer el archivo, lo avisa y no lo reemplaza. Pulsa **Empezar de nuevo**: la app abre vacía y conserva el archivo dañado como `Operaciones sin abrir 1.json`. Después restaura tu respaldo.

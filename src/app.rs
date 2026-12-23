@@ -1,10 +1,10 @@
 //! Une la interfaz con los datos: navegación, avisos, diálogo y listas del tablero.
-use crate::almacen::{Almacen, Captura, Datos, Iniciales, Operacion, leer_respaldo};
+use crate::almacen::{Almacen, Captura, Datos, Falla, Iniciales, Operacion};
 use crate::calculo::{Liquidacion, pesos};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
 use crate::{
-    Aviso, Barra, Fila, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Tablero, Tema, ValorComparado, Ventana,
-    exportar, pedimento,
+    Aviso, Barra, Fila, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Seguro, Tablero, Tema, ValorComparado, Ventana,
+    exportar, pedimento, seguridad::modo,
 };
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -43,6 +43,7 @@ pub enum Accion {
     Borrar(i32),
     BorrarTodo,
     Restaurar,
+    Empezar,
     Salir,
 }
 
@@ -62,6 +63,12 @@ pub struct App {
     pendiente: Cell<Option<Accion>>,
     /// El respaldo leído, mientras se confirma.
     respaldo: RefCell<Option<Datos>>,
+    /// El respaldo de otro equipo, mientras se escribe su código.
+    pub respaldo_cerrado: RefCell<Option<PathBuf>>,
+    /// El código en pantalla, hasta que se confirma.
+    pub codigo: RefCell<zeroize::Zeroizing<String>>,
+    /// La ventana para guardar el PDF del código está abierta.
+    pub guardando: Cell<bool>,
     /// Operaciones por comparar, en el orden en que se marcaron.
     marcadas: RefCell<Vec<i32>>,
     tarifa: Rc<VecModel<Fila>>,
@@ -127,6 +134,7 @@ impl App {
             Accion::Borrar(id) => self.borrar(v, id),
             Accion::BorrarTodo => self.borrar_todo(v),
             Accion::Restaurar => self.restaurar(v),
+            Accion::Empezar => self.empezar_de_nuevo(v),
             Accion::Salir => {
                 let _ = slint::quit_event_loop();
             }
@@ -199,10 +207,15 @@ impl App {
 
     /// Lee el respaldo y pide permiso para cambiar lo guardado.
     pub fn pedir_restaurar(&self, v: &Ventana, ruta: &Path) {
-        let datos = match leer_respaldo(ruta) {
-            Ok(d) => d,
-            Err(e) => return self.avisar(v, &e, true),
-        };
+        let leido = self.almacen.borrow().leer_respaldo(ruta, None);
+        match leido {
+            Ok(d) => self.confirmar_restaurar(v, d),
+            Err(Falla::PideSecreto) => self.pedir_secreto_del_respaldo(v, ruta),
+            Err(Falla::Otra(e)) => self.avisar(v, &e, true),
+        }
+    }
+
+    pub fn confirmar_restaurar(&self, v: &Ventana, datos: Datos) {
         let cuantas = |n: usize| if n == 1 { "1 operación".into() } else { format!("{n} operaciones") };
         let pregunta = format!(
             "El respaldo tiene {}. Reemplaza lo guardado: {}, tus favoritas, los valores iniciales y el importador. Antes se copia lo actual en la carpeta de datos.",
@@ -720,6 +733,9 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         pedimento: RefCell::default(),
         pendiente: Cell::new(None),
         respaldo: RefCell::default(),
+        respaldo_cerrado: RefCell::default(),
+        codigo: RefCell::default(),
+        guardando: Cell::default(),
         marcadas: RefCell::default(),
         tarifa: Rc::default(),
     });
@@ -819,6 +835,33 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         app.preguntar(&v, &titulo, texto, "Borrar todo", Accion::BorrarTodo);
     });
 
+    al!(Seguro, on_aceptar, |app, v| app.aceptar_seguridad(&v));
+    al!(Seguro, on_cancelar, |app, v| app.cancelar_seguridad(&v));
+    al!(Seguro, on_guardar_hoja, |app, v| {
+        let (app, debil) = (app.clone(), v.as_weak());
+        let _ = slint::spawn_local(async move {
+            if app.guardando.replace(true) {
+                return;
+            }
+            let dialogo = rfd::AsyncFileDialog::new()
+                .set_title("Guardar el código de recuperación")
+                .set_directory(app.carpeta())
+                .set_file_name("Código de recuperación de Tasaria.pdf")
+                .add_filter("PDF", &["pdf"]);
+            let elegido = dialogo.save_file().await;
+            app.guardando.set(false);
+            if let (Some(archivo), Some(v)) = (elegido, debil.upgrade()) {
+                v.global::<Seguro>().set_error("".into());
+                app.guardar_hoja(&v, archivo.path());
+            }
+        });
+    });
+    al!(Seguro, on_empezar, |app, v| app.pedir_empezar(&v));
+    al!(Seguro, on_copiado, |app, v| app.avisar(&v, "Código copiado. Pégalo en un lugar seguro.", false));
+    al!(Seguro, on_codigo_nuevo, |app, v| app.pedir_seguridad(&v, modo::CODIGO));
+    al!(Seguro, on_cambiar_contrasena, |app, v| app.pedir_seguridad(&v, modo::CONTRASENA));
+    al!(Seguro, on_quitar_contrasena, |app, v| app.pedir_seguridad(&v, modo::QUITAR));
+
     al!(Aviso, on_cancelar, |app, v| {
         app.pendiente.set(None);
         app.respaldo.take();
@@ -841,28 +884,34 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     });
 
     app.poner_catalogos(v);
-    let (tema, quieto, paleta, letra, pagina) = {
-        let d = &app.almacen.borrow().datos;
-        (d.tema, d.quieto, d.paleta, d.letra, d.iniciales.pagina.clamp(0, 3))
-    };
-    t.set_tema(tema);
-    t.set_quieto(quieto);
-    v.global::<Tema>().set_quieto(quieto);
-    v.global::<Tema>().set_paleta(paleta.clamp(0, 4));
-    v.global::<Tema>().set_talla(letra.clamp(0, 2));
-    if tema != 0 {
-        v.global::<Tema>().invoke_elegir(tema);
-    }
-    app.mostrar_ajustes(v);
-    app.empezar(v);
-    app.refrescar(v);
-    if pagina != 0 {
-        app.ir(v, pagina);
-    }
-    if let Some(e) = error {
-        app.avisar(v, &e, true);
-    }
+    app.cargar(v);
+    app.mostrar_seguridad(v, error);
     app
+}
+
+impl App {
+    /// Pone en pantalla lo guardado: al iniciar, y otra vez cuando se abre con el código.
+    pub fn cargar(&self, v: &Ventana) {
+        let (app, t) = (self, v.global::<Tablero>());
+        let (tema, quieto, paleta, letra, pagina) = {
+            let d = &app.almacen.borrow().datos;
+            (d.tema, d.quieto, d.paleta, d.letra, d.iniciales.pagina.clamp(0, 3))
+        };
+        t.set_tema(tema);
+        t.set_quieto(quieto);
+        v.global::<Tema>().set_quieto(quieto);
+        v.global::<Tema>().set_paleta(paleta.clamp(0, 4));
+        v.global::<Tema>().set_talla(letra.clamp(0, 2));
+        if tema != 0 {
+            v.global::<Tema>().invoke_elegir(tema);
+        }
+        app.mostrar_ajustes(v);
+        app.empezar(v);
+        app.refrescar(v);
+        if pagina != 0 {
+            app.ir(v, pagina);
+        }
+    }
 }
 
 /// Abre una carpeta en el administrador de archivos del sistema.

@@ -3,7 +3,7 @@ title: Ajustes
 description: Cambia el tema, el color y el tamaño del texto, guarda valores iniciales y respalda tus operaciones.
 ---
 
-Abre **Ajustes** al final de la barra lateral. Aparece una ventana con cinco secciones. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
+Abre **Ajustes** al final de la barra lateral. Aparece una ventana con seis secciones. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
 
 ## Apariencia
 
@@ -18,7 +18,7 @@ Elige la página que aparece al abrir la app. También puedes elegir la moneda d
 
 ## Importador
 
-Escribe una vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La app los pone en el [pedimento](/documentacion/pedimento/) de cada operación nueva. Se guardan solo en tu equipo, sin cifrar.
+Escribe una vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La app los pone en el [pedimento](/documentacion/pedimento/) de cada operación nueva. Se guardan cifrados en tu equipo.
 
 ## Archivos
 
@@ -27,6 +27,13 @@ Escribe una vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La app l
 - **Exportar CSV** crea [una hoja de cálculo](/documentacion/exportar/#hoja-de-cálculo) con todas las operaciones.
 - **Respaldar** y **Restaurar** guardan y recuperan [tus datos](/documentacion/privacidad/#respaldar).
 - **Borrar todo** elimina las operaciones guardadas. Pide confirmación.
+
+## Seguridad
+
+- **Código de recuperación:** crea otro si lo perdiste o si alguien lo vio.
+- **Contraseña al abrir:** es opcional. Puedes crearla, cambiarla o quitarla.
+
+Consulta [cómo se cifran tus datos](/documentacion/privacidad/#cifrado).
 
 ## Acerca de
 

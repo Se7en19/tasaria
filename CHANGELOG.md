@@ -2,6 +2,21 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [1.1.0] - 2026-12-23
+
+### Nuevo
+- Tus datos se guardan cifrados en tu equipo con AES-256-GCM. La llave queda en el llavero de tu sesión y Tasaria abre sin preguntar.
+- Código de recuperación, para cambiar de equipo o si falla el llavero. Se muestra una vez y se guarda en PDF, en la carpeta que elijas.
+- Ajustes > Seguridad: código nuevo y contraseña opcional al abrir.
+- «Empezar de nuevo» cuando el archivo no se puede abrir. Lo aparta sin borrarlo.
+
+### Cambios
+- La primera vez que abres esta versión, cifra lo que ya tenías después de que guardas el código. La versión 1.0.0 no abre el archivo cifrado.
+- Los respaldos van cifrados. Los de la 1.0.0 se pueden restaurar; bórralos si ya no los necesitas, porque no están cifrados.
+- Términos de uso 2.1 y aviso de privacidad 2.1, con los límites del cifrado.
+
+Ningún especialista independiente ha auditado el cifrado. Los PDF, CSV y HTML que exportas no van cifrados.
+
 ## [1.0.0] - 2026-12-23
 
 ### Nuevo

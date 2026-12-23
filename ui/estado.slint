@@ -96,7 +96,7 @@ export global Nav {
     // 6 Favoritas, 7 Datos. Con 8 se abre la ventana de Ajustes sobre la página actual.
     in-out property <int> pagina;
     in-out property <bool> ajustes;
-    // 0 Apariencia, 1 Valores iniciales, 2 Importador, 3 Archivos, 4 Acerca de.
+    // 0 Apariencia, 1 Valores iniciales, 2 Importador, 3 Archivos, 4 Seguridad, 5 Acerca de.
     in-out property <int> seccion;
     callback ir(int);
 }
@@ -227,6 +227,31 @@ export global Op {
 }
 
 // Listas y cifras del tablero.
+export global Seguro {
+    // 0 nada, 1 crear el código, 2 cerrado, 3 archivo ilegible, 4 respaldo de otro equipo,
+    // 5 código nuevo, 6 poner contraseña, 7 quitar contraseña. Del 1 al 3 no se pueden saltar.
+    in property <int> modo;
+    in property <string> codigo;
+    in property <string> error;
+    in property <bool> hay-contrasena;
+    in property <bool> sin-llavero;
+    // Hay un archivo de una versión anterior, sin cifrar.
+    in property <bool> migra;
+    in-out property <string> fin;
+    in-out property <string> secreto;
+    in-out property <string> nueva;
+    in-out property <string> repetida;
+    in-out property <bool> ver;
+    callback aceptar();
+    callback cancelar();
+    callback guardar-hoja();
+    callback copiado();
+    callback empezar();
+    callback codigo-nuevo();
+    callback cambiar-contrasena();
+    callback quitar-contrasena();
+}
+
 export global Tablero {
     // Operaciones
     in property <[FilaOp]> operaciones;

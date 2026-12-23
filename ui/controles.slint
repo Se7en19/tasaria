@@ -173,6 +173,8 @@ export component Campo inherits VerticalLayout {
     in property <string> error;
     in property <bool> numerico;
     in property <bool> habilitado: true;
+    // Oculta lo escrito.
+    in property <bool> secreto;
     // Con monedas, el campo lleva la lista al final, tras una división.
     in property <[string]> monedas;
     in-out property <int> moneda;
@@ -225,6 +227,7 @@ export component Campo inherits VerticalLayout {
                     color: Tema.acento;
                     font-size: 14px * Tema.letra;
                     single-line: true;
+                    input-type: root.secreto ? InputType.password : InputType.text;
                     enabled: root.habilitado;
                     vertical-alignment: center;
                     horizontal-alignment: root.numerico ? right : left;

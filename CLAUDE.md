@@ -14,15 +14,14 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Stack:** Rust con Slint (22/12/2026). La app está en `src/` y `ui/`; `cargo run --release` la abre y `cargo test --release` la prueba. `TASARIA_CAPTURA=carpeta cargo test --release captura` guarda capturas. La licencia gratuita de Slint exige su crédito en "Acerca de".
 - Dos fases, ambas construidas (23/12/2026): cálculo y tablero con barra lateral, tema claro y oscuro. Estilo en `DESIGN.md`.
 - **Repositorio:** `Se7en19/tasaria` en GitHub, público desde el 23/12/2026. El anterior quedó privado como `Se7en19/tasaria-archivo`. Los commits usan el correo privado de GitHub de la cuenta, sin líneas de coautoría: no pongas otro correo.
-- **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, sin cifrar.
+- **Operaciones:** un archivo local, `operaciones.json`, en la carpeta de datos del usuario (`TASARIA_DATOS` la cambia). Permiso 0600 en Linux, cifrado desde la 1.1.0 (`src/boveda.rs`).
 - **Publicación (23/12/2026, pedida por el usuario):** el sitio está en AWS Amplify, app `tasaria`, región `us-east-1`, entornos `production` (https://tasaria.amplify.app) y `preview` (https://preview-fsz3--tasaria.amplify.app). Cada despliegue a `production` necesita confirmación. Usa siempre `herramientas/publicar.sh`: `aws amplifygen3 deploy` sin `--prebuilt` sube todo el proyecto. `herramientas/ver_sitio.sh` muestra el sitio en `127.0.0.1`.
 
 ## Por decidir (hablar antes de programar)
 1. Primera función: qué tarea del pedimento quita más tiempo. Preguntar a los usuarios reales.
 2. Cómo se actualizan los datos y quién los revisa.
-3. Si el archivo de operaciones se cifra.
-4. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
-5. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
+3. Tipo de cambio: Banxico pide token. Nunca incluir uno en la app; captura manual o token del usuario.
+4. Nombre definitivo. De momento: **Tasaria**. El 22/12/2026, la búsqueda simple en Marcanet 2.0 (todas las clases) no dio coincidencias. Falta la búsqueda fonética, el registrador de dominios y las tiendas de apps. Alternativas: **Pedimia**, **Aduanova**.
 
 ## Reglas para los datos
 - Nunca inventar tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
@@ -69,6 +68,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - **Pedimento:** `src/pedimento.rs` arma un borrador A1/IMD de una partida y escribe tres PDF y un CSV en una carpeta nueva. `src/pdf.rs` es un generador propio, sin dependencias. `datos/anexo22.json` sale de `herramientas/extraer_anexo22.py` (Anexo 22, DOF 23/11/2026); 11 aduanas no traen clave en la fuente. Las claves de `GRUPOS` se guardan en el archivo: no las renombres. Los nombres y direcciones de importadores se guardan solo en el equipo. **Pendiente:** que lo revise un agente aduanal, y separar PRV de IVA/PRV.
 - **Tratados:** la app nunca aplica un trato sola; la persona lo elige porque exige certificación de origen. T-MEC exenta del DTA (regla 5.1.4 RGCE); TLCUEM y TIPAT pagan la cuota fija (art. 49 fr. IV LFD, regla 5.1.5). Cupo o tasa dudosa: "Falta", nunca 0.
 - **Respaldo:** `Almacen::restaurar` guarda antes una copia en `Antes de restaurar.json`.
+- **Cifrado (1.1.0):** diseño en `docs/superpowers/specs/2026-12-23-cifrado-design.md`. AES-256-GCM con llave al azar en el llavero del sistema; el archivo la lleva cifrada con el código y, si existe, con la contraseña (Argon2id). El archivo dice `"version": 2` para que la 1.0.0 lo rechace: no bajes ese número ni cambies los parámetros de Argon2id sin subirlo. Las pruebas usan un llavero en memoria; `cargo test --release llavero_real -- --ignored` usa el real. No prometas seguridad total en ningún texto. **Pendiente:** auditoría externa y probar el llavero en Windows real.
 - **Temas y tamaño de texto:** `Tema` en `ui/controles.slint`. Las reglas están en `DESIGN.md`.
 - **Legal:** `terminos.md` y `aviso-de-privacidad.md` adaptan las plantillas CC0 de General Legal a la LFPDPPP (DOF 20/03/2025, reforma 14/11/2025) y a la LFPC (art. 90: no admite tribunales extranjeros, renuncia de derechos ni excluir toda la responsabilidad civil). **Pendiente:** que los revise un abogado mexicano. Si cambia qué datos se tratan, actualiza el aviso. El aviso da nombre y correo, sin domicilio, por decisión del usuario: el art. 15 fr. I de la LFPDPPP lo pide, así que falta que un abogado lo confirme. Nunca publiques su domicilio.
 - **Releases:** `CHANGELOG.md`, etiqueta `vx.y.z` y `herramientas/lanzar.sh`. Los pasos están en "Versiones" del README. Nunca reemplaces los archivos de un release publicado: sube la versión.

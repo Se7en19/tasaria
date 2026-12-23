@@ -2,6 +2,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod almacen;
 mod app;
+mod boveda;
 mod calculo;
 #[cfg(test)]
 mod captura;
@@ -10,10 +11,11 @@ mod exportar;
 mod operacion;
 mod pdf;
 mod pedimento;
+mod seguridad;
 
 use almacen::Almacen;
 use catalogo::Catalogo;
-use std::path::PathBuf;
+use std::{path::PathBuf, rc::Rc};
 
 slint::include_modules!();
 
@@ -27,7 +29,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let ventana = Ventana::new()?;
     // Une la ventana con el icono de tasaria.desktop. Falla si aún no hay plataforma: va después de crearla.
     slint::set_xdg_app_id("tasaria")?;
-    let almacen = Almacen::abrir(datos.join("operaciones.json"));
+    let almacen = Almacen::abrir(datos.join("operaciones.json"), Rc::new(boveda::Sistema));
     app::conectar(&ventana, Catalogo::cargar(), almacen, dirs::download_dir().unwrap_or(casa));
     ventana.run()
 }
@@ -35,7 +37,7 @@ fn main() -> Result<(), slint::PlatformError> {
 #[cfg(test)]
 pub mod pruebas {
     use super::*;
-    use almacen::pruebas::Carpeta;
+    use almacen::pruebas::{Carpeta, Memoria, abrir};
     use slint::platform::{Key, WindowEvent};
     use slint::{Model, SharedString};
 
@@ -69,7 +71,7 @@ pub mod pruebas {
 
     fn ventana(c: &Carpeta) -> Ventana {
         let v = Ventana::new().unwrap();
-        app::conectar(&v, Catalogo::cargar(), Almacen::abrir(c.0.join("datos.json")), c.0.clone());
+        app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
         v.show().unwrap();
         v
     }
@@ -434,7 +436,7 @@ pub mod pruebas {
         i_slint_backend_testing::init_no_event_loop();
         let c = Carpeta::nueva("archivos");
         let v = Ventana::new().unwrap();
-        let app = app::conectar(&v, Catalogo::cargar(), Almacen::abrir(c.0.join("datos.json")), c.0.clone());
+        let app = app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
         v.show().unwrap();
         let (op, t, aviso) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Aviso>());
         control(&v, 'n');
@@ -505,7 +507,7 @@ pub mod pruebas {
     fn cifras_enormes_no_impiden_abrir() {
         i_slint_backend_testing::init_no_event_loop();
         let c = Carpeta::nueva("enormes");
-        let (mut a, _) = Almacen::abrir(c.0.join("datos.json"));
+        let (mut a, _) = abrir(c.0.join("datos.json"));
         for _ in 0..2 {
             let mut o = almacen::Operacion { total: Some(rust_decimal::Decimal::MAX), completa: true, ..Default::default() };
             o.renglones = [Some(rust_decimal::Decimal::MAX); 9];
@@ -547,5 +549,102 @@ pub mod pruebas {
         op.invoke_buscar("acero".into());
         assert_eq!((op.get_captura_ieps(), op.get_sel_clave()), ("".into(), "".into()));
         assert_eq!(op.get_total_titulo(), "Sin total");
+    }
+
+    #[test]
+    fn el_codigo_se_confirma_solo_con_teclado() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("teclado");
+        let v = Ventana::new().unwrap();
+        let almacen = Almacen::abrir(c.0.join("datos.json"), Memoria::nueva(true));
+        let _app = app::conectar(&v, Catalogo::cargar(), almacen, c.0.clone());
+        v.show().unwrap();
+        let s = v.global::<Seguro>();
+        let codigo = s.get_codigo().to_string();
+        let fin = &codigo[codigo.len() - 4..];
+        // El primer Tab no salta al botón principal.
+        pulsa(&v, Key::Tab);
+        pulsa(&v, " ");
+        assert!(s.get_error().is_empty(), "el primer Tab cayó en Continuar");
+        // Con Tab se llega al campo; lo demás se escribe y se confirma con Intro.
+        for _ in 0..8 {
+            escribe(&v, &fin[..1]);
+            if s.get_fin() != "" {
+                break;
+            }
+            pulsa(&v, Key::Tab);
+        }
+        escribe(&v, &fin[1..]);
+        pulsa(&v, Key::Return);
+        assert_eq!(s.get_modo(), 0);
+    }
+
+    #[test]
+    fn crea_el_codigo_y_abre_en_otro_equipo() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("seguridad");
+        let ruta = c.0.join("datos.json");
+        let iniciar = |hay| {
+            let v = Ventana::new().unwrap();
+            let app = app::conectar(&v, Catalogo::cargar(), Almacen::abrir(ruta.clone(), Memoria::nueva(hay)), c.0.clone());
+            (v, app)
+        };
+        let (v, app) = iniciar(true);
+        let s = v.global::<Seguro>();
+        assert_eq!(s.get_modo(), 1);
+        let codigo = s.get_codigo().to_string();
+        // Guarda donde la persona elige; sin extensión, agrega .pdf y no pisa uno que ya exista.
+        let hoja = c.0.join("mi código.pdf");
+        app.guardar_hoja(&v, &c.0.join("mi código"));
+        let contenido = std::fs::read(&hoja).unwrap();
+        assert!(contenido.starts_with(b"%PDF"));
+        std::fs::write(&hoja, "otro").unwrap();
+        app.guardar_hoja(&v, &c.0.join("mi código"));
+        assert_eq!(std::fs::read(&hoja).unwrap(), b"otro");
+        app.guardar_hoja(&v, &hoja);
+        assert_eq!(std::fs::read(&hoja).unwrap(), contenido);
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&hoja).unwrap().permissions()) & 0o777, 0o600);
+        // Con la ventana de guardar abierta no avanza: el PDF saldría sin el código.
+        app.guardando.set(true);
+        s.set_fin(codigo[codigo.len() - 4..].into());
+        s.invoke_aceptar();
+        assert!(s.get_modo() == 1 && !s.get_error().is_empty() && !ruta.exists());
+        app.guardando.set(false);
+        // No se puede saltar, ni continuar sin copiar el código.
+        s.invoke_cancelar();
+        s.set_fin("????".into());
+        s.invoke_aceptar();
+        assert!(s.get_modo() == 1 && !s.get_error().is_empty() && !ruta.exists());
+        s.set_fin(codigo[codigo.len() - 4..].to_lowercase().into());
+        s.invoke_aceptar();
+        assert_eq!((s.get_modo(), s.get_codigo().as_str()), (0, ""));
+        v.global::<Tablero>().invoke_elegir_tema(2);
+
+        // En un equipo sin llavero abre con el código, y avisa que no puede recordarlo.
+        let (v, _app) = iniciar(false);
+        let s = v.global::<Seguro>();
+        assert_eq!((s.get_modo(), v.global::<Tablero>().get_tema()), (2, 0));
+        s.set_secreto("no es".into());
+        s.invoke_aceptar();
+        assert!(s.get_modo() == 2 && !s.get_error().is_empty());
+        s.set_secreto(codigo.as_str().into());
+        s.invoke_aceptar();
+        assert_eq!((s.get_modo(), v.global::<Tablero>().get_tema()), (0, 2));
+
+        // Contraseña desde Ajustes: después abre con ella.
+        s.invoke_cambiar_contrasena();
+        s.set_nueva("una frase larga".into());
+        s.set_repetida("otra frase".into());
+        s.invoke_aceptar();
+        assert_eq!(s.get_modo(), 6);
+        s.set_repetida("una frase larga".into());
+        s.invoke_aceptar();
+        assert!(s.get_modo() == 0 && s.get_hay_contrasena() && s.get_nueva().is_empty());
+        let (v, _app) = iniciar(true);
+        let s = v.global::<Seguro>();
+        s.set_secreto("una frase larga".into());
+        s.invoke_aceptar();
+        assert_eq!(s.get_modo(), 0);
     }
 }

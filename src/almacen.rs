@@ -1,13 +1,15 @@
 //! Las operaciones de la persona, en un archivo de su equipo.
 //!
 //! Cada cambio lee el archivo, lo modifica y lo reemplaza completo. Así dos ventanas no se pisan
-//! y un archivo que no se puede leer nunca se sobrescribe.
+//! y un archivo que no se puede leer nunca se sobrescribe. Siempre se escribe cifrado.
+use crate::boveda::{Cabecera, FORMATO, Llave, Llavero, Sobre, llave_nueva};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs,
     io::{ErrorKind, Write},
     path::{Path, PathBuf},
+    rc::Rc,
 };
 
 const VERSION: u32 = 1;
@@ -112,36 +114,66 @@ impl Default for Datos {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Estado {
+    Abierto,
+    /// No hay archivo, o es de la 1.0.0 y está sin cifrar. Falta crear el código.
+    PorCrear,
+    /// Está cifrado y falta el código o la contraseña.
+    Cerrado,
+    /// No se puede leer. No se toca.
+    Ilegible,
+}
+
 pub struct Almacen {
     ruta: PathBuf,
     pub datos: Datos,
+    llavero: Rc<dyn Llavero>,
+    llave: Option<(Llave, Cabecera)>,
+    estado: Estado,
 }
 
-/// Lee un respaldo. Cualquier otro JSON se rechaza: restaurarlo borraría todo.
-pub fn leer_respaldo(ruta: &Path) -> Result<Datos, String> {
-    let texto = fs::read_to_string(ruta).map_err(|e| format!("No se pudo leer el respaldo: {e}"))?;
-    let forma: serde_json::Value = serde_json::from_str(&texto).unwrap_or_default();
-    if !forma["version"].is_u64() || !forma["operaciones"].is_array() {
-        return Err("Ese archivo no es un respaldo de Tasaria.".into());
-    }
-    if forma["version"].as_u64() > Some(VERSION.into()) {
-        return Err("El respaldo es de una versión más nueva de Tasaria.".into());
-    }
-    serde_json::from_value(forma).map_err(|_| "El respaldo está dañado.".into())
+/// Por qué no se leyó un respaldo.
+#[derive(Debug)]
+pub enum Falla {
+    PideSecreto,
+    Otra(String),
 }
 
-fn leer(ruta: &Path) -> Result<Datos, String> {
-    let texto = match fs::read_to_string(ruta) {
-        Ok(t) => t,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Datos::default()),
-        Err(e) => return Err(format!("No se pudo leer el archivo de operaciones: {e}")),
-    };
-    let datos: Datos = serde_json::from_str(&texto)
-        .map_err(|_| "El archivo de operaciones está dañado. No se modificó.".to_string())?;
-    if datos.version > VERSION {
-        return Err("El archivo de operaciones es de una versión más nueva. No se modificó.".into());
+enum Archivo {
+    Claro(Datos),
+    Cifrado(Box<Sobre>),
+}
+
+/// Cualquier otro JSON se rechaza: con `serde(default)` parecería un archivo vacío.
+fn interpretar(bytes: &[u8], cual: &str) -> Result<Archivo, String> {
+    let danado = || format!("{cual} está dañado o no es de Tasaria. No se modificó nada.");
+    let forma: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| danado())?;
+    match forma["version"].as_u64() {
+        Some(1) if forma["operaciones"].is_array() => {
+            serde_json::from_value(forma).map(Archivo::Claro).map_err(|_| danado())
+        }
+        Some(v) if v == u64::from(FORMATO) => {
+            serde_json::from_value(forma).map(Archivo::Cifrado).map_err(|_| danado())
+        }
+        Some(v) if v > u64::from(FORMATO) => {
+            Err(format!("{cual} es de una versión más nueva de Tasaria. No se modificó nada."))
+        }
+        _ => Err(danado()),
     }
-    Ok(datos)
+}
+
+/// `None` si el archivo no existe.
+fn leer(ruta: &Path) -> Result<Option<Archivo>, String> {
+    match fs::read(ruta) {
+        Ok(b) => interpretar(&b, "El archivo de operaciones").map(Some),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("No se pudo leer el archivo de operaciones: {e}")),
+    }
+}
+
+fn descifrar(sobre: &Sobre, llave: &Llave) -> Option<Datos> {
+    serde_json::from_slice(&sobre.abrir(llave)?).ok()
 }
 
 /// Abre un archivo nuevo que solo su dueño puede leer.
@@ -158,75 +190,251 @@ pub fn crear_privado(ruta: &Path, reemplazar: bool) -> std::io::Result<fs::File>
     o.open(ruta)
 }
 
-fn escribir(ruta: &Path, datos: &Datos) -> std::io::Result<()> {
-    let carpeta = ruta.parent().expect("la ruta tiene carpeta");
-    if !carpeta.exists() {
-        let mut c = fs::DirBuilder::new();
-        c.recursive(true);
-        #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut c, 0o700);
-        c.create(carpeta)?;
-    }
-    let temporal = ruta.with_extension("tmp");
-    let mut f = crear_privado(&temporal, true)?;
-    f.write_all(&serde_json::to_vec_pretty(datos)?)?;
-    f.sync_all()?;
-    fs::rename(&temporal, ruta)
+fn cifrar(datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, String> {
+    let claro = zeroize::Zeroizing::new(serde_json::to_vec(datos).map_err(|e| e.to_string())?);
+    serde_json::to_vec_pretty(&Sobre::nuevo(cabecera, llave, &claro)?).map_err(|e| e.to_string())
 }
 
+/// Reemplaza el archivo solo después de comprobar que lo escrito se puede abrir.
+fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<(), String> {
+    let bytes = cifrar(datos, llave, cabecera)?;
+    let guardar = || -> std::io::Result<()> {
+        let carpeta = ruta.parent().expect("la ruta tiene carpeta");
+        if !carpeta.exists() {
+            let mut c = fs::DirBuilder::new();
+            c.recursive(true);
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut c, 0o700);
+            c.create(carpeta)?;
+        }
+        let temporal = ruta.with_extension("tmp");
+        let mut f = crear_privado(&temporal, true)?;
+        f.write_all(&bytes)?;
+        f.sync_all()?;
+        drop(f);
+        let sobre: Sobre = serde_json::from_slice(&fs::read(&temporal)?)?;
+        if descifrar(&sobre, llave).is_none() {
+            return Err(std::io::Error::other("lo escrito no se pudo comprobar"));
+        }
+        fs::rename(&temporal, ruta)
+    };
+    guardar().map_err(|e| format!("No se pudo guardar: {e}"))
+}
+
+const CERRADO: &str = "Tus datos están cerrados. Vuelve a abrir Tasaria.";
+const SECRETO: &str = "Ese código o contraseña no es correcto.";
+pub const SIN_LLAVERO: &str = "Este equipo no tiene un llavero disponible. Crea una contraseña.";
+
 impl Almacen {
-    /// Si el archivo no se puede leer, devuelve el motivo y la app sigue sin operaciones.
-    pub fn abrir(ruta: PathBuf) -> (Self, Option<String>) {
-        let (datos, error) = match leer(&ruta) {
-            Ok(d) => (d, None),
-            Err(e) => (Datos::default(), Some(e)),
-        };
-        (Almacen { ruta, datos }, error)
+    /// Si el archivo no se puede leer, devuelve el motivo.
+    pub fn abrir(ruta: PathBuf, llavero: Rc<dyn Llavero>) -> (Self, Option<String>) {
+        let mut a = Almacen { ruta, datos: Datos::default(), llavero, llave: None, estado: Estado::PorCrear };
+        match leer(&a.ruta) {
+            Ok(None) => {}
+            Ok(Some(Archivo::Claro(d))) => a.datos = d,
+            Ok(Some(Archivo::Cifrado(s))) => {
+                a.estado = Estado::Cerrado;
+                // Con contraseña, la llave no debe salir del llavero aunque siga ahí.
+                if !s.cabecera.tiene_contrasena()
+                    && let Some(llave) = a.llavero.leer(&s.cabecera.id)
+                    && let Some(datos) = descifrar(&s, &llave)
+                {
+                    a.entrar(datos, llave, s.cabecera);
+                }
+            }
+            Err(e) => {
+                a.estado = Estado::Ilegible;
+                return (a, Some(e));
+            }
+        }
+        (a, None)
+    }
+
+    fn entrar(&mut self, datos: Datos, llave: Llave, cabecera: Cabecera) {
+        self.datos = datos;
+        self.llave = Some((llave, cabecera));
+        self.estado = Estado::Abierto;
     }
 
     pub fn ruta(&self) -> &Path {
         &self.ruta
     }
 
+    pub fn estado(&self) -> Estado {
+        self.estado
+    }
+
+    pub fn hay_llavero(&self) -> bool {
+        self.llavero.disponible()
+    }
+
+    pub fn tiene_contrasena(&self) -> bool {
+        self.llave.as_ref().is_some_and(|(_, c)| c.tiene_contrasena())
+    }
+
+    /// Lo que hay en disco, con la cabecera de disco: otra ventana pudo cambiar la contraseña.
+    fn actual(&self) -> Result<(Datos, Llave, Cabecera), String> {
+        let (llave, cabecera) = self.llave.as_ref().ok_or(CERRADO)?;
+        match leer(&self.ruta)? {
+            None => Ok((Datos::default(), llave.clone(), cabecera.clone())),
+            Some(Archivo::Cifrado(s)) => match descifrar(&s, llave) {
+                Some(d) => Ok((d, llave.clone(), s.cabecera)),
+                None => Err("El archivo cambió fuera de esta ventana. Cierra y vuelve a abrir Tasaria.".into()),
+            },
+            Some(Archivo::Claro(_)) => Err("El archivo fue reemplazado por uno sin cifrar. Vuelve a abrir Tasaria.".into()),
+        }
+    }
+
+    /// Crea la llave y cifra lo que haya. Hasta que termina, el archivo anterior no cambia.
+    pub fn crear(&mut self, codigo: &str, contrasena: Option<&str>) -> Result<(), String> {
+        let datos = match leer(&self.ruta)? {
+            None => Datos::default(),
+            Some(Archivo::Claro(d)) => d,
+            Some(Archivo::Cifrado(_)) => return Err("Otra ventana ya cifró tus datos. Vuelve a abrir Tasaria.".into()),
+        };
+        self.poner_llave(datos, codigo, contrasena)?;
+        self.cifrar_copias();
+        Ok(())
+    }
+
+    /// Las copias que la 1.0.0 hacía antes de restaurar también se cifran. Si una no se puede, se queda igual.
+    fn cifrar_copias(&self) {
+        let (Some((llave, cabecera)), Some(carpeta)) = (&self.llave, self.ruta.parent()) else { return };
+        for f in fs::read_dir(carpeta).into_iter().flatten().flatten() {
+            let nombre = f.file_name();
+            let nombre = nombre.to_string_lossy();
+            if nombre.starts_with("Antes de restaurar")
+                && nombre.ends_with(".json")
+                && let Ok(Some(Archivo::Claro(d))) = leer(&f.path())
+            {
+                let _ = escribir(&f.path(), &d, llave, cabecera);
+            }
+        }
+    }
+
+    fn poner_llave(&mut self, datos: Datos, codigo: &str, contrasena: Option<&str>) -> Result<(), String> {
+        let llave = llave_nueva()?;
+        let cabecera = Cabecera::nueva(&llave, codigo, contrasena)?;
+        if contrasena.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
+            return Err(SIN_LLAVERO.into());
+        }
+        if let Err(e) = escribir(&self.ruta, &datos, &llave, &cabecera) {
+            self.llavero.borrar(&cabecera.id);
+            return Err(e);
+        }
+        self.entrar(datos, llave, cabecera);
+        Ok(())
+    }
+
+    /// Abre con el código o la contraseña. Falso si el llavero no pudo recordar la llave.
+    pub fn desbloquear(&mut self, secreto: &str) -> Result<bool, String> {
+        let Some(Archivo::Cifrado(s)) = leer(&self.ruta)? else { return Err(CERRADO.into()) };
+        let llave = s.cabecera.abrir(secreto).ok_or(SECRETO)?;
+        let datos = descifrar(&s, &llave).ok_or("El código es correcto, pero el archivo está dañado. No se modificó.")?;
+        let recordada = s.cabecera.tiene_contrasena() || self.llavero.guardar(&s.cabecera.id, &llave);
+        self.entrar(datos, llave, s.cabecera);
+        Ok(recordada)
+    }
+
+    /// Cambia el código y la llave: el código anterior ya no abre lo que se guarde desde ahora.
+    pub fn cambiar_codigo(&mut self, codigo: &str, contrasena: &str) -> Result<(), String> {
+        let (datos, _, cabecera) = self.actual()?;
+        let contrasena = if cabecera.tiene_contrasena() {
+            cabecera.abrir_contrasena(contrasena).ok_or("La contraseña no es correcta.")?;
+            Some(contrasena)
+        } else {
+            None
+        };
+        self.poner_llave(datos, codigo, contrasena)?;
+        self.llavero.borrar(&cabecera.id);
+        Ok(())
+    }
+
+    /// Crea, cambia o quita la contraseña. Si ya hay una, `secreto` es esa o el código.
+    pub fn cambiar_contrasena(&mut self, secreto: &str, nueva: Option<&str>) -> Result<(), String> {
+        let (datos, llave, mut cabecera) = self.actual()?;
+        if cabecera.tiene_contrasena() && cabecera.abrir(secreto).is_none() {
+            return Err(SECRETO.into());
+        }
+        cabecera.poner_contrasena(&llave, nueva)?;
+        if nueva.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
+            return Err("Este equipo no tiene un llavero disponible. La contraseña sigue activa.".into());
+        }
+        if let Err(e) = escribir(&self.ruta, &datos, &llave, &cabecera) {
+            // Sigue con contraseña: la llave no debe quedarse en el llavero.
+            if self.tiene_contrasena() {
+                self.llavero.borrar(&cabecera.id);
+            }
+            return Err(e);
+        }
+        let id = cabecera.id.clone();
+        self.entrar(datos, llave, cabecera);
+        if nueva.is_some() && !self.llavero.borrar(&id) {
+            return Err("La contraseña quedó activa, pero la llave sigue en el llavero del sistema. Bórrala ahí: se llama «tasaria».".into());
+        }
+        Ok(())
+    }
+
+    /// Aparta el archivo que no se puede abrir y empieza uno nuevo. No borra nada.
+    pub fn empezar_de_nuevo(&mut self) -> Result<PathBuf, String> {
+        let carpeta = self.ruta.parent().expect("la ruta tiene carpeta");
+        let apartado = (1..1000)
+            .map(|n| carpeta.join(format!("Operaciones sin abrir {n}.json")))
+            .find(|r| !r.exists())
+            .ok_or("Hay demasiados archivos apartados.")?;
+        fs::rename(&self.ruta, &apartado).map_err(|e| format!("No se pudo apartar el archivo: {e}"))?;
+        self.datos = Datos::default();
+        self.llave = None;
+        self.estado = Estado::PorCrear;
+        Ok(apartado)
+    }
+
     /// Aplica un cambio sobre lo que hay en disco y lo guarda. Si falla, nada cambia.
     pub fn cambiar<R>(&mut self, cambio: impl FnOnce(&mut Datos) -> R) -> Result<R, String> {
-        let mut datos = leer(&self.ruta)?;
+        let (mut datos, llave, cabecera) = self.actual()?;
         let r = cambio(&mut datos);
-        datos.version = VERSION;
-        escribir(&self.ruta, &datos).map_err(|e| format!("No se pudo guardar: {e}"))?;
-        self.datos = datos;
+        escribir(&self.ruta, &datos, &llave, &cabecera)?;
+        self.entrar(datos, llave, cabecera);
         Ok(r)
     }
 
-    /// Lo guardado, listo para escribirse en un respaldo.
+    /// Lo guardado, cifrado, listo para escribirse en un respaldo.
     pub fn respaldo(&self) -> Result<Vec<u8>, String> {
-        let datos = Datos { version: VERSION, ..leer(&self.ruta)? };
-        serde_json::to_vec_pretty(&datos).map_err(|e| format!("No se pudo respaldar: {e}"))
+        let (datos, llave, cabecera) = self.actual()?;
+        cifrar(&datos, &llave, &cabecera)
     }
 
-    /// Cambia lo guardado por un respaldo. Antes copia el archivo actual, aunque esté dañado.
+    /// Lee un respaldo. Los de la 1.0.0 no van cifrados; los de otro equipo piden su código o contraseña.
+    pub fn leer_respaldo(&self, ruta: &Path, secreto: Option<&str>) -> Result<Datos, Falla> {
+        let bytes = fs::read(ruta).map_err(|e| Falla::Otra(format!("No se pudo leer el respaldo: {e}")))?;
+        let s = match interpretar(&bytes, "El respaldo").map_err(Falla::Otra)? {
+            Archivo::Claro(d) => return Ok(d),
+            Archivo::Cifrado(s) => s,
+        };
+        if let Some(d) = self.llave.as_ref().and_then(|(llave, _)| descifrar(&s, llave)) {
+            return Ok(d);
+        }
+        let llave = s.cabecera.abrir(secreto.ok_or(Falla::PideSecreto)?).ok_or(Falla::Otra(SECRETO.into()))?;
+        descifrar(&s, &llave).ok_or(Falla::Otra("El respaldo está dañado.".into()))
+    }
+
+    /// Cambia lo guardado por un respaldo. Antes copia el archivo actual, cifrado como está.
     /// La apariencia y la carpeta son de este equipo: se conservan.
     pub fn restaurar(&mut self, respaldo: Datos) -> Result<(), String> {
-        match fs::read(&self.ruta) {
-            Ok(actual) => {
-                let carpeta = self.ruta.parent().expect("la ruta tiene carpeta");
-                crate::exportar::escribir(carpeta, "Antes de restaurar", "json", actual)?;
-            }
-            Err(e) if e.kind() == ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("No se pudo copiar lo actual: {e}")),
-        }
-        let a = &self.datos;
+        let (a, llave, cabecera) = self.actual()?;
+        let carpeta = self.ruta.parent().expect("la ruta tiene carpeta");
+        crate::exportar::escribir(carpeta, "Antes de restaurar", "json", cifrar(&a, &llave, &cabecera)?)?;
         let datos = Datos {
             version: VERSION,
             tema: a.tema,
             quieto: a.quieto,
             paleta: a.paleta,
             letra: a.letra,
-            carpeta: a.carpeta.clone(),
+            carpeta: a.carpeta,
             ..respaldo
         };
-        escribir(&self.ruta, &datos).map_err(|e| format!("No se pudo guardar: {e}"))?;
-        self.datos = datos;
+        escribir(&self.ruta, &datos, &llave, &cabecera)?;
+        self.entrar(datos, llave, cabecera);
         Ok(())
     }
 
@@ -251,6 +459,7 @@ impl Almacen {
 #[cfg(test)]
 pub mod pruebas {
     use super::*;
+    use std::{cell::RefCell, collections::HashMap};
 
     /// Carpeta temporal que se borra al terminar.
     pub struct Carpeta(pub PathBuf);
@@ -268,11 +477,49 @@ pub mod pruebas {
         }
     }
 
+    /// Llavero en memoria. `false`: el equipo no tiene.
+    pub struct Memoria(pub bool, RefCell<HashMap<String, Llave>>);
+    impl Memoria {
+        pub fn nueva(hay: bool) -> Rc<Self> {
+            Rc::new(Memoria(hay, RefCell::default()))
+        }
+    }
+    impl Llavero for Memoria {
+        fn disponible(&self) -> bool {
+            self.0
+        }
+        fn leer(&self, id: &str) -> Option<Llave> {
+            self.1.borrow().get(id).cloned()
+        }
+        fn guardar(&self, id: &str, llave: &Llave) -> bool {
+            self.0 && {
+                self.1.borrow_mut().insert(id.into(), llave.clone());
+                true
+            }
+        }
+        fn borrar(&self, id: &str) -> bool {
+            self.1.borrow_mut().remove(id);
+            true
+        }
+    }
+
+    pub const CODIGO: &str = "ABCDE-FGHJK-MNPQR-STVWX-YZ0123";
+
+    /// Abre como en un equipo ya preparado. Cada prueba corre en su hilo, con su llavero.
+    pub fn abrir(ruta: PathBuf) -> (Almacen, Option<String>) {
+        thread_local!(static LLAVERO: Rc<Memoria> = Memoria::nueva(true));
+        let (mut a, e) = Almacen::abrir(ruta, LLAVERO.with(|l| l.clone()));
+        if a.estado == Estado::PorCrear {
+            a.crear(CODIGO, None).unwrap();
+        }
+        (a, e)
+    }
+
     #[test]
     fn guarda_edita_y_vuelve_a_leer() {
         let c = Carpeta::nueva("ida-y-vuelta");
         let ruta = c.0.join("sub/datos.json");
-        let (mut a, error) = Almacen::abrir(ruta.clone());
+        let (mut a, error) = abrir(ruta.clone());
         assert!(error.is_none());
         let mut op = Operacion { total: Some(5.into()), ..Default::default() };
         op.captura.nombre = "Uno".into();
@@ -281,7 +528,7 @@ pub mod pruebas {
         assert_eq!(a.guardar(op.clone(), Some(id)).unwrap(), id);
         assert_eq!(a.guardar(op, None).unwrap(), id + 1);
 
-        let (b, error) = Almacen::abrir(ruta.clone());
+        let (b, error) = abrir(ruta.clone());
         assert!(error.is_none());
         assert_eq!(b.datos.operaciones.len(), 2);
         assert_eq!(b.datos.operaciones[0].captura.nombre, "Dos");
@@ -299,7 +546,7 @@ pub mod pruebas {
         let ruta = c.0.join("datos.json");
         for texto in ["{esto no es json", r#"{"version": 99}"#] {
             fs::write(&ruta, texto).unwrap();
-            let (mut a, error) = Almacen::abrir(ruta.clone());
+            let (mut a, error) = abrir(ruta.clone());
             assert!(error.is_some());
             assert!(a.guardar(Operacion::default(), None).is_err());
             assert_eq!(fs::read_to_string(&ruta).unwrap(), texto);
@@ -310,7 +557,7 @@ pub mod pruebas {
     fn respalda_y_restaura() {
         let c = Carpeta::nueva("respaldo");
         let (ruta, copia) = (c.0.join("datos.json"), c.0.join("copia.json"));
-        let (mut a, _) = Almacen::abrir(ruta.clone());
+        let (mut a, _) = abrir(ruta.clone());
         a.guardar(Operacion::default(), None).unwrap();
         fs::write(&copia, a.respaldo().unwrap()).unwrap();
         a.cambiar(|d| {
@@ -318,33 +565,149 @@ pub mod pruebas {
             d.paleta = 2;
         })
         .unwrap();
-        let actual = fs::read_to_string(&ruta).unwrap();
 
-        // Otros archivos no pasan: con `serde(default)`, "{}" parecería un respaldo vacío.
-        for texto in ["{}", "[]", "no es json", r#"{"version": 1}"#, r#"{"version": 99, "operaciones": []}"#] {
+        for texto in ["{}", "[]", "no es json", r#"{"version": 1}"#, r#"{"version": 2}"#, r#"{"version": 99, "operaciones": []}"#] {
             fs::write(c.0.join("otro.json"), texto).unwrap();
-            assert!(leer_respaldo(&c.0.join("otro.json")).is_err(), "{texto}");
+            assert!(matches!(a.leer_respaldo(&c.0.join("otro.json"), None), Err(Falla::Otra(_))), "{texto}");
         }
 
-        a.restaurar(leer_respaldo(&copia).unwrap()).unwrap();
-        let (b, _) = Almacen::abrir(ruta.clone());
+        let d = a.leer_respaldo(&copia, None).unwrap();
+        a.restaurar(d).unwrap();
+        let (b, _) = abrir(ruta);
         assert_eq!((b.datos.operaciones.len(), b.datos.paleta), (1, 2));
-        assert_eq!(fs::read_to_string(c.0.join("Antes de restaurar.json")).unwrap(), actual);
+        let antes = a.leer_respaldo(&c.0.join("Antes de restaurar.json"), None).unwrap();
+        assert_eq!((antes.operaciones.len(), antes.paleta), (0, 2));
 
-        // Con el archivo dañado también se puede, y lo dañado se conserva.
-        fs::write(&ruta, "{dañado").unwrap();
-        let (mut a, error) = Almacen::abrir(ruta);
-        assert!(error.is_some());
-        a.restaurar(leer_respaldo(&copia).unwrap()).unwrap();
-        assert_eq!(fs::read_to_string(c.0.join("Antes de restaurar (2).json")).unwrap(), "{dañado");
+        // En otro equipo pide el código de donde salió.
+        let (mut otro, _) = Almacen::abrir(c.0.join("otro/datos.json"), Memoria::nueva(true));
+        otro.crear(&crate::boveda::codigo_nuevo().unwrap(), None).unwrap();
+        assert!(matches!(otro.leer_respaldo(&copia, None), Err(Falla::PideSecreto)));
+        assert!(matches!(otro.leer_respaldo(&copia, Some("no es")), Err(Falla::Otra(_))));
+        assert_eq!(otro.leer_respaldo(&copia, Some(CODIGO)).unwrap().operaciones.len(), 1);
+    }
+
+    /// Un archivo como lo escribía la 1.0.0.
+    fn de_la_1_0(ruta: &Path) {
+        let mut op = Operacion { id: 1, ..Default::default() };
+        op.captura.nombre = "Nombre secreto".into();
+        fs::write(ruta, serde_json::to_vec_pretty(&Datos { operaciones: vec![op], paleta: 3, ..Default::default() }).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn cifra_lo_de_la_1_0_sin_perder_nada() {
+        let c = Carpeta::nueva("migra");
+        let ruta = c.0.join("datos.json");
+        de_la_1_0(&ruta);
+        // La copia que la 1.0.0 hacía antes de restaurar.
+        de_la_1_0(&c.0.join("Antes de restaurar.json"));
+        let claro = fs::read(&ruta).unwrap();
+
+        // Sin llavero ni contraseña no avanza, y el archivo queda como estaba.
+        let (mut a, _) = Almacen::abrir(ruta.clone(), Memoria::nueva(false));
+        assert_eq!((a.estado(), a.datos.paleta), (Estado::PorCrear, 3));
+        assert!(a.guardar(Operacion::default(), None).is_err());
+        assert!(a.crear(CODIGO, None).is_err());
+        assert_eq!(fs::read(&ruta).unwrap(), claro);
+
+        let llavero = Memoria::nueva(true);
+        let (mut a, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        a.crear(CODIGO, None).unwrap();
+        a.cambiar(|d| d.quieto = true).unwrap();
+        fs::write(c.0.join("copia.json"), a.respaldo().unwrap()).unwrap();
+        for f in fs::read_dir(&c.0).unwrap() {
+            let texto = fs::read_to_string(f.unwrap().path()).unwrap();
+            assert!(!texto.contains("secreto") && !texto.contains("operaciones"));
+        }
+        let (a, _) = Almacen::abrir(ruta.clone(), llavero);
+        assert_eq!((a.estado(), a.datos.operaciones[0].captura.nombre.as_str(), a.datos.paleta), (Estado::Abierto, "Nombre secreto", 3));
+
+        // Lo que hacía la 1.0.0 al leer: sin un número mayor que 1, lo tomaría por un archivo vacío.
+        let visto: Datos = serde_json::from_slice(&fs::read(&ruta).unwrap()).unwrap();
+        assert!(visto.version > 1);
+    }
+
+    #[test]
+    fn sin_la_llave_pide_el_codigo_y_no_crea_otra() {
+        let c = Carpeta::nueva("codigo");
+        let ruta = c.0.join("datos.json");
+        abrir(ruta.clone()).0.guardar(Operacion::default(), None).unwrap();
+        let antes = fs::read(&ruta).unwrap();
+
+        let llavero = Memoria::nueva(true);
+        let (mut a, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        assert_eq!(a.estado(), Estado::Cerrado);
+        assert!(a.crear(CODIGO, None).is_err() && a.guardar(Operacion::default(), None).is_err());
+        assert!(a.desbloquear("ABCDE").is_err());
+        assert_eq!(fs::read(&ruta).unwrap(), antes);
+        assert!(a.desbloquear(&CODIGO.to_lowercase()).unwrap());
+        assert_eq!(a.datos.operaciones.len(), 1);
+        assert_eq!(Almacen::abrir(ruta.clone(), llavero.clone()).0.estado(), Estado::Abierto);
+
+        // Con un código nuevo, el anterior deja de abrir y otra ventana abierta no escribe encima.
+        let (mut vieja, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        let nuevo = crate::boveda::codigo_nuevo().unwrap();
+        a.cambiar_codigo(&nuevo, "").unwrap();
+        assert!(vieja.guardar(Operacion::default(), None).is_err());
+        assert_eq!(llavero.1.borrow().len(), 1, "la llave anterior se borra");
+        let (mut b, _) = Almacen::abrir(ruta, Memoria::nueva(true));
+        assert!(b.desbloquear(CODIGO).is_err());
+        b.desbloquear(&nuevo).unwrap();
+        assert_eq!(b.datos.operaciones.len(), 1);
+    }
+
+    #[test]
+    fn la_contrasena_saca_la_llave_del_llavero() {
+        let c = Carpeta::nueva("contrasena");
+        let ruta = c.0.join("datos.json");
+        let llavero = Memoria::nueva(true);
+        let (mut a, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        a.crear(CODIGO, None).unwrap();
+        let (mut otra, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        assert!(a.cambiar_contrasena("", Some("corta")).is_err());
+        a.cambiar_contrasena("", Some("una frase larga")).unwrap();
+        assert!(llavero.1.borrow().is_empty());
+        // Otra ventana que guarda no quita la contraseña.
+        otra.guardar(Operacion::default(), None).unwrap();
+
+        let (mut b, _) = Almacen::abrir(ruta.clone(), llavero.clone());
+        assert_eq!(b.estado(), Estado::Cerrado);
+        b.desbloquear("una frase larga").unwrap();
+        assert!(llavero.1.borrow().is_empty(), "entrar no devuelve la llave al llavero");
+        assert!(b.cambiar_codigo(CODIGO, "no es").is_err());
+        b.cambiar_codigo(CODIGO, "una frase larga").unwrap();
+        assert!(b.cambiar_contrasena("no es", None).is_err());
+        // Si no se puede escribir, la contraseña sigue y la llave no se queda en el llavero.
+        let estorbo = ruta.with_extension("tmp");
+        fs::create_dir(&estorbo).unwrap();
+        assert!(b.cambiar_contrasena("una frase larga", None).is_err());
+        assert!(b.tiene_contrasena() && llavero.1.borrow().is_empty());
+        fs::remove_dir(&estorbo).unwrap();
+        // Quien olvidó la contraseña la cambia con el código.
+        b.cambiar_contrasena(CODIGO, Some("otra frase larga")).unwrap();
+        b.cambiar_contrasena("otra frase larga", None).unwrap();
+        let (b, _) = Almacen::abrir(ruta, llavero);
+        assert_eq!((b.estado(), b.datos.operaciones.len()), (Estado::Abierto, 1));
+    }
+
+    #[test]
+    fn empezar_de_nuevo_aparta_sin_borrar() {
+        let c = Carpeta::nueva("apartar");
+        let ruta = c.0.join("datos.json");
+        abrir(ruta.clone());
+        let antes = fs::read(&ruta).unwrap();
+        let (mut a, _) = Almacen::abrir(ruta.clone(), Memoria::nueva(true));
+        let apartado = a.empezar_de_nuevo().unwrap();
+        assert_eq!((a.estado(), fs::read(&apartado).unwrap()), (Estado::PorCrear, antes));
+        a.crear(CODIGO, None).unwrap();
+        assert_ne!(a.empezar_de_nuevo().unwrap(), apartado);
     }
 
     #[test]
     fn dos_ventanas_no_se_pisan() {
         let c = Carpeta::nueva("dos");
         let ruta = c.0.join("datos.json");
-        let (mut a, _) = Almacen::abrir(ruta.clone());
-        let (mut b, _) = Almacen::abrir(ruta);
+        let (mut a, _) = abrir(ruta.clone());
+        let (mut b, _) = abrir(ruta);
         a.guardar(Operacion::default(), None).unwrap();
         b.guardar(Operacion::default(), None).unwrap();
         assert_eq!(b.datos.operaciones.len(), 2);

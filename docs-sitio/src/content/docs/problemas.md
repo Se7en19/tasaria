@@ -18,14 +18,23 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 **«El total cambió desde que guardaste esta operación. Revísalo.»** La versión actual de la app calcula un total distinto. Compara los renglones y guarda otra vez cuando estés de acuerdo.
 
+## Al abrir
+
+**«Abre tus datos».** El equipo no tiene la llave, o creaste una contraseña. Escribe tu código de recuperación o tu contraseña. Puedes escribir el código sin guiones y en minúsculas.
+
+**Perdí el código y la contraseña.** Nadie puede recuperar ese archivo. Si Tasaria todavía abre en otro equipo o sesión, crea un código nuevo en **Ajustes > Seguridad**. Si no abre, pulsa **Empezar de nuevo**: la app abre vacía y conserva el archivo como `Operaciones sin abrir 1.json`.
+
+**«Este equipo no tiene un llavero disponible».** En Linux, instala GNOME Keyring o KWallet para abrir sin contraseña. También puedes seguir con la contraseña.
+
+**«El archivo cambió fuera de esta ventana».** Creaste un código nuevo en otra ventana. Cierra Tasaria y vuelve a abrirla.
+
 ## Al guardar
 
-**«El archivo de operaciones está dañado. No se modificó.»** La app no pudo leer el archivo y lo dejó como estaba.
+**«El archivo de operaciones está dañado o no es de Tasaria. No se modificó nada.»** La app no pudo leer el archivo y lo dejó como estaba.
 
-1. Cierra la app.
-2. Mueve `operaciones.json` a otra carpeta.
-3. Abre la app. Empieza con una lista vacía.
-4. En **Ajustes > Archivos**, pulsa **Restaurar** y elige tu respaldo.
+1. Pulsa **Empezar de nuevo**. La app conserva el archivo dañado con otro nombre.
+2. Guarda tu código de recuperación nuevo.
+3. En **Ajustes > Archivos**, pulsa **Restaurar** y elige tu respaldo.
 
 **«El archivo de operaciones es de una versión más nueva.»** Abriste el archivo con una versión anterior de la app. Instala la más reciente.
 

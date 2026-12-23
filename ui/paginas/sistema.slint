@@ -2,7 +2,7 @@
 import { ScrollView, AboutSlint } from "std-widgets.slint";
 import { Tema, Foco, Nota, Lista } from "../controles.slint";
 import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo, Muestras } from "../piezas.slint";
-import { Nav, Aviso, Tablero, Op } from "../estado.slint";
+import { Nav, Aviso, Tablero, Op, Seguro } from "../estado.slint";
 import { Dato } from "pedimento.slint";
 
 export component Datos inherits Rectangle {
@@ -96,7 +96,7 @@ component Seccion inherits Text {
 
 // Secciones de Ajustes. Un solo punto de Tab; las flechas cambian de sección.
 component Secciones inherits Rectangle {
-    property <[string]> nombres: ["Apariencia", "Valores iniciales", "Importador", "Archivos", "Acerca de"];
+    property <[string]> nombres: ["Apariencia", "Valores iniciales", "Importador", "Archivos", "Seguridad", "Acerca de"];
     public function enfocar() { foco.focus(); }
     function mover(paso: int) {
         Nav.seccion = max(0, min(root.nombres.length - 1, Nav.seccion + paso));
@@ -149,7 +149,7 @@ export component Ajustes inherits FocusScope {
     callback cerrar();
     property <bool> visto;
     // Un diálogo se lleva el foco; al cerrarse, vuelve aquí.
-    property <bool> dialogo: Aviso.abierto;
+    property <bool> dialogo: Aviso.abierto || Seguro.modo != 0;
     changed dialogo => { if (!self.dialogo) { root.focus(); } }
 
     // El ScrollView no sigue al foco.
@@ -315,7 +315,7 @@ export component Ajustes inherits FocusScope {
                             if Nav.seccion == 2: VerticalLayout {
                                 spacing: 16px;
                                 Seccion { text: "Importador"; }
-                                Nota { text: "Llena el pedimento de cada operación nueva. Se guarda solo en este equipo, sin cifrar."; }
+                                Nota { text: "Llena el pedimento de cada operación nueva. Se guarda cifrado en este equipo."; }
                                 FlexboxLayout {
                                     alignment: stretch;
                                     spacing: 16px;
@@ -350,7 +350,7 @@ export component Ajustes inherits FocusScope {
                                 Divisor { }
                                 Ajuste {
                                     nombre: "Respaldo";
-                                    detalle: "Un archivo con operaciones, favoritas, valores iniciales e importador. No va cifrado.";
+                                    detalle: "Un archivo con operaciones, favoritas, valores iniciales e importador. Va cifrado.";
                                     HorizontalLayout {
                                         spacing: 8px;
                                         Boton { texto: "Restaurar"; pulsado => { Tablero.restaurar(); } }
@@ -364,6 +364,34 @@ export component Ajustes inherits FocusScope {
                                 }
                             }
                             if Nav.seccion == 4: VerticalLayout {
+                                Seccion { text: "Seguridad"; }
+                                Ajuste {
+                                    nombre: "Tus datos se guardan cifrados en tu equipo";
+                                    detalle: Seguro.hay-contrasena ? "AES-256-GCM. Se abren con tu contraseña." : "AES-256-GCM. La llave está en el llavero de tu sesión.";
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Código de recuperación";
+                                    detalle: "¿Lo perdiste o alguien lo vio? Crea otro.";
+                                    Boton { texto: "Crear otro"; pulsado => { Seguro.codigo-nuevo(); } }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Contraseña al abrir";
+                                    detalle: Seguro.hay-contrasena ? "Activa." : "Opcional. Útil si otras personas usan tu sesión.";
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        if Seguro.hay-contrasena: Boton { texto: "Quitar"; pulsado => { Seguro.quitar-contrasena(); } }
+                                        Boton { texto: Seguro.hay-contrasena ? "Cambiar" : "Crear"; pulsado => { Seguro.cambiar-contrasena(); } }
+                                    }
+                                }
+                                Divisor { }
+                                Ajuste {
+                                    nombre: "Lo que no protege";
+                                    detalle: "Los PDF, CSV y HTML exportados no van cifrados. Tampoco protege de un virus ni de quien use tu sesión abierta.";
+                                }
+                            }
+                            if Nav.seccion == 5: VerticalLayout {
                                 spacing: 16px;
                                 Seccion { text: "Acerca de"; }
                                 HorizontalLayout {
@@ -377,7 +405,7 @@ export component Ajustes inherits FocusScope {
                                     }
                                 }
                                 Text {
-                                    text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.";
+                                    text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía, incluido el cifrado. Quien la usa es responsable de verificar cada dato antes de declarar.";
                                     color: Tema.texto-2;
                                     font-size: 13px * Tema.letra;
                                     wrap: word-wrap;

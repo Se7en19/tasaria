@@ -154,6 +154,8 @@ pub struct Pdf {
     titulo: String,
     /// Se repite arriba de cada página, después de la primera.
     encabezado: String,
+    /// Marca de agua de cada página. Vacía: sin marca.
+    marca: &'static str,
     paginas: Vec<String>,
     /// Altura libre, medida desde abajo.
     y: f32,
@@ -161,7 +163,15 @@ pub struct Pdf {
 
 impl Pdf {
     pub fn nuevo(titulo: &str, encabezado: &str) -> Self {
-        let mut p = Pdf { titulo: titulo.into(), encabezado: encabezado.into(), paginas: Vec::new(), y: 0.0 };
+        Self::con_marca(titulo, encabezado, "BORRADOR SIN VALIDEZ")
+    }
+
+    pub fn sin_marca(titulo: &str) -> Self {
+        Self::con_marca(titulo, titulo, "")
+    }
+
+    fn con_marca(titulo: &str, encabezado: &str, marca: &'static str) -> Self {
+        let mut p = Pdf { titulo: titulo.into(), encabezado: encabezado.into(), marca, paginas: Vec::new(), y: 0.0 };
         p.pagina();
         p.texto(MARGEN, p.y - 14.0, 15.0, true, Tinta::Negra, titulo);
         p.y -= 26.0;
@@ -175,7 +185,7 @@ impl Pdf {
     fn pagina(&mut self) {
         // Marca de agua: va primero para quedar detrás.
         let (seno, coseno) = 52f32.to_radians().sin_cos();
-        let marca = "BORRADOR SIN VALIDEZ";
+        let marca = self.marca;
         let largo = medir(marca, 58.0, true);
         let (x, y) = (ANCHO / 2.0 - coseno * largo / 2.0 + 20.0, ALTO / 2.0 - seno * largo / 2.0);
         self.paginas.push(format!(

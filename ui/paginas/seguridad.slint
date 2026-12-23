@@ -1,0 +1,188 @@
+// Código de recuperación, desbloqueo y contraseña. Cubre toda la ventana.
+import { ScrollView } from "std-widgets.slint";
+import { Tema, Foco, Campo } from "../controles.slint";
+import { Boton, Marca } from "../piezas.slint";
+import { Aviso, Seguro } from "../estado.slint";
+
+component Parrafo inherits Text {
+    color: Tema.texto-2;
+    font-size: 14px * Tema.letra;
+    wrap: word-wrap;
+}
+
+export component Seguridad inherits FocusScope {
+    property <bool> con-codigo: Seguro.modo == 1 || Seguro.modo == 5;
+    property <bool> con-secreto: Seguro.modo == 2 || Seguro.modo == 4 || Seguro.modo == 7 || (Seguro.modo >= 5 && Seguro.hay-contrasena);
+    property <bool> con-nueva: Seguro.modo == 6 || (Seguro.modo == 1 && Seguro.sin-llavero);
+    property <bool> dialogo: Aviso.abierto;
+    changed dialogo => { if (!self.dialogo) { tope.focus(); } }
+
+    // El ScrollView no sigue al foco.
+    function seguir(y: length) {
+        if (y < 40px) {
+            zona.content-y = min(0px, zona.content-y - y + 40px);
+        } else if (y + 80px * Tema.letra > root.height) {
+            zona.content-y -= y + 80px * Tema.letra - root.height;
+        }
+    }
+    property <length> foco-y: Foco.y;
+    changed foco-y => { root.seguir(self.foco-y); }
+    property <length> boton-y: Foco.boton-y;
+    changed boton-y => { root.seguir(self.boton-y); }
+
+    focus-on-tab-navigation: false;
+    // El foco empieza en el primer tope: así Tab entra por el principio.
+    init => { tope.focus(); }
+    capture-key-pressed(e) => {
+        if (Aviso.abierto) { Aviso.tecla(e); return accept; }
+        if (e.text == Key.Escape) { Seguro.cancelar(); return accept; }
+        reject
+    }
+
+    // Los dos topes dan la vuelta: Tab no sale a la página de atrás.
+    tope := FocusScope {
+        width: 0;
+        height: 0;
+        focus-gained(motivo) => { if (motivo == FocusReason.tab-navigation) { principal.enfocar(); } }
+    }
+
+    Rectangle {
+        background: Tema.lienzo;
+        TouchArea { scroll-event(e) => { accept } }
+    }
+    zona := ScrollView {
+        width: root.width;
+        height: root.height;
+        HorizontalLayout {
+            width: zona.width;
+            min-height: zona.height;
+            alignment: center;
+            VerticalLayout {
+                width: 460px * Tema.letra;
+                alignment: center;
+                spacing: 16px;
+                padding-top: 32px;
+                padding-bottom: 32px;
+                HorizontalLayout { alignment: start; Marca { lado: 40px; } }
+                Text {
+                    text: Seguro.modo == 1 ? (Seguro.migra ? "Tus datos ahora se guardan cifrados" : "Guarda tu código de recuperación")
+                        : Seguro.modo == 2 ? "Abre tus datos"
+                        : Seguro.modo == 3 ? "No se pudieron leer tus datos"
+                        : Seguro.modo == 4 ? "Este respaldo es de otro equipo o de otro código"
+                        : Seguro.modo == 5 ? "Guarda tu código nuevo"
+                        : Seguro.modo == 6 ? (Seguro.hay-contrasena ? "Cambia tu contraseña" : "Crea una contraseña")
+                        : "Quita la contraseña";
+                    color: Tema.texto;
+                    font-size: 24px * Tema.letra;
+                    font-weight: 600;
+                    letter-spacing: -0.3px;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                }
+                Parrafo {
+                    text: Seguro.modo == 1 && Seguro.sin-llavero ? "Este código abre tus datos si cambias de equipo u olvidas tu contraseña."
+                        : Seguro.modo == 1 ? "Tasaria abre sin preguntar en tu sesión. Este código abre tus datos si cambias de equipo o falla el llavero del sistema."
+                        : Seguro.modo == 2 ? "Escribe tu código de recuperación o tu contraseña."
+                        : Seguro.modo == 3 ? "Tasaria no modificó el archivo. Puedes empezar de nuevo y después restaurar un respaldo."
+                        : Seguro.modo == 4 ? "Escribe el código de recuperación o la contraseña que tenía al hacerlo."
+                        : Seguro.modo == 5 ? "El anterior dejará de abrir tus datos. Consérvalo si tienes respaldos hechos con él."
+                        : Seguro.modo == 6 ? "Tasaria la pedirá cada vez que abra. Si la olvidas, entra con tu código de recuperación."
+                        : "Tasaria volverá a abrir sin preguntar en tu sesión.";
+                }
+                if root.con-codigo: VerticalLayout {
+                    spacing: 16px;
+                    Rectangle {
+                        height: 56px * Tema.letra;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: Tema.linea;
+                        background: Tema.superficie;
+                        clave := TextInput {
+                            text: Seguro.codigo;
+                            read-only: true;
+                            single-line: true;
+                            color: Tema.texto;
+                            font-family: "IBM Plex Mono";
+                            font-size: 18px * Tema.letra;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            accessible-label: "Código de recuperación";
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        Boton { texto: "Guardar PDF"; pulsado => { Seguro.guardar-hoja(); } }
+                        Boton { texto: "Copiar"; pulsado => { clave.select-all(); clave.copy(); clave.clear-selection(); Seguro.copiado(); } }
+                    }
+                }
+                if root.con-codigo: Text {
+                    text: "Guárdalo fuera de este equipo. Si pierdes el código y el acceso al equipo, nadie puede recuperar tus datos, tampoco los autores de Tasaria.";
+                    color: Tema.aviso;
+                    font-size: 13px * Tema.letra;
+                    wrap: word-wrap;
+                }
+                if root.con-codigo: Campo {
+                    etiqueta: "Últimos 4 caracteres del código";
+                    texto <=> Seguro.fin;
+                    aceptado => { Seguro.aceptar(); }
+                }
+                if root.con-secreto: Campo {
+                    etiqueta: Seguro.modo == 5 ? "Contraseña actual" : Seguro.modo >= 6 ? "Contraseña actual o código" : "Código o contraseña";
+                    secreto: !Seguro.ver;
+                    texto <=> Seguro.secreto;
+                    aceptado => { Seguro.aceptar(); }
+                    init => { if (Seguro.modo == 2 || Seguro.modo == 4 || Seguro.modo == 7) { self.enfocar(); } }
+                }
+                if Seguro.modo == 1 && Seguro.sin-llavero: Parrafo {
+                    text: "Este equipo no tiene un llavero disponible, así que hace falta una contraseña para abrir Tasaria.";
+                }
+                if root.con-nueva: Campo {
+                    etiqueta: "Contraseña nueva, de 12 caracteres o más";
+                    secreto: !Seguro.ver;
+                    texto <=> Seguro.nueva;
+                    aceptado => { Seguro.aceptar(); }
+                }
+                if root.con-nueva: Campo {
+                    etiqueta: "Repite la contraseña";
+                    secreto: !Seguro.ver;
+                    texto <=> Seguro.repetida;
+                    aceptado => { Seguro.aceptar(); }
+                }
+                if Seguro.error != "": Text {
+                    text: Seguro.error;
+                    color: Tema.error;
+                    font-size: 13px * Tema.letra;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                    accessible-label: Seguro.error;
+                }
+                HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 8px;
+                    if root.con-secreto || root.con-nueva: Boton {
+                        tipo: 2;
+                        texto: Seguro.ver ? "Ocultar" : "Mostrar";
+                        nombre: Seguro.ver ? "Ocultar lo escrito" : "Mostrar lo escrito";
+                        pulsado => { Seguro.ver = !Seguro.ver; }
+                    }
+                    if Seguro.modo == 2: Boton { tipo: 2; texto: "Empezar de nuevo"; pulsado => { Seguro.empezar(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    if Seguro.modo > 3: Boton { texto: "Cancelar"; pulsado => { Seguro.cancelar(); } }
+                    principal := Boton {
+                        tipo: 1;
+                        texto: Seguro.modo == 1 ? "Continuar"
+                            : Seguro.modo == 2 ? "Abrir"
+                            : Seguro.modo == 3 ? "Empezar de nuevo"
+                            : Seguro.modo == 4 ? "Abrir respaldo"
+                            : Seguro.modo == 5 ? "Usar este código"
+                            : Seguro.modo == 6 ? "Guardar contraseña"
+                            : "Quitar contraseña";
+                        pulsado => { if (Seguro.modo == 3) { Seguro.empezar(); } else { Seguro.aceptar(); } }
+                    }
+                }
+            }
+        }
+    }
+    FocusScope { width: 0; height: 0; focus-gained => { tope.focus(); } }
+}
