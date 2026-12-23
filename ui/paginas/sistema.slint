@@ -378,7 +378,7 @@ export component Ajustes inherits FocusScope {
                                 Divisor { }
                                 Ajuste {
                                     nombre: "Contraseña al abrir";
-                                    detalle: Seguro.hay-contrasena ? "Activa." : "Opcional. Útil si otras personas usan tu sesión.";
+                                    detalle: Seguro.hay-contrasena ? "Activa. Si alguien la conoció, cámbiala y después crea otro código." : "Opcional. Útil si otras personas usan tu sesión.";
                                     HorizontalLayout {
                                         spacing: 8px;
                                         if Seguro.hay-contrasena: Boton { texto: "Quitar"; pulsado => { Seguro.quitar-contrasena(); } }

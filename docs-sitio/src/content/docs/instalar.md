@@ -10,6 +10,8 @@ La versión actual está en la [página de descargas](/#descargar).
 
 ## Linux
 
+Necesitas Ubuntu 22.04, Debian 12 o una distribución más reciente (glibc 2.35 o posterior).
+
 1. Descarga `tasaria-x.y.z-linux-x86_64.tar.gz` desde la [página de Tasaria](/#descargar).
 2. Descomprímelo y ejecuta su instalador:
 

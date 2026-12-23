@@ -72,7 +72,7 @@ herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con f
 ### Compilar los ejecutables
 
 ```sh
-# Linux
+# Linux. Necesita Docker: compila en Ubuntu 22.04 para que el programa abra en esa versión y en las posteriores.
 herramientas/paquete_linux.sh
 
 # Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig, LLVM y NSIS o Docker.

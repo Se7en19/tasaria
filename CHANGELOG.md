@@ -2,6 +2,12 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [1.1.1] - 2026-12-23
+
+### Correcciones
+- El paquete de Linux abre en Ubuntu 22.04, Debian 12 y versiones posteriores. Los de la 1.0.0 y la 1.1.0 pedían glibc 2.43.
+- Ajustes > Seguridad explica qué hacer si alguien conoció tu contraseña: cambiarla y crear otro código.
+
 ## [1.1.0] - 2026-12-23
 
 ### Nuevo
