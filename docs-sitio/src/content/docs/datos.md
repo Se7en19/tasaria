@@ -18,7 +18,7 @@ La pantalla **Datos** muestra esta misma información dentro de la app.
 | Tratados | 13 | Sin fecha | Sin tasas preferenciales |
 | Incoterms | 11 | Sin fecha | Sin validar |
 | Países | 195 | Sin fecha | Sin validar |
-| Aduanas | 49 | Sin fecha | Sin validar |
+| Aduanas y secciones | 123 | 23/11/2026 | Fuente oficial: Anexo 22 de las RGCE |
 
 ## Diferencias conocidas
 

@@ -66,6 +66,22 @@ struct Incoterm {
 #[derive(Deserialize)]
 struct Pais {
     name: String,
+    /// Clave SAAI M3 del Apéndice 4.
+    saai: String,
+}
+
+/// Claves del Anexo 22 de las RGCE: clave y descripción.
+#[derive(Deserialize)]
+pub struct Anexo22 {
+    pub aduanas: Vec<(String, String)>,
+    /// El Anexo 22 las publica con la sección en blanco.
+    pub aduanas_sin_clave: Vec<String>,
+    pub transportes: Vec<(String, String)>,
+    pub paises: Vec<(String, String)>,
+    pub unidades: Vec<(String, String)>,
+    pub valoracion: Vec<(String, String)>,
+    pub pagos: Vec<(String, String)>,
+    pub destinos: Vec<(String, String)>,
 }
 
 pub struct Registro {
@@ -104,7 +120,9 @@ pub struct Catalogo {
     /// Código y qué gastos se suman: flete, seguro, otros.
     pub incoterms: Vec<(String, [bool; 3])>,
     pub incoterms_detalle: Vec<String>,
-    pub aduanas: Vec<String>,
+    pub anexo22: Anexo22,
+    /// Nombre del país en la app y su clave SAAI M3.
+    saai: HashMap<String, String>,
     pub tratados: usize,
     cuotas: HashMap<String, CuotaJson>,
     listado: HashSet<String>,
@@ -208,6 +226,7 @@ impl Catalogo {
             .collect();
 
         let paises: Vec<Pais> = leer("paises.json", include_str!("../datos/paises.json"));
+        let saai = paises.iter().map(|p| (p.name.clone(), p.saai.clone())).collect();
         let mut paises: Vec<String> = paises.into_iter().map(|p| p.name).collect();
         paises.sort_by_key(|p| normaliza(p));
 
@@ -231,7 +250,8 @@ impl Catalogo {
             paises,
             incoterms,
             incoterms_detalle,
-            aduanas: leer("aduanas.json", include_str!("../datos/aduanas.json")),
+            anexo22: leer("anexo22.json", include_str!("../datos/anexo22.json")),
+            saai,
             tratados: tratados.len(),
             cuotas: leer(
                 "cuotas-compensatorias.json",
@@ -240,6 +260,11 @@ impl Catalogo {
             listado: listado.fracciones,
             bienes: leer::<Ieps>("ieps.json", include_str!("../datos/ieps.json")).bienes,
         }
+    }
+
+    /// Clave SAAI M3 de un país del catálogo.
+    pub fn clave_pais(&self, nombre: &str) -> Option<&str> {
+        self.saai.get(nombre).map(String::as_str)
     }
 
     /// Lo que el cálculo necesita saber de una fracción y un país de origen.

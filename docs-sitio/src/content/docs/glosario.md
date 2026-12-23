@@ -24,7 +24,7 @@ Son explicaciones cortas para leer la app. No sustituyen la definición de la le
 | NICO | Número de identificación comercial. Dos dígitos que acompañan a la fracción. |
 | NOM | Norma oficial mexicana. |
 | Partida y subpartida | Niveles de la tarifa que agrupan fracciones: cuatro y seis dígitos. |
-| Pedimento | Declaración que se presenta ante la aduana. Tasaria no lo genera. |
+| Pedimento | Declaración que se presenta ante la aduana. Tasaria prepara un borrador sin validez. |
 | PRV | Prevalidación electrónica del pedimento. |
 | RRNA | Regulaciones y restricciones no arancelarias. |
 | SE | Secretaría de Economía. |

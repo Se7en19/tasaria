@@ -21,7 +21,7 @@ pub const CONCEPTOS: [&str; 9] = [
 const AVISO: &str = "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Verifica cada dato antes de declarar.";
 
 /// Una celda. Lo que parece fórmula se marca como texto para que Excel no lo ejecute.
-fn celda(texto: &str) -> String {
+pub fn celda(texto: &str) -> String {
     let riesgo = texto.starts_with(['=', '+', '-', '@', '\t', '\r']);
     let texto = if riesgo { format!("'{texto}") } else { texto.to_string() };
     if texto.contains(['"', ',', '\n', '\r']) {
@@ -127,8 +127,13 @@ footer {{ color: #63676f; font-size: 12px; margin-top: 32px; }}
     )
 }
 
-/// Guarda sin pisar nada: si el nombre existe, agrega un número.
-pub fn escribir(carpeta: &Path, nombre: &str, extension: &str, texto: &str) -> Result<PathBuf, String> {
+/// Prueba "nombre", "nombre (2)"… hasta que uno esté libre. Lo escrito nunca sale de la carpeta.
+fn sin_pisar<T>(
+    carpeta: &Path,
+    nombre: &str,
+    extension: &str,
+    crear: impl Fn(&Path) -> std::io::Result<T>,
+) -> Result<(PathBuf, T), String> {
     let limpio: String = nombre
         .chars()
         .map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.') { c } else { '-' })
@@ -140,14 +145,30 @@ pub fn escribir(carpeta: &Path, nombre: &str, extension: &str, texto: &str) -> R
     };
     for i in 1..1000 {
         let sufijo = if i == 1 { String::new() } else { format!(" ({i})") };
-        let ruta = carpeta.join(format!("{limpio}{sufijo}.{extension}"));
-        match crear_privado(&ruta, false).and_then(|mut f| f.write_all(texto.as_bytes())) {
-            Ok(()) => return Ok(ruta),
+        let ruta = carpeta.join(format!("{limpio}{sufijo}{extension}"));
+        match crear(&ruta) {
+            Ok(t) => return Ok((ruta, t)),
             Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
             Err(e) => return Err(format!("No se pudo exportar: {e}")),
         }
     }
     Err("No se pudo exportar: hay demasiados archivos con ese nombre.".into())
+}
+
+/// Guarda sin pisar nada: si el nombre existe, agrega un número.
+pub fn escribir(carpeta: &Path, nombre: &str, extension: &str, datos: impl AsRef<[u8]>) -> Result<PathBuf, String> {
+    let (ruta, mut f) = sin_pisar(carpeta, nombre, &format!(".{extension}"), |r| crear_privado(r, false))?;
+    f.write_all(datos.as_ref()).map_err(|e| format!("No se pudo exportar: {e}"))?;
+    Ok(ruta)
+}
+
+/// Crea una carpeta nueva que solo su dueño puede abrir.
+pub fn crear_carpeta(dentro: &Path, nombre: &str) -> Result<PathBuf, String> {
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut c = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut c, 0o700);
+    sin_pisar(dentro, nombre, "", |r| c.create(r)).map(|(ruta, ())| ruta)
 }
 
 #[cfg(test)]
@@ -183,5 +204,8 @@ mod pruebas {
         assert_ne!(a, b);
         assert!(a.parent() == Some(&c.0) && b.parent() == Some(&c.0));
         assert_eq!(std::fs::read_to_string(a).unwrap(), "1");
+        let a = crear_carpeta(&c.0, "../y").unwrap();
+        let b = crear_carpeta(&c.0, "../y").unwrap();
+        assert!(a != b && a.parent() == Some(&c.0) && b.parent() == Some(&c.0));
     }
 }

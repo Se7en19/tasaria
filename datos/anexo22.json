@@ -1,0 +1,1822 @@
+{
+ "fuente": "SHCP, Anexo 22 de las RGCE para 2026, compilado con la Tercera Modificación",
+ "url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rgce/compiladas/CompiladoAnexo22_3raRMRGCE2026.pdf",
+ "corte": "2026-11-23",
+ "aduanas": [
+  [
+   "010",
+   "Acapulco, Acapulco de Juárez, Guerrero"
+  ],
+  [
+   "012",
+   "Aeropuerto Internacional General Juan N. Álvarez, Acapulco, Guerrero"
+  ],
+  [
+   "020",
+   "Agua Prieta, Agua Prieta, Sonora"
+  ],
+  [
+   "050",
+   "Subteniente López, Subteniente López, Quintana Roo"
+  ],
+  [
+   "051",
+   "Subteniente López II “Chactemal”, Othón P. Blanco, Chetumal, Quintana Roo"
+  ],
+  [
+   "060",
+   "Ciudad del Carmen, Ciudad del Carmen, Campeche"
+  ],
+  [
+   "063",
+   "Seybaplaya, Seybaplaya, Campeche"
+  ],
+  [
+   "070",
+   "Ciudad Juárez, Juárez, Chihuahua"
+  ],
+  [
+   "071",
+   "Puente Internacional Zaragoza Isleta, Juárez, Chihuahua"
+  ],
+  [
+   "072",
+   "San Jerónimo-Santa Teresa, Juárez, Chihuahua"
+  ],
+  [
+   "073",
+   "Aeropuerto Internacional Abraham González, Juárez, Chihuahua"
+  ],
+  [
+   "074",
+   "Guadalupe-Tornillo, Guadalupe, Chihuahua"
+  ],
+  [
+   "080",
+   "Coatzacoalcos, Coatzacoalcos, Veracruz"
+  ],
+  [
+   "110",
+   "Ensenada, Ensenada, Baja California"
+  ],
+  [
+   "120",
+   "Guaymas, Guaymas, Sonora"
+  ],
+  [
+   "121",
+   "Aeropuerto Internacional General Ignacio Pesqueira García, Hermosillo, Sonora"
+  ],
+  [
+   "123",
+   "Ciudad Obregón Adyacente al Aeropuerto de Ciudad Obregón, Cajeme, Sonora"
+  ],
+  [
+   "140",
+   "La Paz, La Paz, Baja California Sur"
+  ],
+  [
+   "142",
+   "San José del Cabo, Los Cabos, Baja California Sur"
+  ],
+  [
+   "143",
+   "Cabo San Lucas, Los Cabos, Baja California Sur"
+  ],
+  [
+   "144",
+   "Santa Rosalía, Mulegé, Baja California Sur"
+  ],
+  [
+   "145",
+   "Loreto, Loreto, Baja California Sur"
+  ],
+  [
+   "147",
+   "Pichilingue, La Paz, Baja California Sur"
+  ],
+  [
+   "160",
+   "Manzanillo, Manzanillo, Colima"
+  ],
+  [
+   "161",
+   "Armería, Armería, Colima"
+  ],
+  [
+   "170",
+   "Matamoros, Matamoros, Tamaulipas"
+  ],
+  [
+   "171",
+   "Lucio Blanco-Los Indios, Matamoros, Tamaulipas"
+  ],
+  [
+   "172",
+   "Ferroviaria de Matamoros, Matamoros, Tamaulipas"
+  ],
+  [
+   "180",
+   "Mazatlán, Mazatlán, Sinaloa"
+  ],
+  [
+   "183",
+   "Topolobampo, Ahome, Sinaloa"
+  ],
+  [
+   "184",
+   "Aeropuerto Internacional de Culiacán, Culiacán, Sinaloa"
+  ],
+  [
+   "190",
+   "Mexicali, Mexicali, Baja California"
+  ],
+  [
+   "192",
+   "Los Algodones, Mexicali, Baja California"
+  ],
+  [
+   "193",
+   "San Felipe, San Felipe, Baja California"
+  ],
+  [
+   "200",
+   "México, Ciudad de México"
+  ],
+  [
+   "202",
+   "Importación y Exportación de Contenedores, Alcaldía Azcapotzalco, Ciudad de México"
+  ],
+  [
+   "220",
+   "Naco, Naco, Sonora"
+  ],
+  [
+   "230",
+   "Nogales, Nogales, Sonora"
+  ],
+  [
+   "231",
+   "Sásabe, Sáric, Sonora"
+  ],
+  [
+   "240",
+   "Nuevo Laredo, Nuevo Laredo, Tamaulipas"
+  ],
+  [
+   "250",
+   "Ojinaga, Ojinaga, Chihuahua"
+  ],
+  [
+   "260",
+   "Puerto Palomas, Puerto Palomas, Chihuahua"
+  ],
+  [
+   "270",
+   "Piedras Negras, Piedras Negras, Coahuila de Zaragoza"
+  ],
+  [
+   "271",
+   "Aeropuerto Internacional Plan de Guadalupe, Ramos Arizpe, Coahuila de Zaragoza"
+  ],
+  [
+   "280",
+   "Progreso, Progreso, Yucatán"
+  ],
+  [
+   "282",
+   "Aeropuerto Internacional Lic. Manuel Crescencio Rejón, Mérida, Yucatán"
+  ],
+  [
+   "300",
+   "Ciudad Reynosa, Reynosa, Tamaulipas"
+  ],
+  [
+   "302",
+   "Las Flores, Río Bravo, Tamaulipas"
+  ],
+  [
+   "304",
+   "Aeropuerto Internacional General. Lucio Blanco, Reynosa, Tamaulipas"
+  ],
+  [
+   "305",
+   "Río Bravo-Donna, Río Bravo, Tamaulipas"
+  ],
+  [
+   "306",
+   "Anzaldúas, Reynosa, Tamaulipas"
+  ],
+  [
+   "310",
+   "Salina Cruz, Salina Cruz, Oaxaca"
+  ],
+  [
+   "311",
+   "Aeropuerto Internacional de Oaxaca, Santa Cruz Xoxocotlán, Oaxaca"
+  ],
+  [
+   "330",
+   "San Luis Río Colorado, San Luis Río Colorado, Sonora"
+  ],
+  [
+   "340",
+   "Ciudad Miguel Alemán, Miguel Alemán, Tamaulipas"
+  ],
+  [
+   "342",
+   "Guerrero, Guerrero, Tamaulipas"
+  ],
+  [
+   "370",
+   "Ciudad Hidalgo, Ciudad Hidalgo, Chiapas"
+  ],
+  [
+   "372",
+   "Ciudad Talismán, Tuxtla Chico, Chiapas"
+  ],
+  [
+   "375",
+   "Puerto Chiapas, Tapachula, Chiapas"
+  ],
+  [
+   "376",
+   "Ciudad Cuauhtémoc, Frontera Comalapa, Chiapas"
+  ],
+  [
+   "380",
+   "Tampico, Tampico, Tamaulipas"
+  ],
+  [
+   "390",
+   "Tecate, Tecate, Baja California"
+  ],
+  [
+   "400",
+   "Tijuana, Tijuana, Baja California"
+  ],
+  [
+   "402",
+   "Aeropuerto Internacional denominado Abelardo L. Rodríguez, Tijuana, Baja California"
+  ],
+  [
+   "420",
+   "Tuxpan, Tuxpan de Rodríguez Cano, Veracruz"
+  ],
+  [
+   "421",
+   "Tuxpan, Tuxpan, Veracruz"
+  ],
+  [
+   "430",
+   "Veracruz, Veracruz, Veracruz"
+  ],
+  [
+   "432",
+   "Aeropuerto Internacional General Heriberto Jara Corona, Veracruz, Veracruz"
+  ],
+  [
+   "440",
+   "Ciudad Acuña, Ciudad Acuña, Coahuila de Zaragoza"
+  ],
+  [
+   "460",
+   "Torreón, Torreón, Coahuila de Zaragoza"
+  ],
+  [
+   "462",
+   "Gómez Palácio, Gómez Palácio, Durango"
+  ],
+  [
+   "463",
+   "Aeropuerto Internacional General Guadalupe Victoria, Durango, Durango"
+  ],
+  [
+   "461",
+   "Aeropuerto Internacional de Torreón “Francisco Sarabia”, Coahuila de Zaragoza"
+  ],
+  [
+   "470",
+   "Aeropuerto Internacional de la Ciudad de México"
+  ],
+  [
+   "480",
+   "Guadalajara, Tlajomulco de Zúñiga, Jalisco"
+  ],
+  [
+   "481",
+   "Puerto Vallarta, Puerto Vallarta, Jalisco"
+  ],
+  [
+   "500",
+   "Sonoyta, Sonoyta, Sonora"
+  ],
+  [
+   "501",
+   "San Emeterio, General Plutarco Elías Calles, Sonora"
+  ],
+  [
+   "510",
+   "Lázaro Cárdenas, Lázaro Cárdenas, Michoacán"
+  ],
+  [
+   "511",
+   "Aeropuerto Internacional Ixtapa-Zihuatanejo, Zihuatanejo de Azueta, Guerrero"
+  ],
+  [
+   "520",
+   "Monterrey, General Mariano Escobedo, Nuevo León"
+  ],
+  [
+   "521",
+   "Aeropuerto Internacional General Mariano Escobedo, Apodaca, Nuevo León"
+  ],
+  [
+   "523",
+   "Salinas Victoria A (terminal ferroviaria), Salinas Victoria, Nuevo León"
+  ],
+  [
+   "524",
+   "General Escobedo, General Escobedo, Nuevo León"
+  ],
+  [
+   "525",
+   "Salinas Victoria B (Interpuerto), Salinas Victoria, Nuevo León"
+  ],
+  [
+   "530",
+   "Cancún, Cancún, Quintana Roo"
+  ],
+  [
+   "532",
+   "Aeropuerto Internacional de Cozumel, Cozumel, Quintana Roo"
+  ],
+  [
+   "533",
+   "Puerto Morelos, Puerto Morelos, Quintana Roo"
+  ],
+  [
+   "640",
+   "Querétaro, El Marques y Colón, Querétaro"
+  ],
+  [
+   "647",
+   "Hidalgo, Atotonilco de Tula, Hidalgo"
+  ],
+  [
+   "650",
+   "Toluca, Toluca, Estado de México"
+  ],
+  [
+   "651",
+   "San Cayetano Morelos, Toluca, Estado de México"
+  ],
+  [
+   "670",
+   "Chihuahua, Chihuahua, Chihuahua"
+  ],
+  [
+   "672",
+   "Aeropuerto Internacional General Roberto Fierro Villalobos, Chihuahua, Chihuahua"
+  ],
+  [
+   "730",
+   "Aguascalientes, San Francisco de los Romo, Aguascalientes"
+  ],
+  [
+   "731",
+   "Parque Multimodal Interpuerto, San Luis Potosí, San Luis Potosí"
+  ],
+  [
+   "733",
+   "Aeropuerto Internacional Ponciano Arriaga, Soledad de Graciano Sánchez, San Luis Potosí"
+  ],
+  [
+   "732",
+   "Aeropuerto Internacional General Leobardo C. Ruiz, en Calera, Zacatecas"
+  ],
+  [
+   "734",
+   "La Pila-Villa, Villa de Reyes, San Luis Potosí"
+  ],
+  [
+   "735",
+   "Aeropuerto Internacional Lic. Jesús Terán Peredo, Aguascalientes, Aguascalientes"
+  ],
+  [
+   "750",
+   "Puebla, Heroica Puebla de Zaragoza, Puebla"
+  ],
+  [
+   "751",
+   "Cuernavaca, Jiutepec, Morelos"
+  ],
+  [
+   "754",
+   "Aeropuerto Internacional Hermanos Serdán, Huejotzingo, Puebla"
+  ],
+  [
+   "800",
+   "Colombia, Colombia, Nuevo León"
+  ],
+  [
+   "810",
+   "Altamira, Altamira, Tamaulipas"
+  ],
+  [
+   "820",
+   "Ciudad Camargo, Camargo, Tamaulipas"
+  ],
+  [
+   "830",
+   "Dos Bocas, Paraíso, Tabasco"
+  ],
+  [
+   "834",
+   "El Ceibo, Tenosique, Tabasco"
+  ],
+  [
+   "840",
+   "Guanajuato, Silao de la Victoria, Guanajuato"
+  ],
+  [
+   "841",
+   "Celaya, Celaya, Guanajuato"
+  ],
+  [
+   "842",
+   "Aeropuerto Internacional de Guanajuato, Silao de la Victoria, Guanajuato"
+  ],
+  [
+   "850",
+   "Aeropuerto Internacional Felipe Ángeles, Santa Lucía, Zumpango, Estado de México"
+  ]
+ ],
+ "aduanas_sin_clave": [
+  "Puerto el Mezquital, Matamoros, Tamaulipas",
+  "Aeropuerto Internacional General Servando Canales, Matamoros, Tamaulipas",
+  "Estación Sánchez, Nuevo Laredo, Tamaulipas",
+  "Aeropuerto Internacional de Nuevo Laredo “Quetzalcóatl”, Nuevo Laredo, Tamaulipas",
+  "Río Escondido, Nava, Coahuila de Zaragoza",
+  "Aeropuerto Internacional de Tapachula, Tapachula, Chiapas",
+  "Mesa de Otay, Tijuana, Baja California",
+  "Cruce Fronterizo El Chaparral, Tijuana, Baja California",
+  "Cruce Fronterizo Puerta México Este, Tijuana, Baja California",
+  "Aeropuerto Internacional General Pedro José Méndez, Victoria, Tamaulipas",
+  "Cruce Fronterizo Nuevo Orizaba-Ingenieros, Benemérito de las Américas, Chiapas"
+ ],
+ "transportes": [
+  [
+   "1",
+   "Marítimo"
+  ],
+  [
+   "2",
+   "Ferroviario de doble estiba"
+  ],
+  [
+   "3",
+   "Carretero-Ferroviario"
+  ],
+  [
+   "4",
+   "Aéreo"
+  ],
+  [
+   "5",
+   "Postal"
+  ],
+  [
+   "6",
+   "Ferroviario"
+  ],
+  [
+   "7",
+   "Carretero"
+  ],
+  [
+   "8",
+   "Tubería"
+  ],
+  [
+   "10",
+   "Cables"
+  ],
+  [
+   "11",
+   "Ductos"
+  ],
+  [
+   "12",
+   "Peatonal"
+  ],
+  [
+   "98",
+   "No se declara medio de transporte por no haber presentación física de mercancías ante la aduana"
+  ],
+  [
+   "99",
+   "Otros"
+  ]
+ ],
+ "paises": [
+  [
+   "AFG",
+   "Afganistán (Emirato Islámico de)"
+  ],
+  [
+   "ALB",
+   "Albania (República de)"
+  ],
+  [
+   "DEU",
+   "Alemania (República Federal de)"
+  ],
+  [
+   "AND",
+   "Andorra (Principado de)"
+  ],
+  [
+   "AGO",
+   "Angola (República de)"
+  ],
+  [
+   "AIA",
+   "Anguila"
+  ],
+  [
+   "ATA",
+   "Antártida"
+  ],
+  [
+   "ATG",
+   "Antigua y Barbuda (Comunidad Británica de Naciones)"
+  ],
+  [
+   "ANT",
+   "Antillas Neerlandesas(Territorio Holandés de Ultramar)"
+  ],
+  [
+   "SAU",
+   "Arabia Saudita (Reino de)"
+  ],
+  [
+   "DZA",
+   "Argelia (República Democrática y Popular de)"
+  ],
+  [
+   "ARG",
+   "Argentina (República)"
+  ],
+  [
+   "ARM",
+   "Armenia (República de)"
+  ],
+  [
+   "ABW",
+   "Aruba (Territorio Holandés de Ultramar)"
+  ],
+  [
+   "AUS",
+   "Australia (Comunidad de)"
+  ],
+  [
+   "AUT",
+   "Austria (República de)"
+  ],
+  [
+   "AZE",
+   "Azerbaiyán (República Azerbaiyán)"
+  ],
+  [
+   "BHS",
+   "Bahamas (Comunidad de las)"
+  ],
+  [
+   "BHR",
+   "Bahréin (Estado de)"
+  ],
+  [
+   "BGD",
+   "Bangladesh (República Popular de)"
+  ],
+  [
+   "BRB",
+   "Barbados (Comunidad Británica de Naciones)"
+  ],
+  [
+   "BEL",
+   "Bélgica (Reino de)"
+  ],
+  [
+   "BLZ",
+   "Belice"
+  ],
+  [
+   "BEN",
+   "Benín (República de)"
+  ],
+  [
+   "BMU",
+   "Bermudas"
+  ],
+  [
+   "BES",
+   "Bonaire, San Eustaquio y Saba"
+  ],
+  [
+   "BLR",
+   "Bielorrusia (República de)"
+  ],
+  [
+   "BOL",
+   "Bolivia (República de)"
+  ],
+  [
+   "BIH",
+   "Bosnia y Herzegovina"
+  ],
+  [
+   "BWA",
+   "Botswana (República de)"
+  ],
+  [
+   "BRA",
+   "Brasil (República Federativa de)"
+  ],
+  [
+   "BRN",
+   "Brunéi (Estado de) (Residencia de Paz)"
+  ],
+  [
+   "BGR",
+   "Bulgaria (República de)"
+  ],
+  [
+   "BFA",
+   "Burkina Faso"
+  ],
+  [
+   "BDI",
+   "Burundi (República de)"
+  ],
+  [
+   "BTN",
+   "Bután (Reino de)"
+  ],
+  [
+   "CPV",
+   "Cabo Verde (República de)"
+  ],
+  [
+   "TCD",
+   "Chad (República del)"
+  ],
+  [
+   "CYM",
+   "Caimán (Islas)"
+  ],
+  [
+   "KHM",
+   "Camboya (Reino de)"
+  ],
+  [
+   "CMR",
+   "Camerún (República de)"
+  ],
+  [
+   "CAN",
+   "Canadá"
+  ],
+  [
+   "RKE",
+   "Canal, Islas del (Islas Normandas)"
+  ],
+  [
+   "CHL",
+   "Chile (República de)"
+  ],
+  [
+   "CHN",
+   "China (República Popular)"
+  ],
+  [
+   "CYP",
+   "Chipre (República de)"
+  ],
+  [
+   "CIA",
+   "Ciudad del Vaticano (Estado de la)"
+  ],
+  [
+   "CCK",
+   "Cocos (Keeling, Islas Australianas)"
+  ],
+  [
+   "COL",
+   "Colombia (República de)"
+  ],
+  [
+   "COM",
+   "Comoras (Islas)"
+  ],
+  [
+   "EMU",
+   "Comunidad Europea"
+  ],
+  [
+   "COG",
+   "Congo (República del)"
+  ],
+  [
+   "COK",
+   "Cook (Islas)"
+  ],
+  [
+   "PRK",
+   "Corea (República Popular Democrática de) (Corea del Norte)"
+  ],
+  [
+   "KOR",
+   "Corea (República de) (Corea del Sur)"
+  ],
+  [
+   "CIV",
+   "Costa de Marfil (República de la)"
+  ],
+  [
+   "CRI",
+   "Costa Rica (República de)"
+  ],
+  [
+   "HRV",
+   "Croacia (República de)"
+  ],
+  [
+   "CUB",
+   "Cuba (República de)"
+  ],
+  [
+   "CUR",
+   "Curazao (Territorio Holandés de Ultramar)"
+  ],
+  [
+   "DNK",
+   "Dinamarca (Reino de)"
+  ],
+  [
+   "DJI",
+   "Djibouti (República de)"
+  ],
+  [
+   "DMA",
+   "Dominica (Comunidad de)"
+  ],
+  [
+   "ECU",
+   "Ecuador (República del)"
+  ],
+  [
+   "EGY",
+   "Egipto (República Árabe de)"
+  ],
+  [
+   "SLV",
+   "El Salvador (República de)"
+  ],
+  [
+   "ARE",
+   "Emiratos Árabes Unidos"
+  ],
+  [
+   "ERI",
+   "Eritrea (Estado de)"
+  ],
+  [
+   "SVN",
+   "Eslovenia (República de)"
+  ],
+  [
+   "ESP",
+   "España (Reino de)"
+  ],
+  [
+   "DSM",
+   "Estado Federado de Micronesia"
+  ],
+  [
+   "USA",
+   "Estados Unidos de América"
+  ],
+  [
+   "EST",
+   "Estonia (República de)"
+  ],
+  [
+   "ETH",
+   "Etiopía (República Democrática Federal)"
+  ],
+  [
+   "FJI",
+   "Fidji (República de)"
+  ],
+  [
+   "PHL",
+   "Filipinas (República de las)"
+  ],
+  [
+   "FIN",
+   "Finlandia (República de)"
+  ],
+  [
+   "FRA",
+   "Francia (República Francesa)"
+  ],
+  [
+   "GZA",
+   "Franja de Gaza"
+  ],
+  [
+   "GAB",
+   "Gabonesa (República)"
+  ],
+  [
+   "GMB",
+   "Gambia (República de la)"
+  ],
+  [
+   "GEO",
+   "Georgia (República de)"
+  ],
+  [
+   "SGS",
+   "Georgia del Sur e Islas Sandwich del Sur"
+  ],
+  [
+   "GHA",
+   "Ghana (República de)"
+  ],
+  [
+   "GIB",
+   "Gibraltar (R.U.)"
+  ],
+  [
+   "GRD",
+   "Granada"
+  ],
+  [
+   "GRC",
+   "Grecia (República Helénica)"
+  ],
+  [
+   "GRL",
+   "Groenlandia (Dinamarca)"
+  ],
+  [
+   "GLP",
+   "Guadalupe (Departamento de)"
+  ],
+  [
+   "GUM",
+   "Guam (E.U.A.)"
+  ],
+  [
+   "GTM",
+   "Guatemala (República de)"
+  ],
+  [
+   "GGY",
+   "Guernsey"
+  ],
+  [
+   "GNB",
+   "Guinea-Bissau (República de)"
+  ],
+  [
+   "GNQ",
+   "Guinea Ecuatorial (República de)"
+  ],
+  [
+   "GIN",
+   "Guinea (República de)"
+  ],
+  [
+   "GUF",
+   "Guyana Francesa"
+  ],
+  [
+   "GUY",
+   "Guyana (República Cooperativa de)"
+  ],
+  [
+   "HTI",
+   "Haití (República de)"
+  ],
+  [
+   "HND",
+   "Honduras (República de)"
+  ],
+  [
+   "HKG",
+   "Hong Kong (Región Administrativa Especial de la República)"
+  ],
+  [
+   "HUN",
+   "Hungría (República de)"
+  ],
+  [
+   "IND",
+   "India (República de)"
+  ],
+  [
+   "IDN",
+   "Indonesia (República de)"
+  ],
+  [
+   "IRQ",
+   "Irak (República de)"
+  ],
+  [
+   "IRN",
+   "Irán (República Islámica del)"
+  ],
+  [
+   "IRL",
+   "Irlanda (República de)"
+  ],
+  [
+   "ISL",
+   "Islandia (República de)"
+  ],
+  [
+   "ALA",
+   "Islas Aland"
+  ],
+  [
+   "BVT",
+   "Isla Bouvet"
+  ],
+  [
+   "IMN",
+   "Isla de Man"
+  ],
+  [
+   "FRO",
+   "Isla Feroe (Las)"
+  ],
+  [
+   "LHM",
+   "Islas Heard y Mcdonald"
+  ],
+  [
+   "FLK",
+   "Islas Malvinas (R.U.)"
+  ],
+  [
+   "MNP",
+   "Islas Marianas Septentrionales"
+  ],
+  [
+   "MHL",
+   "Islas Marshall"
+  ],
+  [
+   "SLB",
+   "Islas Salomón (Comunidad Británica de Naciones)"
+  ],
+  [
+   "SJM",
+   "Islas Svalbard y Jan Mayen (Noruega)"
+  ],
+  [
+   "TKL",
+   "Islas Tokelau"
+  ],
+  [
+   "WLF",
+   "Islas Wallis y Futuna"
+  ],
+  [
+   "ISR",
+   "Israel (Estado de)"
+  ],
+  [
+   "ITA",
+   "Italia (República Italiana)"
+  ],
+  [
+   "JAM",
+   "Jamaica"
+  ],
+  [
+   "JPN",
+   "Japón"
+  ],
+  [
+   "JEY",
+   "Jersey"
+  ],
+  [
+   "JOR",
+   "Jordania (Reino Hachemita de)"
+  ],
+  [
+   "KAZ",
+   "Kazakhstan (República de)"
+  ],
+  [
+   "KEN",
+   "Kenya (República de)"
+  ],
+  [
+   "KIR",
+   "Kiribati (República de)"
+  ],
+  [
+   "KWT",
+   "Kuwait (Estado de)"
+  ],
+  [
+   "KGZ",
+   "Kyrgyzstan (República Kirgyzia)"
+  ],
+  [
+   "LSO",
+   "Lesotho (Reino de)"
+  ],
+  [
+   "LVA",
+   "Letonia (República de)"
+  ],
+  [
+   "LBN",
+   "Líbano (República de)"
+  ],
+  [
+   "LBR",
+   "Liberia (República de)"
+  ],
+  [
+   "LBY",
+   "Libia (Jamahiriya Libia Árabe Popular Socialista)"
+  ],
+  [
+   "LIE",
+   "Liechtenstein (Principado de)"
+  ],
+  [
+   "LTU",
+   "Lituania (República de)"
+  ],
+  [
+   "LUX",
+   "Luxemburgo (Gran Ducado de)"
+  ],
+  [
+   "MAC",
+   "Macao"
+  ],
+  [
+   "MKD",
+   "Macedonia (Antigua República Yugoslava de)"
+  ],
+  [
+   "MDG",
+   "Madagascar (República de)"
+  ],
+  [
+   "MYS",
+   "Malasia"
+  ],
+  [
+   "MWI",
+   "Malawi (República de)"
+  ],
+  [
+   "MDV",
+   "Maldivas (República de)"
+  ],
+  [
+   "MLI",
+   "Malí (República de)"
+  ],
+  [
+   "MLT",
+   "Malta (República de)"
+  ],
+  [
+   "MAR",
+   "Marruecos (Reino de)"
+  ],
+  [
+   "MTQ",
+   "Martinica (Departamento de) (Francia)"
+  ],
+  [
+   "MUS",
+   "Mauricio (República de)"
+  ],
+  [
+   "MRT",
+   "Mauritania (República Islámica de)"
+  ],
+  [
+   "MYT",
+   "Mayotte"
+  ],
+  [
+   "MEX",
+   "México (Estados Unidos Mexicanos)"
+  ],
+  [
+   "MDA",
+   "Moldavia (República de)"
+  ],
+  [
+   "MCO",
+   "Mónaco (Principado de)"
+  ],
+  [
+   "MNG",
+   "Mongolia"
+  ],
+  [
+   "MSR",
+   "Monserrat (Isla)"
+  ],
+  [
+   "MNE",
+   "Montenegro"
+  ],
+  [
+   "MOZ",
+   "Mozambique (República de)"
+  ],
+  [
+   "MMR",
+   "Myanmar (Unión de)"
+  ],
+  [
+   "NAM",
+   "Namibia (República de)"
+  ],
+  [
+   "NRU",
+   "Nauru"
+  ],
+  [
+   "CXI",
+   "Navidad (Christmas) (Islas)"
+  ],
+  [
+   "NPL",
+   "Nepal (Reino de)"
+  ],
+  [
+   "NIC",
+   "Nicaragua (República de)"
+  ],
+  [
+   "NER",
+   "Niger (República de)"
+  ],
+  [
+   "NGA",
+   "Nigeria (República Federal de)"
+  ],
+  [
+   "NIU",
+   "Nive (Isla)"
+  ],
+  [
+   "NFK",
+   "Norfolk (Isla)"
+  ],
+  [
+   "NOR",
+   "Noruega (Reino de)"
+  ],
+  [
+   "NCL",
+   "Nueva Caledonia (Territorio Frances de Ultramar)"
+  ],
+  [
+   "NZL",
+   "Nueva Zelanda"
+  ],
+  [
+   "OMN",
+   "Omán (Sultanato de)"
+  ],
+  [
+   "PIK",
+   "Pacífico, Islas del (Admón. E.U.A.)"
+  ],
+  [
+   "ZYA",
+   "Países Bajos (Reino de los) (Holanda)"
+  ],
+  [
+   "KCD",
+   "Países no declarados"
+  ],
+  [
+   "PAK",
+   "Pakistán (República Islámica de)"
+  ],
+  [
+   "PLW",
+   "Palau (República de)"
+  ],
+  [
+   "PSE",
+   "Palestina"
+  ],
+  [
+   "PAN",
+   "Panamá (República de)"
+  ],
+  [
+   "PNG",
+   "Papúa Nueva Guinea (Estado Independiente de)"
+  ],
+  [
+   "PRY",
+   "Paraguay (República del)"
+  ],
+  [
+   "PER",
+   "Perú (República del)"
+  ],
+  [
+   "PCN",
+   "Pitcairns (Islas Dependencia Británica)"
+  ],
+  [
+   "PYF",
+   "Polinesia Francesa"
+  ],
+  [
+   "POL",
+   "Polonia (República de)"
+  ],
+  [
+   "PRT",
+   "Portugal (República Portuguesa)"
+  ],
+  [
+   "PRI",
+   "Puerto Rico (Estado Libre Asociado de la Comunidad de)"
+  ],
+  [
+   "QAT",
+   "Qatar (Estado de)"
+  ],
+  [
+   "GBR",
+   "Reino Unido de la Gran Bretaña e Irlanda del Norte"
+  ],
+  [
+   "CZE",
+   "República Checa"
+  ],
+  [
+   "CAF",
+   "República Centroafricana"
+  ],
+  [
+   "LAO",
+   "República Democrática Popular Laos"
+  ],
+  [
+   "SRB",
+   "República de Serbia"
+  ],
+  [
+   "DOM",
+   "República Dominicana"
+  ],
+  [
+   "SVK",
+   "República Eslovaca"
+  ],
+  [
+   "COD",
+   "República Popular del Congo"
+  ],
+  [
+   "RWA",
+   "República Ruandesa"
+  ],
+  [
+   "REU",
+   "Reunión (Departamento de la) (Francia)"
+  ],
+  [
+   "ROM",
+   "Rumania"
+  ],
+  [
+   "RUS",
+   "Rusia (Federación Rusa)"
+  ],
+  [
+   "ESH",
+   "Sahara Occidental (República Árabe Saharavi Democrática)"
+  ],
+  [
+   "WSM",
+   "Samoa (Estado Independiente de)"
+  ],
+  [
+   "ASM",
+   "Samoa Americana"
+  ],
+  [
+   "BLM",
+   "San Bartolomé"
+  ],
+  [
+   "KNA",
+   "San Cristóbal y Nieves (Federación de) (San Kitts-Nevis)"
+  ],
+  [
+   "SMR",
+   "San Marino (Serenísima República de)"
+  ],
+  [
+   "MAF",
+   "San Martín (Parte Francesa)"
+  ],
+  [
+   "SPM",
+   "San Pedro y Miquelón"
+  ],
+  [
+   "VCT",
+   "San Vicente y las Granadinas"
+  ],
+  [
+   "SHN",
+   "Santa Elena"
+  ],
+  [
+   "LCA",
+   "Santa Lucía"
+  ],
+  [
+   "STP",
+   "Santo Tomé y Príncipe (República Democrática de)"
+  ],
+  [
+   "SEN",
+   "Senegal (República del)"
+  ],
+  [
+   "SYC",
+   "Seychelles (República de las)"
+  ],
+  [
+   "SLE",
+   "Sierra Leona (República de)"
+  ],
+  [
+   "SGP",
+   "Singapur (República de)"
+  ],
+  [
+   "SXM",
+   "Sint Maarten (Parte Holandesa)"
+  ],
+  [
+   "SYR",
+   "Siria (República Árabe)"
+  ],
+  [
+   "SOM",
+   "Somalia"
+  ],
+  [
+   "LKA",
+   "Sri Lanka (República Democrática Socialista de)"
+  ],
+  [
+   "ZAF",
+   "Sudáfrica (República de)"
+  ],
+  [
+   "SDN",
+   "Sudán (República del)"
+  ],
+  [
+   "SSD",
+   "Sudán del Sur"
+  ],
+  [
+   "SWE",
+   "Suecia (Reino de)"
+  ],
+  [
+   "CHE",
+   "Suiza (Confederación)"
+  ],
+  [
+   "SUR",
+   "Surinam (República de)"
+  ],
+  [
+   "SWZ",
+   "Swazilandia (Reino de)"
+  ],
+  [
+   "TJK",
+   "Tadjikistan (República de)"
+  ],
+  [
+   "THA",
+   "Tailandia (Reino de)"
+  ],
+  [
+   "TWN",
+   "Taiwán (República de China)"
+  ],
+  [
+   "TZA",
+   "Tanzania (República Unida de)"
+  ],
+  [
+   "XCH",
+   "Territorios Británicos del Océano Índico"
+  ],
+  [
+   "FXA",
+   "Territorios Franceses, Australes y Antárticos"
+  ],
+  [
+   "TMP",
+   "Timor Oriental"
+  ],
+  [
+   "TGO",
+   "Togo (República Togolesa)"
+  ],
+  [
+   "TON",
+   "Tonga (Reino de)"
+  ],
+  [
+   "TTO",
+   "Trinidad y Tobago (República de)"
+  ],
+  [
+   "TUN",
+   "Túnez (República de)"
+  ],
+  [
+   "TCA",
+   "Turcas y Caicos (Islas)"
+  ],
+  [
+   "TKM",
+   "Turkmenistan (República de)"
+  ],
+  [
+   "TUR",
+   "Turquía (República de)"
+  ],
+  [
+   "TUV",
+   "Tuvalu (Comunidad Británica de Naciones)"
+  ],
+  [
+   "UKR",
+   "Ucrania"
+  ],
+  [
+   "UGA",
+   "Uganda (República de)"
+  ],
+  [
+   "URY",
+   "Uruguay (República Oriental del)"
+  ],
+  [
+   "UZB",
+   "Uzbejistan (República de)"
+  ],
+  [
+   "VUT",
+   "Vanuatu"
+  ],
+  [
+   "VEN",
+   "Venezuela (República de)"
+  ],
+  [
+   "VNM",
+   "Vietnam (República Socialista de)"
+  ],
+  [
+   "VGB",
+   "Vírgenes. Islas (Británicas)"
+  ],
+  [
+   "VIR",
+   "Vírgenes. Islas (Norteamericanas)"
+  ],
+  [
+   "YEM",
+   "Yemen (República de)"
+  ],
+  [
+   "ZMB",
+   "Zambia (República de)"
+  ],
+  [
+   "ZWE",
+   "Zimbabwe (República de)"
+  ],
+  [
+   "PTY",
+   "Zona del Canal de Panamá"
+  ],
+  [
+   "RUH",
+   "Zona Neutral Iraq-Arabia Saudita"
+  ]
+ ],
+ "unidades": [
+  [
+   "1",
+   "Kilo"
+  ],
+  [
+   "2",
+   "Gramo"
+  ],
+  [
+   "3",
+   "Metro lineal"
+  ],
+  [
+   "4",
+   "Metro cuadrado"
+  ],
+  [
+   "5",
+   "Metro cúbico"
+  ],
+  [
+   "6",
+   "Pieza"
+  ],
+  [
+   "7",
+   "Cabeza"
+  ],
+  [
+   "8",
+   "Litro"
+  ],
+  [
+   "9",
+   "Par"
+  ],
+  [
+   "10",
+   "Kilowatt"
+  ],
+  [
+   "11",
+   "Millar"
+  ],
+  [
+   "12",
+   "Juego"
+  ],
+  [
+   "13",
+   "Kilowatt/Hora"
+  ],
+  [
+   "14",
+   "Tonelada"
+  ],
+  [
+   "15",
+   "Barril"
+  ],
+  [
+   "16",
+   "Gramo neto"
+  ],
+  [
+   "17",
+   "Decenas"
+  ],
+  [
+   "18",
+   "Cientos"
+  ],
+  [
+   "19",
+   "Docenas"
+  ],
+  [
+   "20",
+   "Caja"
+  ],
+  [
+   "21",
+   "Botella"
+  ],
+  [
+   "22",
+   "Carat"
+  ]
+ ],
+ "valoracion": [
+  [
+   "1",
+   "Valor de transacción de las mercancías"
+  ],
+  [
+   "2",
+   "Valor de transacción de mercancías idénticas"
+  ],
+  [
+   "3",
+   "Valor de transacción de mercancías similares"
+  ],
+  [
+   "4",
+   "Valor de precio unitario de venta"
+  ],
+  [
+   "5",
+   "Valor reconstruido"
+  ],
+  [
+   "6",
+   "Último recurso"
+  ]
+ ],
+ "pagos": [
+  [
+   "0",
+   "Efectivo"
+  ],
+  [
+   "2",
+   "Fianza"
+  ],
+  [
+   "4",
+   "Depósito en cuenta aduanera"
+  ],
+  [
+   "5",
+   "Temporal no sujeta a impuestos"
+  ],
+  [
+   "6",
+   "Pendiente de pago"
+  ],
+  [
+   "7",
+   "Cargo a partida presupuestal Gobierno Federal"
+  ],
+  [
+   "8",
+   "Franquicia"
+  ],
+  [
+   "9",
+   "Exento de pago"
+  ],
+  [
+   "12",
+   "Compensación"
+  ],
+  [
+   "13",
+   "Pago ya efectuado"
+  ],
+  [
+   "15",
+   "Cuentas aduaneras de garantía"
+  ],
+  [
+   "16",
+   "Acreditamiento"
+  ],
+  [
+   "18",
+   "Estímulo fiscal"
+  ],
+  [
+   "19",
+   "Otros medios de garantía"
+  ],
+  [
+   "21",
+   "Crédito en IVA e IEPS"
+  ],
+  [
+   "22",
+   "Garantía en IVA e IEPS"
+  ],
+  [
+   "23",
+   "Reducción de multas"
+  ]
+ ],
+ "destinos": [
+  [
+   "1",
+   "Estado de Baja California y parcial de Sonora"
+  ],
+  [
+   "2",
+   "Estado de Baja California Sur"
+  ],
+  [
+   "3",
+   "Estado de Quintana Roo"
+  ],
+  [
+   "5",
+   "Municipio de Salina Cruz, Oaxaca"
+  ],
+  [
+   "6",
+   "Municipio de Cananea, Sonora"
+  ],
+  [
+   "7",
+   "Franja Fronteriza Norte"
+  ],
+  [
+   "8",
+   "Franja Fronteriza Sur, Colindante con Guatemala"
+  ],
+  [
+   "9",
+   "Interior del País"
+  ],
+  [
+   "10",
+   "Municipio de Caborca, Sonora"
+  ],
+  [
+   "11",
+   "Región Fronteriza de Chetumal, en la localidad de Chetumal, en el Municipio de Othón P. Blanco, Quintana Roo"
+  ],
+  [
+   "12",
+   "Zona libre de Chetumal, en el municipio de Othón P. Blanco, estado de Quintana Roo"
+  ]
+ ],
+ "regimenes": [
+  [
+   "IMD",
+   "Definitivo de importación"
+  ],
+  [
+   "EXD",
+   "Definitivo de exportación"
+  ],
+  [
+   "ITR",
+   "Temporales de importación para retornar al extranjero en el mismo estado"
+  ],
+  [
+   "ITE",
+   "Temporales de importación para elaboración, transformación o reparación para empresas con programa IMMEX"
+  ],
+  [
+   "ETR",
+   "Temporales de exportación para retornar al país en el mismo estado"
+  ],
+  [
+   "ETE",
+   "Temporales de exportación para elaboración, transformación o reparación"
+  ],
+  [
+   "DFI",
+   "Depósito fiscal"
+  ],
+  [
+   "RFE",
+   "Elaboración, transformación o reparación en recinto fiscalizado"
+  ],
+  [
+   "TRA",
+   "Tránsitos"
+  ],
+  [
+   "RFS",
+   "Recinto fiscalizado estratégico"
+  ]
+ ]
+}

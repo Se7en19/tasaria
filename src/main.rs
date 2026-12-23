@@ -9,6 +9,8 @@ mod catalogo;
 mod cuenta;
 mod exportar;
 mod operacion;
+mod pdf;
+mod pedimento;
 
 use almacen::Almacen;
 use catalogo::Catalogo;
@@ -223,6 +225,110 @@ pub mod pruebas {
         op.invoke_buscar("7204.21.01".into());
         op.invoke_usar(0);
         assert_eq!((op.get_bien(), op.get_cantidad_ieps(), linea(&v, 5)), (0, "".into(), "Falta".into()));
+    }
+
+    /// Todos los campos del pedimento con datos de ejemplo. Las listas toman su primera opción.
+    pub fn llena_pedimento(op: &Op) {
+        for (g, (_, campos)) in pedimento::GRUPOS.iter().enumerate() {
+            for (i, c) in campos.iter().enumerate() {
+                let texto = match (c.clave, c.tipo) {
+                    ("umc_cantidad", _) => "1000",
+                    ("rfc", _) => "eje010203ab1",
+                    ("curp", _) => "AAAA010203HDFBBB01",
+                    (_, pedimento::Tipo::Fecha) => "21/12/2026",
+                    (_, pedimento::Tipo::Numero) => "12,500",
+                    _ => "Dato de ejemplo",
+                };
+                op.invoke_editar_pedimento(g as i32, i as i32, texto.into(), 1);
+            }
+        }
+    }
+
+    /// Se captura con teclado, se guarda, vuelve al abrir y genera sus cuatro archivos sin inventar datos.
+    #[test]
+    fn pedimento_en_cuatro_archivos() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("pedimento");
+        let v = ventana(&c);
+        let op = v.global::<Op>();
+        control(&v, 'n');
+        op.invoke_exportar_pedimento();
+        assert!(v.global::<Aviso>().get_es_error());
+        captura_regresion(&v, || ());
+        op.set_nombre("../Tubería".into());
+
+        // Lo escrito con teclado llega al campo y conserva el foco.
+        op.set_ver_pedimento(true);
+        let importador = || op.get_pedimento().row_data(0).unwrap().campos.row_data(0).unwrap().valor;
+        for _ in 0..40 {
+            pulsa(&v, Key::Tab);
+            escribe(&v, "A");
+            if importador() == "A" {
+                break;
+            }
+        }
+        escribe(&v, "cero");
+        assert_eq!(importador(), "Acero");
+        // El nombre va antes, en la cabecera: también recibió una letra.
+        op.set_nombre("../Tubería".into());
+
+        op.invoke_exportar_pedimento();
+        let carpeta = c.0.join("Pedimento ..-Tubería");
+        let leer = |n: &str| std::fs::read(carpeta.join(n)).unwrap_or_else(|e| panic!("{n}: {e}"));
+        let csv = String::from_utf8(leer("4 Datos del pedimento.csv")).unwrap();
+        for esperado in [
+            "PEDIMENTO,VALOR ADUANA,\"522,523.50\",Con dato",
+            "PEDIMENTO,VALOR DOLARES,\"30,300.00\",Con dato",
+            "PEDIMENTO,NUM. PEDIMENTO,,Lo pone el agente o la aduana",
+            "PEDIMENTO,PESO BRUTO,,Falta",
+            "DATOS DEL IMPORTADOR/EXPORTADOR,FLETES,\"25,867.50\",Con dato",
+            "PARTIDAS,FRACCION,73041901,Con dato",
+            "PARTIDAS,P. O/D,CHN,Con dato",
+            "PARTIDAS,PRECIO UNIT.,491.4825,Con dato",
+            "PARTIDAS,IMPORTE,,Falta",
+            "CUADRO DE LIQUIDACION,TOTAL,\"301,293.00\",Revisar",
+        ] {
+            assert!(csv.contains(esperado), "falta {esperado}\n{csv}");
+        }
+        for n in ["1 Pedimento borrador.pdf", "2 Valor en aduana.pdf", "3 Revisión y documentos.pdf"] {
+            let pdf = String::from_utf8(leer(n)).unwrap();
+            assert!(pdf.starts_with("%PDF-1.4") && pdf.contains("BORRADOR SIN VALIDEZ"), "{n}");
+            assert!(pdf.contains("Tasaria no se hace responsable"), "{n}");
+        }
+
+        // Completo: sin pendientes, y vuelve igual al abrirlo.
+        llena_pedimento(&op);
+        op.set_captura_cuota("0".into());
+        op.set_captura_ieps("0".into());
+        op.invoke_calcular();
+        op.invoke_exportar_pedimento();
+        let aviso = v.global::<Aviso>().get_texto();
+        assert!(aviso.contains("(2)") && aviso.ends_with("Revisa cada dato antes de usarlos."), "{aviso}");
+        let csv = std::fs::read_to_string(c.0.join("Pedimento ..-Tubería (2)/4 Datos del pedimento.csv")).unwrap();
+        assert!(!csv.contains(",Falta\r") && !csv.contains(",Revisar\r"), "{csv}");
+        assert!(csv.contains("CLAVE EN EL RFC,EJE010203AB1,Con dato"));
+        op.invoke_guardar();
+        let id = v.global::<Tablero>().get_operaciones().row_data(0).unwrap().id;
+        let v = ventana(&c);
+        v.global::<Tablero>().invoke_abrir(id);
+        let grupo = v.global::<Op>().get_pedimento().row_data(0).unwrap().campos;
+        assert_eq!(grupo.row_data(1).unwrap().valor, "eje010203ab1");
+        assert_eq!(grupo.row_data(10).unwrap().indice, 1);
+
+        // Una operación nueva empieza vacía, y un dato mal escrito se dice en su campo.
+        control(&v, 'n');
+        let op = v.global::<Op>();
+        assert_eq!(op.get_pedimento().row_data(0).unwrap().campos.row_data(1).unwrap().valor, "");
+        op.invoke_editar_pedimento(0, 1, "ABC".into(), 0);
+        assert!(!op.get_pedimento().row_data(0).unwrap().campos.row_data(1).unwrap().error.is_empty());
+
+        // Con el pedimento a la vista, el formulario del cálculo está oculto y no recibe teclas.
+        op.set_ver_pedimento(true);
+        for _ in 0..120 {
+            pulsa(&v, Key::Tab);
+            escribe(&v, "9");
+        }
+        assert_eq!((op.get_cantidad(), op.get_precio()), Default::default());
     }
 
     /// La pantalla de acceso no deja pasar el teclado a la operación, y se puede usar la app sin cuenta.

@@ -175,6 +175,10 @@ fn captura() {
         op.set_activo(6);
         e.v.global::<Nav>().invoke_ir(2);
         e.guarda(&carpeta, &format!("ieps-{sufijo}"));
+        let op = e.v.global::<Op>();
+        op.set_ver_pedimento(true);
+        op.invoke_editar_pedimento(0, 1, "ABC".into(), 0);
+        e.guarda(&carpeta, &format!("pedimento-{sufijo}"));
         // Lo capturado no se guarda: se limpia para la siguiente vuelta.
         e.v.global::<Op>().invoke_nueva();
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));
@@ -189,6 +193,10 @@ fn captura() {
         e.v.global::<Nav>().invoke_ir(i as i32);
         e.guarda(&carpeta, &format!("{pagina}-angosta"));
     }
+    let op = e.v.global::<Op>();
+    e.v.global::<Nav>().invoke_ir(2);
+    op.set_ver_pedimento(true);
+    e.guarda(&carpeta, "pedimento-angosta");
     // Con sesión abierta, y el formulario más alto con todos sus errores.
     let c = e.v.global::<Cuenta>();
     c.set_disponible(true);

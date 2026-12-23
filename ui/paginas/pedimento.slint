@@ -1,0 +1,91 @@
+// Datos que solo pide el pedimento, y sus archivos.
+import { ScrollView } from "std-widgets.slint";
+import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista } from "../controles.slint";
+import { Boton } from "../piezas.slint";
+import { Op } from "../estado.slint";
+
+export component Pedimento inherits Rectangle {
+    // El ScrollView no sigue al foco.
+    property <length> foco-y: Foco.y;
+    changed foco-y => {
+        if (Foco.x < zona.absolute-position.x + zona.width) {
+            if (Foco.y - 76px < zona.absolute-position.y) {
+                zona.content-y = min(0px, zona.content-y + zona.absolute-position.y - Foco.y + 76px);
+            } else if (Foco.y + 56px > zona.absolute-position.y + zona.height) {
+                zona.content-y -= Foco.y + 56px - zona.absolute-position.y - zona.height;
+            }
+        }
+    }
+
+    zona := ScrollView {
+        width: root.width;
+        height: root.height;
+        VerticalLayout {
+            alignment: start;
+            spacing: 16px;
+            padding-right: 14px;
+
+            for grupo[g] in Op.pedimento: Panel {
+                titulo: grupo.titulo;
+                FlexboxLayout {
+                    alignment: stretch;
+                    spacing: 16px;
+                    for campo[i] in grupo.campos: VerticalLayout {
+                        min-width: campo.largo ? 380px : 230px;
+                        preferred-width: self.min-width;
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        spacing: 4px;
+                        if campo.opciones.length > 0: Etiqueta { text: campo.etiqueta; }
+                        if campo.opciones.length > 0: Lista {
+                            nombre: campo.etiqueta;
+                            model: campo.opciones;
+                            current-index: campo.indice;
+                            selected => { Op.editar-pedimento(g, i, "", self.current-index); }
+                        }
+                        if campo.opciones.length == 0: Campo {
+                            etiqueta: campo.etiqueta;
+                            marcador: campo.marcador;
+                            numerico: campo.numerico;
+                            ancho: campo.largo ? 380px : 230px;
+                            error: campo.error;
+                            texto: campo.valor;
+                            editado(texto) => { Op.editar-pedimento(g, i, texto, 0); }
+                        }
+                    }
+                }
+            }
+
+            Panel {
+                titulo: "Archivos";
+                Nota {
+                    color: Tema.texto-2;
+                    font-size: 13px;
+                    text: "Pedimento, valor en aduana y revisión en PDF, y los datos en CSV. Lo que falta sale marcado.";
+                }
+                Rectangle {
+                    background: Tema.aviso-fondo;
+                    border-radius: 8px;
+                    HorizontalLayout {
+                        padding: 12px;
+                        Text {
+                            text: "Tasaria no se hace responsable de los errores de estos archivos, en lo que la ley permite. Es tu obligación revisar cada dato y que el pedimento se genere de manera adecuada. Es un borrador sin validez ante la aduana.";
+                            color: Tema.aviso;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Boton {
+                        con-icono: true;
+                        icono: @image-url("../iconos/download.svg");
+                        texto: "Generar los 4 archivos";
+                        pulsado => { Op.exportar-pedimento(); }
+                    }
+                }
+            }
+        }
+    }
+}

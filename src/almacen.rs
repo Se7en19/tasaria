@@ -4,6 +4,7 @@
 //! y un archivo que no se puede leer nunca se sobrescribe.
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeMap,
     fs,
     io::{ErrorKind, Write},
     path::{Path, PathBuf},
@@ -31,6 +32,8 @@ pub struct Captura {
     pub importes: [String; 4],
     /// Bien que causa IEPS: su clave en `datos/ieps.json` y la cantidad para la cuota.
     pub ieps: [String; 2],
+    /// Datos que solo pide el pedimento: clave del campo y lo escrito o elegido. Sin vacíos.
+    pub pedimento: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Default, PartialEq, Debug, Serialize, Deserialize)]

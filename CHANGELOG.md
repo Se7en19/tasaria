@@ -2,6 +2,15 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [0.5.0] - 2026-12-23
+
+### Nuevo
+- Borrador del pedimento de importación definitiva: tres PDF y un CSV con los campos del Anexo 22 de las RGCE 2026. Lo que falta sale marcado. No tiene validez ante la aduana.
+- Claves de aduana y sección, con fuente del Anexo 22 (DOF 23/11/2026).
+
+### Cambios
+- Términos de uso 1.1: explican que los borradores de pedimento no tienen validez y que debes revisarlos.
+
 ## [0.4.0] - 2026-12-23
 
 ### Nuevo

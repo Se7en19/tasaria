@@ -46,6 +46,8 @@ pub struct App {
     /// La captura como se abrió o se guardó por última vez.
     pub base: RefCell<Captura>,
     pub editando: Cell<Option<i32>>,
+    /// Lo escrito en la pantalla del pedimento, por clave de campo.
+    pub pedimento: RefCell<BTreeMap<String, String>>,
     pendiente: Cell<Option<Accion>>,
     tarifa: Rc<VecModel<Fila>>,
     cuotas: Vec<Cuota>,
@@ -351,12 +353,11 @@ impl App {
 
     fn buscar_aduanas(&self, v: &Ventana, texto: &str) {
         let texto = normaliza(texto);
+        let a = &self.catalogo.anexo22;
+        let con_clave = a.aduanas.iter().map(|(clave, nombre)| format!("{clave}  {nombre}"));
+        let sin_clave = a.aduanas_sin_clave.iter().map(|nombre| format!("Sin clave  {nombre}"));
         v.global::<Tablero>().set_aduanas(modelo(
-            self.catalogo
-                .aduanas
-                .iter()
-                .filter(|a| normaliza(a).contains(texto.trim()))
-                .map(SharedString::from),
+            con_clave.chain(sin_clave).filter(|a| normaliza(a).contains(texto.trim())).map(SharedString::from),
         ));
     }
 
@@ -421,7 +422,7 @@ impl App {
             fila("Tratados", "Sin fecha", c.tratados, "Sin tasas preferenciales", true),
             fila("Incoterms", "Sin fecha", c.incoterms.len(), "Sin validar", true),
             fila("Países", "Sin fecha", c.paises.len(), "Sin validar", true),
-            fila("Aduanas", "Sin fecha", c.aduanas.len(), "Sin validar", true),
+            fila("Aduanas y secciones", "23/11/2026", c.anexo22.aduanas.len() + c.anexo22.aduanas_sin_clave.len(), "Fuente oficial", false),
         ]));
         t.set_pendientes(modelo(
             [
@@ -452,6 +453,7 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         liquidacion: RefCell::default(),
         base: RefCell::default(),
         editando: Cell::new(None),
+        pedimento: RefCell::default(),
         pendiente: Cell::new(None),
         tarifa: Rc::default(),
     });
@@ -480,6 +482,8 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Op, on_nueva, |app, v| app.con_permiso(&v, Accion::Nueva));
     al!(Op, on_guardar, |app, v| app.guardar(&v));
     al!(Op, on_exportar, |app, v| app.exportar_liquidacion(&v));
+    al!(Op, on_exportar_pedimento, |app, v| app.exportar_pedimento(&v));
+    al!(Op, on_editar_pedimento, |app, v, grupo, i, texto, indice| app.editar_pedimento(&v, (grupo, i), &texto, indice));
     al!(Op, on_marcar_favorita, |app, v| {
         let fila = app.seleccion.borrow().fraccion.map(|i| app.catalogo.registros[i].fila.clone()).unwrap_or_default();
         app.marcar(&v, &fila.fraccion, &fila.nico)
@@ -552,6 +556,7 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     if tema != 0 {
         v.global::<Tema>().invoke_elegir(tema);
     }
+    app.mostrar_pedimento(v);
     app.calcular(v);
     app.refrescar(v);
     if let Some(e) = error {

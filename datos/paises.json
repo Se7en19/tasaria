@@ -3,1170 +3,1365 @@
     "code": "AF",
     "name": "Afganistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "AFG"
   },
   {
     "code": "AL",
     "name": "Albania",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ALB"
   },
   {
     "code": "DE",
     "name": "Alemania",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "DEU"
   },
   {
     "code": "AD",
     "name": "Andorra",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "AND"
   },
   {
     "code": "AO",
     "name": "Angola",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "AGO"
   },
   {
     "code": "AG",
     "name": "Antigua y Barbuda",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "ATG"
   },
   {
     "code": "SA",
     "name": "Arabia Saudita",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "SAU"
   },
   {
     "code": "DZ",
     "name": "Argelia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "DZA"
   },
   {
     "code": "AR",
     "name": "Argentina",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "ARG"
   },
   {
     "code": "AM",
     "name": "Armenia",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "ARM"
   },
   {
     "code": "AU",
     "name": "Australia",
     "tlc": "TIPAT",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "AUS"
   },
   {
     "code": "AT",
     "name": "Austria",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "AUT"
   },
   {
     "code": "AZ",
     "name": "Azerbaiyán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "AZE"
   },
   {
     "code": "BS",
     "name": "Bahamas",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "BHS"
   },
   {
     "code": "BD",
     "name": "Bangladés",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "BGD"
   },
   {
     "code": "BB",
     "name": "Barbados",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "BRB"
   },
   {
     "code": "BH",
     "name": "Baréin",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "BHR"
   },
   {
     "code": "BZ",
     "name": "Belice",
     "tlc": "NMF",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "BLZ"
   },
   {
     "code": "BJ",
     "name": "Benín",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "BEN"
   },
   {
     "code": "BY",
     "name": "Bielorrusia",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "BLR"
   },
   {
     "code": "BO",
     "name": "Bolivia",
     "tlc": "TLC_BOLIVIA",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "BOL"
   },
   {
     "code": "BA",
     "name": "Bosnia y Herzegovina",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "BIH"
   },
   {
     "code": "BW",
     "name": "Botsuana",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "BWA"
   },
   {
     "code": "BR",
     "name": "Brasil",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "BRA"
   },
   {
     "code": "BN",
     "name": "Brunéi",
     "tlc": "TIPAT",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "BRN"
   },
   {
     "code": "BG",
     "name": "Bulgaria",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "BGR"
   },
   {
     "code": "BF",
     "name": "Burkina Faso",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "BFA"
   },
   {
     "code": "BI",
     "name": "Burundi",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "BDI"
   },
   {
     "code": "BT",
     "name": "Bután",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "BTN"
   },
   {
     "code": "BE",
     "name": "Bélgica",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "BEL"
   },
   {
     "code": "CV",
     "name": "Cabo Verde",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "CPV"
   },
   {
     "code": "KH",
     "name": "Camboya",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "KHM"
   },
   {
     "code": "CM",
     "name": "Camerún",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "CMR"
   },
   {
     "code": "CA",
     "name": "Canadá",
     "tlc": "T-MEC",
-    "region": "Norteamérica"
+    "region": "Norteamérica",
+    "saai": "CAN"
   },
   {
     "code": "QA",
     "name": "Catar",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "QAT"
   },
   {
     "code": "TD",
     "name": "Chad",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "TCD"
   },
   {
     "code": "CL",
     "name": "Chile",
     "tlc": "ALIANZA_PACIFICO",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "CHL"
   },
   {
     "code": "CN",
     "name": "China",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "CHN"
   },
   {
     "code": "CY",
     "name": "Chipre",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "CYP"
   },
   {
     "code": "VA",
     "name": "Ciudad del Vaticano",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "CIA"
   },
   {
     "code": "CO",
     "name": "Colombia",
     "tlc": "ALIANZA_PACIFICO",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "COL"
   },
   {
     "code": "KM",
     "name": "Comoras",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "COM"
   },
   {
     "code": "KP",
     "name": "Corea del Norte",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "PRK"
   },
   {
     "code": "KR",
     "name": "Corea del Sur",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "KOR"
   },
   {
     "code": "CR",
     "name": "Costa Rica",
     "tlc": "TLC_CENTROAMERICA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "CRI"
   },
   {
     "code": "CI",
     "name": "Costa de Marfil",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "CIV"
   },
   {
     "code": "HR",
     "name": "Croacia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "HRV"
   },
   {
     "code": "CU",
     "name": "Cuba",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "CUB"
   },
   {
     "code": "DK",
     "name": "Dinamarca",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "DNK"
   },
   {
     "code": "DM",
     "name": "Dominica",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "DMA"
   },
   {
     "code": "EC",
     "name": "Ecuador",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "ECU"
   },
   {
     "code": "EG",
     "name": "Egipto",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "EGY"
   },
   {
     "code": "SV",
     "name": "El Salvador",
     "tlc": "TLC_CENTROAMERICA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "SLV"
   },
   {
     "code": "AE",
     "name": "Emiratos Árabes Unidos",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "ARE"
   },
   {
     "code": "ER",
     "name": "Eritrea",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "ERI"
   },
   {
     "code": "SK",
     "name": "Eslovaquia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "SVK"
   },
   {
     "code": "SI",
     "name": "Eslovenia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "SVN"
   },
   {
     "code": "ES",
     "name": "España",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ESP"
   },
   {
     "code": "US",
     "name": "Estados Unidos",
     "tlc": "T-MEC",
-    "region": "Norteamérica"
+    "region": "Norteamérica",
+    "saai": "USA"
   },
   {
     "code": "EE",
     "name": "Estonia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "EST"
   },
   {
     "code": "SZ",
     "name": "Esuatini",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SWZ"
   },
   {
     "code": "ET",
     "name": "Etiopía",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "ETH"
   },
   {
     "code": "PH",
     "name": "Filipinas",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "PHL"
   },
   {
     "code": "FI",
     "name": "Finlandia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "FIN"
   },
   {
     "code": "FJ",
     "name": "Fiyi",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "FJI"
   },
   {
     "code": "FR",
     "name": "Francia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "FRA"
   },
   {
     "code": "GA",
     "name": "Gabón",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GAB"
   },
   {
     "code": "GM",
     "name": "Gambia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GMB"
   },
   {
     "code": "GE",
     "name": "Georgia",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "GEO"
   },
   {
     "code": "GH",
     "name": "Ghana",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GHA"
   },
   {
     "code": "GD",
     "name": "Granada",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "GRD"
   },
   {
     "code": "GR",
     "name": "Grecia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "GRC"
   },
   {
     "code": "GT",
     "name": "Guatemala",
     "tlc": "TLC_CENTROAMERICA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "GTM"
   },
   {
     "code": "GN",
     "name": "Guinea",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GIN"
   },
   {
     "code": "GQ",
     "name": "Guinea Ecuatorial",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GNQ"
   },
   {
     "code": "GW",
     "name": "Guinea-Bisáu",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "GNB"
   },
   {
     "code": "GY",
     "name": "Guyana",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "GUY"
   },
   {
     "code": "HT",
     "name": "Haití",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "HTI"
   },
   {
     "code": "HN",
     "name": "Honduras",
     "tlc": "TLC_CENTROAMERICA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "HND"
   },
   {
     "code": "HK",
     "name": "Hong Kong",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "HKG"
   },
   {
     "code": "HU",
     "name": "Hungría",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "HUN"
   },
   {
     "code": "IN",
     "name": "India",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "IND"
   },
   {
     "code": "ID",
     "name": "Indonesia",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "IDN"
   },
   {
     "code": "IQ",
     "name": "Irak",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "IRQ"
   },
   {
     "code": "IE",
     "name": "Irlanda",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "IRL"
   },
   {
     "code": "IR",
     "name": "Irán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "IRN"
   },
   {
     "code": "IS",
     "name": "Islandia",
     "tlc": "TLC_AELC",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ISL"
   },
   {
     "code": "MH",
     "name": "Islas Marshall",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "MHL"
   },
   {
     "code": "SB",
     "name": "Islas Salomón",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "SLB"
   },
   {
     "code": "IL",
     "name": "Israel",
     "tlc": "TLC_ISRAEL",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "ISR"
   },
   {
     "code": "IT",
     "name": "Italia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ITA"
   },
   {
     "code": "JM",
     "name": "Jamaica",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "JAM"
   },
   {
     "code": "JP",
     "name": "Japón",
     "tlc": "TLC_JAPON",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "JPN"
   },
   {
     "code": "JO",
     "name": "Jordania",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "JOR"
   },
   {
     "code": "KZ",
     "name": "Kazajistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "KAZ"
   },
   {
     "code": "KE",
     "name": "Kenia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "KEN"
   },
   {
     "code": "KG",
     "name": "Kirguistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "KGZ"
   },
   {
     "code": "KI",
     "name": "Kiribati",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "KIR"
   },
   {
     "code": "KW",
     "name": "Kuwait",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "KWT"
   },
   {
     "code": "LA",
     "name": "Laos",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "LAO"
   },
   {
     "code": "LS",
     "name": "Lesoto",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "LSO"
   },
   {
     "code": "LV",
     "name": "Letonia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "LVA"
   },
   {
     "code": "LR",
     "name": "Liberia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "LBR"
   },
   {
     "code": "LY",
     "name": "Libia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "LBY"
   },
   {
     "code": "LI",
     "name": "Liechtenstein",
     "tlc": "TLC_AELC",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "LIE"
   },
   {
     "code": "LT",
     "name": "Lituania",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "LTU"
   },
   {
     "code": "LU",
     "name": "Luxemburgo",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "LUX"
   },
   {
     "code": "LB",
     "name": "Líbano",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "LBN"
   },
   {
     "code": "MK",
     "name": "Macedonia del Norte",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "MKD"
   },
   {
     "code": "MG",
     "name": "Madagascar",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MDG"
   },
   {
     "code": "MY",
     "name": "Malasia",
     "tlc": "TIPAT",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "MYS"
   },
   {
     "code": "MW",
     "name": "Malaui",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MWI"
   },
   {
     "code": "MV",
     "name": "Maldivas",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "MDV"
   },
   {
     "code": "MT",
     "name": "Malta",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "MLT"
   },
   {
     "code": "ML",
     "name": "Malí",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MLI"
   },
   {
     "code": "MA",
     "name": "Marruecos",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MAR"
   },
   {
     "code": "MU",
     "name": "Mauricio",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MUS"
   },
   {
     "code": "MR",
     "name": "Mauritania",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MRT"
   },
   {
     "code": "FM",
     "name": "Micronesia",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "DSM"
   },
   {
     "code": "MD",
     "name": "Moldavia",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "MDA"
   },
   {
     "code": "MN",
     "name": "Mongolia",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "MNG"
   },
   {
     "code": "ME",
     "name": "Montenegro",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "MNE"
   },
   {
     "code": "MZ",
     "name": "Mozambique",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "MOZ"
   },
   {
     "code": "MM",
     "name": "Myanmar",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "MMR"
   },
   {
     "code": "MC",
     "name": "Mónaco",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "MCO"
   },
   {
     "code": "NA",
     "name": "Namibia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "NAM"
   },
   {
     "code": "NR",
     "name": "Nauru",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "NRU"
   },
   {
     "code": "NP",
     "name": "Nepal",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "NPL"
   },
   {
     "code": "NI",
     "name": "Nicaragua",
     "tlc": "TLC_CENTROAMERICA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "NIC"
   },
   {
     "code": "NG",
     "name": "Nigeria",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "NGA"
   },
   {
     "code": "NO",
     "name": "Noruega",
     "tlc": "TLC_AELC",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "NOR"
   },
   {
     "code": "NZ",
     "name": "Nueva Zelanda",
     "tlc": "TIPAT",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "NZL"
   },
   {
     "code": "NE",
     "name": "Níger",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "NER"
   },
   {
     "code": "OM",
     "name": "Omán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "OMN"
   },
   {
     "code": "PK",
     "name": "Pakistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "PAK"
   },
   {
     "code": "PW",
     "name": "Palaos",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "PLW"
   },
   {
     "code": "PA",
     "name": "Panamá",
     "tlc": "TLC_PANAMA",
-    "region": "Centroamérica"
+    "region": "Centroamérica",
+    "saai": "PAN"
   },
   {
     "code": "PG",
     "name": "Papúa Nueva Guinea",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "PNG"
   },
   {
     "code": "PY",
     "name": "Paraguay",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "PRY"
   },
   {
     "code": "NL",
     "name": "Países Bajos",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ZYA"
   },
   {
     "code": "PE",
     "name": "Perú",
     "tlc": "ALIANZA_PACIFICO",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "PER"
   },
   {
     "code": "PL",
     "name": "Polonia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "POL"
   },
   {
     "code": "PT",
     "name": "Portugal",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "PRT"
   },
   {
     "code": "GB",
     "name": "Reino Unido",
     "tlc": "TLC_REINO_UNIDO",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "GBR"
   },
   {
     "code": "CF",
     "name": "República Centroafricana",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "CAF"
   },
   {
     "code": "CZ",
     "name": "República Checa",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "CZE"
   },
   {
     "code": "CD",
     "name": "República Democrática del Congo",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "COD"
   },
   {
     "code": "DO",
     "name": "República Dominicana",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "DOM"
   },
   {
     "code": "CG",
     "name": "República del Congo",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "COG"
   },
   {
     "code": "RW",
     "name": "Ruanda",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "RWA"
   },
   {
     "code": "RO",
     "name": "Rumania",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "ROM"
   },
   {
     "code": "RU",
     "name": "Rusia",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "RUS"
   },
   {
     "code": "WS",
     "name": "Samoa",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "WSM"
   },
   {
     "code": "KN",
     "name": "San Cristóbal y Nieves",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "KNA"
   },
   {
     "code": "SM",
     "name": "San Marino",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "SMR"
   },
   {
     "code": "VC",
     "name": "San Vicente y las Granadinas",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "VCT"
   },
   {
     "code": "LC",
     "name": "Santa Lucía",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "LCA"
   },
   {
     "code": "ST",
     "name": "Santo Tomé y Príncipe",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "STP"
   },
   {
     "code": "SN",
     "name": "Senegal",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SEN"
   },
   {
     "code": "RS",
     "name": "Serbia",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "SRB"
   },
   {
     "code": "SC",
     "name": "Seychelles",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SYC"
   },
   {
     "code": "SL",
     "name": "Sierra Leona",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SLE"
   },
   {
     "code": "SG",
     "name": "Singapur",
     "tlc": "TIPAT",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "SGP"
   },
   {
     "code": "SY",
     "name": "Siria",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "SYR"
   },
   {
     "code": "SO",
     "name": "Somalia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SOM"
   },
   {
     "code": "LK",
     "name": "Sri Lanka",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "LKA"
   },
   {
     "code": "ZA",
     "name": "Sudáfrica",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "ZAF"
   },
   {
     "code": "SD",
     "name": "Sudán",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SDN"
   },
   {
     "code": "SS",
     "name": "Sudán del Sur",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "SSD"
   },
   {
     "code": "SE",
     "name": "Suecia",
     "tlc": "TLCUEM",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "SWE"
   },
   {
     "code": "CH",
     "name": "Suiza",
     "tlc": "TLC_AELC",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "CHE"
   },
   {
     "code": "SR",
     "name": "Surinam",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "SUR"
   },
   {
     "code": "TH",
     "name": "Tailandia",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "THA"
   },
   {
     "code": "TW",
     "name": "Taiwán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "TWN"
   },
   {
     "code": "TZ",
     "name": "Tanzania",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "TZA"
   },
   {
     "code": "TJ",
     "name": "Tayikistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "TJK"
   },
   {
     "code": "TL",
     "name": "Timor Oriental",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "TMP"
   },
   {
     "code": "TG",
     "name": "Togo",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "TGO"
   },
   {
     "code": "TO",
     "name": "Tonga",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "TON"
   },
   {
     "code": "TT",
     "name": "Trinidad y Tobago",
     "tlc": "NMF",
-    "region": "Caribe"
+    "region": "Caribe",
+    "saai": "TTO"
   },
   {
     "code": "TM",
     "name": "Turkmenistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "TKM"
   },
   {
     "code": "TR",
     "name": "Turquía",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "TUR"
   },
   {
     "code": "TV",
     "name": "Tuvalu",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "TUV"
   },
   {
     "code": "TN",
     "name": "Túnez",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "TUN"
   },
   {
     "code": "UA",
     "name": "Ucrania",
     "tlc": "NMF",
-    "region": "Europa"
+    "region": "Europa",
+    "saai": "UKR"
   },
   {
     "code": "UG",
     "name": "Uganda",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "UGA"
   },
   {
     "code": "UY",
     "name": "Uruguay",
     "tlc": "TLC_URUGUAY",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "URY"
   },
   {
     "code": "UZ",
     "name": "Uzbekistán",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "UZB"
   },
   {
     "code": "VU",
     "name": "Vanuatu",
     "tlc": "NMF",
-    "region": "Oceanía"
+    "region": "Oceanía",
+    "saai": "VUT"
   },
   {
     "code": "VE",
     "name": "Venezuela",
     "tlc": "NMF",
-    "region": "Sudamérica"
+    "region": "Sudamérica",
+    "saai": "VEN"
   },
   {
     "code": "VN",
     "name": "Vietnam",
     "tlc": "TIPAT",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "VNM"
   },
   {
     "code": "YE",
     "name": "Yemen",
     "tlc": "NMF",
-    "region": "Asia"
+    "region": "Asia",
+    "saai": "YEM"
   },
   {
     "code": "DJ",
     "name": "Yibuti",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "DJI"
   },
   {
     "code": "ZM",
     "name": "Zambia",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "ZMB"
   },
   {
     "code": "ZW",
     "name": "Zimbabue",
     "tlc": "NMF",
-    "region": "África"
+    "region": "África",
+    "saai": "ZWE"
   }
 ]

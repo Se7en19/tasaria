@@ -23,6 +23,7 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 - **Cuotas compensatorias**, Incoterms, aduanas y fracciones favoritas.
 - **Operaciones** guardadas, con filtros, duplicado y exportación a CSV.
 - **Liquidación imprimible** en HTML.
+- **Borrador del pedimento** en PDF y CSV, con los campos del Anexo 22. No tiene validez ante la aduana.
 - **Cuenta opcional** con [Better Auth](https://better-auth.com), administrado por AWS Amplify. Solo guarda nombre, correo y sesiones.
 - Tema claro y oscuro, y uso completo con teclado.
 

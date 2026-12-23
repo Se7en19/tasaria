@@ -36,7 +36,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/descripciones.json`: textos de partida y niveles superiores de cada fracción. Ley con última reforma 29/12/2025.
 - `datos/ieps.json`: 25 bienes gravados con tasa y cuotas de 2026 y 2027, tomados de la LIEPS y del Acuerdo 189/2026. La persona elige el bien: la fracción no basta. Cada diciembre hay cuotas nuevas.
 - `datos/cuotas-listado.json`: 167 fracciones del listado oficial de la SE (06/01/2026). Lo genera `herramientas/extraer_listado_cuotas.py`.
-- `datos/{incoterms,paises,tratados,aduanas}.json`: curados a mano, sin validar por un experto.
+- `datos/{incoterms,paises,tratados}.json`: curados a mano, sin validar por un experto.
 - `datos/fuentes/`: documentos oficiales originales.
 - `referencia/`: código web anterior, solo en el equipo local (en `.gitignore`). Sirve para consultar la lógica, no como base.
 - `docs/`: marca, diseños aprobados, prompts y captura de la web.
@@ -56,7 +56,6 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - EUR, CAD, JPY y MXN usan factores fijos en el código. Pueden estar desactualizados.
 - IVA fijo de 16 %. PRV + CNT fijo de $696, sin fuente citada.
 - El DTA de $462 corresponde a 2026 ($461.61 ajustado). La cuota de 2027 sale en el Anexo 4 de la RMF 2027: agrégala a `src/calculo.rs` cuando se publique.
-- Las claves de aduana no están incluidas.
 
 ## Cálculo en la app
 - `src/calculo.rs` marca "parcial" o "Falta" cuando no tiene un dato. No rellena con 0.
@@ -66,6 +65,7 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - Exportar: el CSV neutraliza fórmulas y deja vacío lo desconocido; el HTML escapa el texto. Ningún archivo se sobrescribe.
 - `herramientas/instalador_windows.sh` compila `Tasaria.exe` y arma `Tasaria-Setup-x.y.z.exe` con NSIS (`recursos/instalador/`). No se ha probado en Windows real.
 - La versión x.y.z vive solo en `Cargo.toml`; la app, el instalador y la página la toman de ahí.
+- **Pedimento:** `src/pedimento.rs` arma un borrador A1/IMD de una partida y escribe tres PDF y un CSV en una carpeta nueva. `src/pdf.rs` es un generador propio, sin dependencias. `datos/anexo22.json` sale de `herramientas/extraer_anexo22.py` (Anexo 22, DOF 23/11/2026); 11 aduanas no traen clave en la fuente. Las claves de `GRUPOS` se guardan en el archivo: no las renombres. Los nombres y direcciones de importadores se guardan solo en el equipo. **Pendiente:** que lo revise un agente aduanal, y separar PRV de IVA/PRV.
 - **Cuenta:** `src/cuenta.rs` y `ui/paginas/cuenta.slint`, contra Better Auth administrado por Amplify (`backend.auth` en `amplify.jsonc`). `recursos/cuenta.json` apunta al entorno `production`; cada entorno tiene sus propios usuarios. La sesión va en el llavero del sistema. Amplify limita 600 intentos de acceso por minuto y dirección, sin límite por cuenta, y envía hasta 100 correos de cuenta al día. **Registro cerrado** (decisión del usuario, 23/12/2026) hasta publicar identidad, domicilio y correo del responsable, que exige el art. 15 de la LFPDPPP. Para abrirlo: completa `aviso-de-privacidad.md`, su nota y la de `cuenta.md`; agrega la identidad y el domicilio al aviso simplificado de `ui/paginas/cuenta.slint` (art. 16); quita `disableSignUp`; pon `"registro": true` y publica una versión.
 - **Legal:** `terminos.md` y `aviso-de-privacidad.md` adaptan las plantillas CC0 de General Legal a la LFPDPPP (DOF 20/03/2025, reforma 14/11/2025) y a la LFPC (art. 90: no admite tribunales extranjeros, renuncia de derechos ni excluir toda la responsabilidad civil). **Pendiente:** que los revise un abogado mexicano. Si cambia qué datos se tratan, actualiza el aviso.
 - **Releases:** `CHANGELOG.md`, etiqueta `vx.y.z` y `herramientas/lanzar.sh`. Los pasos están en "Versiones" del README. Nunca reemplaces los archivos de un release publicado: sube la versión.

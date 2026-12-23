@@ -2,7 +2,8 @@
 use crate::almacen::{Captura, Operacion};
 use crate::app::{Accion, App};
 use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
-use crate::{Fila, Linea, Op, Ventana, exportar};
+use crate::pedimento::{self, Tipo};
+use crate::{CampoPedimento, Fila, GrupoPedimento, Linea, Op, Ventana, exportar};
 use rust_decimal::Decimal;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -328,6 +329,98 @@ impl App {
                     .unwrap_or_default(),
                 op.get_cantidad_ieps().into(),
             ],
+            pedimento: self.pedimento.borrow().clone(),
+        }
+    }
+
+    /// Llena la pantalla del pedimento con lo que hay en `self.pedimento`.
+    pub fn mostrar_pedimento(&self, v: &Ventana) {
+        let escritos = self.pedimento.borrow();
+        let grupos = pedimento::GRUPOS.iter().map(|(titulo, campos)| {
+            let campos: Vec<CampoPedimento> = campos
+                .iter()
+                .map(|c| {
+                    let valor = escritos.get(c.clave).map(String::as_str).unwrap_or_default();
+                    let (mut opciones, mut indice) = (Vec::new(), 0);
+                    if let Tipo::De(lista) = c.tipo {
+                        let todas = pedimento::opciones(&self.catalogo.anexo22, lista);
+                        indice = todas.iter().position(|(clave, _)| clave == valor).map_or(0, |i| i as i32 + 1);
+                        opciones.push("Elegir".into());
+                        opciones.extend(todas.iter().map(|(clave, nombre)| SharedString::from(format!("{clave}  {nombre}"))));
+                    }
+                    CampoPedimento {
+                        etiqueta: if c.obligatorio { c.etiqueta.into() } else { format!("{} (opcional)", c.etiqueta).into() },
+                        valor: valor.into(),
+                        marcador: if c.tipo == Tipo::Fecha { "dd/mm/aaaa".into() } else { SharedString::new() },
+                        numerico: c.tipo == Tipo::Numero,
+                        largo: c.largo,
+                        error: pedimento::error(c.tipo, valor).unwrap_or_default().into(),
+                        opciones: ModelRc::new(VecModel::from(opciones)),
+                        indice,
+                    }
+                })
+                .collect();
+            GrupoPedimento { titulo: (*titulo).into(), campos: ModelRc::new(VecModel::from(campos)) }
+        });
+        v.global::<Op>().set_pedimento(ModelRc::new(VecModel::from(grupos.collect::<Vec<_>>())));
+    }
+
+    /// `indice` cuenta desde 1 en las listas; en los campos de texto no se usa.
+    pub fn editar_pedimento(&self, v: &Ventana, (grupo, i): (i32, i32), texto: &str, indice: i32) {
+        let (grupo, i) = (grupo as usize, i as usize);
+        let Some(campo) = pedimento::GRUPOS.get(grupo).and_then(|(_, c)| c.get(i)) else { return };
+        let valor = match campo.tipo {
+            Tipo::De(lista) => usize::try_from(indice - 1)
+                .ok()
+                .and_then(|n| pedimento::opciones(&self.catalogo.anexo22, lista).into_iter().nth(n))
+                .map(|(clave, _)| clave)
+                .unwrap_or_default(),
+            _ => texto.to_string(),
+        };
+        if let Some(campos) = v.global::<Op>().get_pedimento().row_data(grupo).map(|g| g.campos)
+            && let Some(mut fila) = campos.row_data(i)
+        {
+            fila.error = pedimento::error(campo.tipo, &valor).unwrap_or_default().into();
+            fila.valor = texto.into();
+            fila.indice = indice;
+            campos.set_row_data(i, fila);
+        }
+        let mut escritos = self.pedimento.borrow_mut();
+        if valor.is_empty() {
+            escritos.remove(campo.clave);
+        } else {
+            escritos.insert(campo.clave.into(), valor);
+        }
+    }
+
+    /// Guarda los cuatro archivos del pedimento en una carpeta nueva.
+    pub fn exportar_pedimento(&self, v: &Ventana) {
+        let captura = self.captura(v);
+        let r = {
+            let l = self.liquidacion.borrow();
+            let Some(liquidacion) = l.as_ref().filter(|l| l.renglones[2].importe.is_some() && !captura.fraccion.is_empty()) else {
+                return self.avisar(v, "Captura la fracción, la cantidad, el precio y el tipo de cambio en el cálculo", true);
+            };
+            let pedimento = pedimento::armar(&pedimento::Origen {
+                captura: &captura,
+                entrada: &self.leer_entrada(v),
+                liquidacion,
+                catalogo: &self.catalogo,
+                unidad: &v.global::<Op>().get_unidad(),
+            });
+            let nombre = if captura.nombre.trim().is_empty() { &captura.fraccion } else { &captura.nombre };
+            pedimento.guardar(&self.carpeta, nombre).map(|ruta| (ruta, pedimento.pendientes.len()))
+        };
+        match r {
+            Ok((ruta, n)) => {
+                let faltan = match n {
+                    0 => "Revisa cada dato antes de usarlos.".into(),
+                    1 => "Falta 1 dato: está en el archivo 3.".into(),
+                    n => format!("Faltan {n} datos: están en el archivo 3."),
+                };
+                self.avisar(v, &format!("4 archivos en {}. {faltan}", ruta.display()), false);
+            }
+            Err(e) => self.avisar(v, &e, true),
         }
     }
 
@@ -357,6 +450,9 @@ impl App {
         poner_capturas(&op, c.importes.each_ref().map(|t| t.as_str().into()));
         op.set_bien(self.catalogo.bienes.iter().position(|b| b.clave == c.ieps[0]).map_or(0, |i| i as i32 + 1));
         op.set_cantidad_ieps(c.ieps[1].as_str().into());
+        *self.pedimento.borrow_mut() = c.pedimento.clone();
+        self.mostrar_pedimento(v);
+        op.set_ver_pedimento(false);
         op.set_abierto_fraccion(false);
         op.set_abierto_pais(false);
         op.set_error_pais(SharedString::new());
@@ -479,7 +575,7 @@ impl App {
                 ("Incoterm", c.incoterm.clone()),
             ];
             let nombre = if c.nombre.is_empty() { &c.fraccion } else { &c.nombre };
-            exportar::escribir(&self.carpeta, &format!("Liquidación {nombre}"), "html", &exportar::liquidacion(&datos, l))
+            exportar::escribir(&self.carpeta, &format!("Liquidación {nombre}"), "html", exportar::liquidacion(&datos, l))
         };
         self.avisar_exportado(v, r);
     }

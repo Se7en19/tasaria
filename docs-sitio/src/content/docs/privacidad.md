@@ -12,7 +12,7 @@ La app no envía tus operaciones a ningún lado y no tiene telemetría. Solo se 
 | Linux | `~/.local/share/tasaria/operaciones.json` |
 | Windows | `%APPDATA%\tasaria\operaciones.json` |
 
-**Ajustes** muestra la ruta exacta de tu equipo. El archivo contiene tus operaciones, tus favoritas y tus preferencias.
+**Ajustes** muestra la ruta exacta de tu equipo. El archivo contiene tus operaciones, tus favoritas y tus preferencias. Si llenas el [pedimento](/documentacion/pedimento/), también guarda el RFC, la CURP y los domicilios que escribas.
 
 :::caution
 El archivo no está cifrado. En Linux solo tu usuario puede leerlo. Si compartes el equipo o guardas datos de clientes, cifra el disco.

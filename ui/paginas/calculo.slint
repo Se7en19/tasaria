@@ -3,6 +3,7 @@ import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
 import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo } from "../piezas.slint";
 import { Op } from "../estado.slint";
+import { Pedimento } from "pedimento.slint";
 
 // Flete, seguro u otros: importe, moneda y, si hace falta, su tipo de cambio.
 component Gasto inherits VerticalLayout {
@@ -70,7 +71,7 @@ export component Calculo inherits Rectangle {
     // El ScrollView no sigue al foco: sin esto, con Tab se escribe en campos fuera de vista.
     property <length> foco-y: Foco.y;
     changed foco-y => {
-        if (Foco.x < formulario.absolute-position.x + formulario.width) {
+        if (!Op.ver-pedimento && Foco.x < formulario.absolute-position.x + formulario.width) {
             // 28px: la etiqueta que va arriba del control.
             // 76px dejan ver la etiqueta del campo y el título de su panel.
             if (Foco.y - 76px < formulario.absolute-position.y) {
@@ -94,7 +95,7 @@ export component Calculo inherits Rectangle {
             padding-right: 24px;
             padding-top: 8px;
             spacing: 8px;
-            Titulo { texto: Op.guardada ? "Editar operación" : "Nueva operación"; }
+            Titulo { texto: Op.ver-pedimento ? "Pedimento" : Op.guardada ? "Editar operación" : "Nueva operación"; }
             VerticalLayout {
                 alignment: center;
                 Campo {
@@ -112,6 +113,16 @@ export component Calculo inherits Rectangle {
                     texto: Op.favorita ? "Favorita" : "";
                     nombre: Op.favorita ? "Quitar de favoritas" : "Agregar fracción a favoritas";
                     pulsado => { Op.marcar-favorita(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    con-icono: true;
+                    icono: Op.ver-pedimento ? @image-url("../iconos/calculator.svg") : @image-url("../iconos/files.svg");
+                    texto: Op.ver-pedimento ? "Cálculo" : "Pedimento";
+                    nombre: Op.ver-pedimento ? "Volver al cálculo" : "Preparar el pedimento";
+                    pulsado => { Op.ver-pedimento = !Op.ver-pedimento; }
                 }
             }
             VerticalLayout {
@@ -153,164 +164,168 @@ export component Calculo inherits Rectangle {
             spacing: 16px;
 
             // Formulario: la única columna que se desplaza.
-            formulario := ScrollView {
+            Rectangle {
                 horizontal-stretch: 1;
-                VerticalLayout {
-                    alignment: start;
-                    spacing: 16px;
-                    padding-right: 14px;
+                if Op.ver-pedimento: Pedimento { width: parent.width; height: parent.height; }
+                formulario := ScrollView {
+                    visible: !Op.ver-pedimento;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 16px;
+                        padding-right: 14px;
 
-                    Panel {
-                        titulo: "Mercancía";
-                        campo-fraccion := Campo {
-                            etiqueta: "Fracción o descripción";
-                            texto <=> Op.consulta;
-                            init => { self.enfocar(); }
-                            editado(texto) => { Op.buscar(texto); }
-                            aceptado => {
-                                if (Op.abierto-fraccion) { Op.usar(Op.sel); }
-                            }
-                            salio => { Op.abierto-fraccion = false; }
-                            tecla(e) => {
-                                if (e.text == Key.DownArrow) { Op.abierto-fraccion = true; root.mover(1); return accept; }
-                                if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
-                                if (e.text == Key.PageDown) { root.mover(10); return accept; }
-                                if (e.text == Key.PageUp) { root.mover(-10); return accept; }
-                                if (e.text == Key.Escape) { Op.abierto-fraccion = false; return accept; }
-                                reject
-                            }
-                        }
-                        if Op.sel-clave != "": VerticalLayout {
-                            spacing: 4px;
-                            Text { text: Op.sel-clave; color: Tema.texto; font-family: "IBM Plex Mono"; font-size: 13px; }
-                            Text { text: Op.sel-descripcion; color: Tema.texto; wrap: word-wrap; }
-                            if Op.sel-contexto != "": Nota { text: Op.sel-contexto; max-height: 48px; overflow: elide; }
-                        }
-                    }
-
-                    Panel {
-                        titulo: "Operación y valor";
-                        FlexboxLayout {
-                            alignment: stretch;
-                            spacing: 16px;
-                            campo-pais := Campo {
-                                texto <=> Op.pais;
-                                horizontal-stretch: 1;
-                                ancho: 180px;
-                                etiqueta: "País de origen";
-                                error: Op.error-pais;
-                                editado(texto) => { Op.buscar-pais(texto); }
+                        Panel {
+                            titulo: "Mercancía";
+                            campo-fraccion := Campo {
+                                etiqueta: "Fracción o descripción";
+                                texto <=> Op.consulta;
+                                init => { self.enfocar(); }
+                                editado(texto) => { Op.buscar(texto); }
                                 aceptado => {
-                                    if (Op.abierto-pais) { Op.usar-pais(Op.sel-pais); }
+                                    if (Op.abierto-fraccion) { Op.usar(Op.sel); }
                                 }
-                                salio => { Op.abierto-pais = false; Op.dejar-pais(); }
+                                salio => { Op.abierto-fraccion = false; }
                                 tecla(e) => {
-                                    if (e.text == Key.DownArrow) { root.mover-pais(1); return accept; }
-                                    if (e.text == Key.UpArrow) { root.mover-pais(-1); return accept; }
-                                    if (e.text == Key.Escape) { Op.abierto-pais = false; return accept; }
+                                    if (e.text == Key.DownArrow) { Op.abierto-fraccion = true; root.mover(1); return accept; }
+                                    if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+                                    if (e.text == Key.PageDown) { root.mover(10); return accept; }
+                                    if (e.text == Key.PageUp) { root.mover(-10); return accept; }
+                                    if (e.text == Key.Escape) { Op.abierto-fraccion = false; return accept; }
                                     reject
                                 }
                             }
-                            Campo {
-                                etiqueta: "Fecha";
-                                horizontal-stretch: 1;
-                                ancho: 180px;
-                                marcador: "dd/mm/aaaa";
-                                error: Op.error-fecha;
-                                texto <=> Op.fecha;
-                                editado => { Op.captura-dta = ""; Op.calcular(); }
-                            }
-                            Campo {
-                                etiqueta: "Cantidad";
-                                numerico: true;
-                                horizontal-stretch: 1;
-                                ancho: 180px;
-                                sufijo: Op.unidad;
-                                error: Op.error-cantidad;
-                                texto <=> Op.cantidad;
-                                editado => { Op.calcular(); }
-                            }
-                            Campo {
-                                etiqueta: "Precio unitario";
-                                numerico: true;
-                                horizontal-stretch: 1;
-                                ancho: 220px;
-                                error: Op.error-precio;
-                                monedas: Op.monedas;
-                                moneda <=> Op.moneda;
-                                moneda-elegida => { Op.tipo-cambio = ""; Op.calcular(); }
-                                texto <=> Op.precio;
-                                editado => { Op.calcular(); }
-                            }
-                            Campo {
-                                etiqueta: "Tipo de cambio";
-                                numerico: true;
-                                horizontal-stretch: 1;
-                                ancho: 180px;
-                                habilitado: Op.moneda != 5;
-                                sufijo: Op.moneda == 5 ? "no aplica" : "";
-                                error: Op.error-tipo-cambio;
-                                texto <=> Op.tipo-cambio;
-                                editado => { Op.calcular(); }
+                            if Op.sel-clave != "": VerticalLayout {
+                                spacing: 4px;
+                                Text { text: Op.sel-clave; color: Tema.texto; font-family: "IBM Plex Mono"; font-size: 13px; }
+                                Text { text: Op.sel-descripcion; color: Tema.texto; wrap: word-wrap; }
+                                if Op.sel-contexto != "": Nota { text: Op.sel-contexto; max-height: 48px; overflow: elide; }
                             }
                         }
-                    }
 
-                    Panel {
-                        titulo: "Incoterm e incrementables";
-                        FlexboxLayout {
-                        alignment: stretch;
-                        spacing: 16px;
-                        VerticalLayout {
-                            min-width: 290px;
-                            preferred-width: 290px;
-                            horizontal-stretch: 1;
-                            spacing: 4px;
-                            alignment: start;
-                            Etiqueta { text: "Incoterm"; }
-                            Lista {
-                                nombre: "Incoterm";
-                                model: Op.incoterms;
-                                current-index <=> Op.incoterm;
-                                selected => { Op.calcular(); }
+                        Panel {
+                            titulo: "Operación y valor";
+                            FlexboxLayout {
+                                alignment: stretch;
+                                spacing: 16px;
+                                campo-pais := Campo {
+                                    texto <=> Op.pais;
+                                    horizontal-stretch: 1;
+                                    ancho: 180px;
+                                    etiqueta: "País de origen";
+                                    error: Op.error-pais;
+                                    editado(texto) => { Op.buscar-pais(texto); }
+                                    aceptado => {
+                                        if (Op.abierto-pais) { Op.usar-pais(Op.sel-pais); }
+                                    }
+                                    salio => { Op.abierto-pais = false; Op.dejar-pais(); }
+                                    tecla(e) => {
+                                        if (e.text == Key.DownArrow) { root.mover-pais(1); return accept; }
+                                        if (e.text == Key.UpArrow) { root.mover-pais(-1); return accept; }
+                                        if (e.text == Key.Escape) { Op.abierto-pais = false; return accept; }
+                                        reject
+                                    }
+                                }
+                                Campo {
+                                    etiqueta: "Fecha";
+                                    horizontal-stretch: 1;
+                                    ancho: 180px;
+                                    marcador: "dd/mm/aaaa";
+                                    error: Op.error-fecha;
+                                    texto <=> Op.fecha;
+                                    editado => { Op.captura-dta = ""; Op.calcular(); }
+                                }
+                                Campo {
+                                    etiqueta: "Cantidad";
+                                    numerico: true;
+                                    horizontal-stretch: 1;
+                                    ancho: 180px;
+                                    sufijo: Op.unidad;
+                                    error: Op.error-cantidad;
+                                    texto <=> Op.cantidad;
+                                    editado => { Op.calcular(); }
+                                }
+                                Campo {
+                                    etiqueta: "Precio unitario";
+                                    numerico: true;
+                                    horizontal-stretch: 1;
+                                    ancho: 220px;
+                                    error: Op.error-precio;
+                                    monedas: Op.monedas;
+                                    moneda <=> Op.moneda;
+                                    moneda-elegida => { Op.tipo-cambio = ""; Op.calcular(); }
+                                    texto <=> Op.precio;
+                                    editado => { Op.calcular(); }
+                                }
+                                Campo {
+                                    etiqueta: "Tipo de cambio";
+                                    numerico: true;
+                                    horizontal-stretch: 1;
+                                    ancho: 180px;
+                                    habilitado: Op.moneda != 5;
+                                    sufijo: Op.moneda == 5 ? "no aplica" : "";
+                                    error: Op.error-tipo-cambio;
+                                    texto <=> Op.tipo-cambio;
+                                    editado => { Op.calcular(); }
+                                }
                             }
                         }
-                        Gasto {
-                            nombre: "Flete";
-                            monedas: Op.monedas;
-                            moneda-factura: Op.moneda;
-                            importe <=> Op.flete;
-                            moneda <=> Op.moneda-flete;
-                            tc <=> Op.tc-flete;
-                            nota: Op.nota-flete;
-                            error: Op.error-flete;
-                            error-tc: Op.error-tc-flete;
-                            cambio => { Op.calcular(); }
-                        }
-                        Gasto {
-                            nombre: "Seguro";
-                            monedas: Op.monedas;
-                            moneda-factura: Op.moneda;
-                            importe <=> Op.seguro;
-                            moneda <=> Op.moneda-seguro;
-                            tc <=> Op.tc-seguro;
-                            nota: Op.nota-seguro;
-                            error: Op.error-seguro;
-                            error-tc: Op.error-tc-seguro;
-                            cambio => { Op.calcular(); }
-                        }
-                        Gasto {
-                            nombre: "Otros";
-                            monedas: Op.monedas;
-                            moneda-factura: Op.moneda;
-                            importe <=> Op.otros;
-                            moneda <=> Op.moneda-otros;
-                            tc <=> Op.tc-otros;
-                            nota: Op.nota-otros;
-                            error: Op.error-otros;
-                            error-tc: Op.error-tc-otros;
-                            cambio => { Op.calcular(); }
-                        }
+
+                        Panel {
+                            titulo: "Incoterm e incrementables";
+                            FlexboxLayout {
+                            alignment: stretch;
+                            spacing: 16px;
+                            VerticalLayout {
+                                min-width: 290px;
+                                preferred-width: 290px;
+                                horizontal-stretch: 1;
+                                spacing: 4px;
+                                alignment: start;
+                                Etiqueta { text: "Incoterm"; }
+                                Lista {
+                                    nombre: "Incoterm";
+                                    model: Op.incoterms;
+                                    current-index <=> Op.incoterm;
+                                    selected => { Op.calcular(); }
+                                }
+                            }
+                            Gasto {
+                                nombre: "Flete";
+                                monedas: Op.monedas;
+                                moneda-factura: Op.moneda;
+                                importe <=> Op.flete;
+                                moneda <=> Op.moneda-flete;
+                                tc <=> Op.tc-flete;
+                                nota: Op.nota-flete;
+                                error: Op.error-flete;
+                                error-tc: Op.error-tc-flete;
+                                cambio => { Op.calcular(); }
+                            }
+                            Gasto {
+                                nombre: "Seguro";
+                                monedas: Op.monedas;
+                                moneda-factura: Op.moneda;
+                                importe <=> Op.seguro;
+                                moneda <=> Op.moneda-seguro;
+                                tc <=> Op.tc-seguro;
+                                nota: Op.nota-seguro;
+                                error: Op.error-seguro;
+                                error-tc: Op.error-tc-seguro;
+                                cambio => { Op.calcular(); }
+                            }
+                            Gasto {
+                                nombre: "Otros";
+                                monedas: Op.monedas;
+                                moneda-factura: Op.moneda;
+                                importe <=> Op.otros;
+                                moneda <=> Op.moneda-otros;
+                                tc <=> Op.tc-otros;
+                                nota: Op.nota-otros;
+                                error: Op.error-otros;
+                                error-tc: Op.error-tc-otros;
+                                cambio => { Op.calcular(); }
+                            }
+                            }
                         }
                     }
                 }

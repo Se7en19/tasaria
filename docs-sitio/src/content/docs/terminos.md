@@ -3,7 +3,7 @@ title: Términos de uso
 description: Condiciones para usar la app Tasaria, su sitio y su cuenta opcional.
 ---
 
-Versión 1.0, del 23 de diciembre de 2026.
+Versión 1.1, del 23 de diciembre de 2026.
 
 Estos términos se aplican a la app Tasaria, a este sitio y a la cuenta opcional. Los ofrecen los autores de Tasaria («nosotros»). Si no estás de acuerdo, no uses Tasaria.
 
@@ -11,7 +11,7 @@ Estos términos se aplican a la app Tasaria, a este sitio y a la cuenta opcional
 
 Tasaria es una herramienta gratuita que ayuda a estimar las contribuciones de una importación a México. Sus resultados son **estimaciones de apoyo**.
 
-Tasaria no presta servicios de agente aduanal ni asesoría legal, fiscal o contable. Tampoco representa a ninguna autoridad ni tiene su autorización. No genera ni transmite pedimentos.
+Tasaria no presta servicios de agente aduanal ni asesoría legal, fiscal o contable. Tampoco representa a ninguna autoridad ni tiene su autorización. Prepara borradores de pedimento sin validez ante la aduana, que tú debes revisar. No los valida, firma ni transmite.
 
 ## 2. Tu responsabilidad al usarla
 

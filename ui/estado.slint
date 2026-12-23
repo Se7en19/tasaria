@@ -53,6 +53,23 @@ export struct FilaDato {
     revisar: bool,
 }
 
+// Un dato que solo pide el pedimento. Con opciones es una lista; sin ellas, un campo de texto.
+export struct CampoPedimento {
+    etiqueta: string,
+    valor: string,
+    marcador: string,
+    numerico: bool,
+    largo: bool,
+    error: string,
+    opciones: [string],
+    indice: int,
+}
+
+export struct GrupoPedimento {
+    titulo: string,
+    campos: [CampoPedimento],
+}
+
 export global Nav {
     // 0 Inicio, 1 Operaciones, 2 Cálculo, 3 Tarifa, 4 Cuotas, 5 Incoterms y aduanas,
     // 6 Favoritas, 7 Datos, 8 Ajustes.
@@ -185,6 +202,13 @@ export global Op {
     in property <string> total-nota;
     in-out property <int> activo;
     in-out property <bool> ver-cuenta;
+
+    // Pedimento
+    in-out property <bool> ver-pedimento;
+    in property <[GrupoPedimento]> pedimento;
+    // Grupo, campo, texto e índice de la opción.
+    callback editar-pedimento(int, int, string, int);
+    callback exportar-pedimento();
 
     callback buscar(string);
     callback usar(int);

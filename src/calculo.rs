@@ -9,7 +9,7 @@ use std::collections::HashMap;
 /// Único año para el que la app tiene la cuota mínima del DTA.
 pub const ANIO_DTA: i32 = 2026;
 /// $461.61 (LFD art. 49, fracción III), ajustado a pesos según el art. 6o.
-const DTA_MINIMO: i64 = 462;
+pub const DTA_MINIMO: i64 = 462;
 /// Prevalidación 310, contraprestación 290 e IVA 96.
 const PRV_CNT: i64 = 696;
 const LIMITE: i64 = 1_000_000_000;
@@ -39,6 +39,23 @@ pub struct Gasto {
     /// Vacía si no se eligió.
     pub moneda: String,
     pub tipo_cambio: Option<Decimal>,
+}
+
+impl Gasto {
+    /// El importe por su tipo de cambio: el propio, o el de la factura si comparten moneda.
+    pub fn en_pesos(&self, e: &Entrada) -> Option<Decimal> {
+        let importe = self.importe?;
+        if importe.is_zero() {
+            return Some(importe);
+        }
+        let tc = match self.moneda.as_str() {
+            "" => None,
+            "MXN" => Some(Decimal::ONE),
+            m if m == e.moneda => e.tipo_cambio,
+            _ => self.tipo_cambio,
+        };
+        importe.checked_mul(tc?)
+    }
 }
 
 #[derive(Clone)]
@@ -245,14 +262,7 @@ fn incrementables(e: &Entrada, faltan: &mut Vec<String>) -> Renglon {
         if importe.is_zero() {
             continue;
         }
-        let tc = if g.moneda == "MXN" {
-            Some(Decimal::ONE)
-        } else if g.moneda == e.moneda {
-            e.tipo_cambio
-        } else {
-            g.tipo_cambio
-        };
-        match tc.filter(|_| !g.moneda.is_empty()).and_then(|tc| importe.checked_mul(tc)) {
+        match g.en_pesos(e) {
             Some(v) => suma += v,
             None if g.moneda.is_empty() => pendientes.push(format!("la moneda {}", DE[i])),
             None => pendientes.push(format!("el tipo de cambio {}", DE[i])),

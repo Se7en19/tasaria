@@ -1,0 +1,44 @@
+---
+title: Pedimento
+description: Prepara un borrador del pedimento de importación en PDF y CSV para revisarlo con tu agente aduanal.
+---
+
+Tasaria prepara un borrador del pedimento de importación definitiva (clave A1) con los campos del Anexo 22 de las Reglas Generales de Comercio Exterior 2026.
+
+:::caution
+Tasaria no se hace responsable de los errores de estos archivos, en lo que la ley permite. Es tu obligación revisar cada dato y que el pedimento se genere de manera adecuada. El borrador no tiene validez ante la aduana: no está validado, firmado ni pagado.
+:::
+
+## Generar los archivos
+
+1. Captura la operación en **Cálculo**: fracción, país, cantidad, precio, tipo de cambio e Incoterm.
+2. Pulsa **Pedimento**.
+3. Llena los datos del importador, el proveedor, el transporte y el pago.
+4. Pulsa **Generar los 4 archivos**.
+
+La app crea una carpeta nueva y muestra su ruta. Nunca reemplaza una anterior.
+
+| Archivo | Contenido |
+|---|---|
+| `1 Pedimento borrador.pdf` | Los campos del pedimento en el orden del formato oficial |
+| `2 Valor en aduana.pdf` | Los datos para preparar la manifestación de valor |
+| `3 Revisión y documentos.pdf` | Lo que falta, lo que debes comprobar y los documentos que pide la Ley Aduanera |
+| `4 Datos del pedimento.csv` | Cada campo con su valor y su situación, para una hoja de cálculo |
+
+## Cómo se marcan los datos
+
+- **Falta**: el campo se necesita y no tiene dato.
+- **(revisar)**: tiene un dato parcial o mal escrito.
+- **Agente o aduana**: lo pone el agente aduanal, la aduana o el sistema. Por ejemplo, el número de pedimento.
+- **—**: es opcional y no tiene dato.
+
+## Lo que no hace
+
+- No genera el archivo de validación ni transmite el pedimento.
+- Solo prepara importaciones definitivas con una partida.
+- No llena los identificadores del Apéndice 8 ni sabe qué permisos o NOM aplican.
+- No genera la manifestación de valor. La presenta el importador.
+
+## Dónde quedan los datos
+
+El RFC, la CURP y los domicilios se guardan con la operación en `operaciones.json`, y en los archivos que generas. No se envían a ningún lado y no están cifrados. Consulta [Privacidad y archivos](/documentacion/privacidad/).
