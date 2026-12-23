@@ -1,0 +1,28 @@
+---
+// Mismo botón y misma clave que la página de la app (landing/index.html).
+---
+
+<button class="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">
+	<svg class="dark:sl-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+	<svg class="light:sl-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+</button>
+
+<style>
+	.tema { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 0.5rem; background: none; color: var(--sobre-tinta-2); cursor: pointer; transition: background-color 120ms var(--curva), color 120ms var(--curva); }
+	.tema:hover { background: var(--tinta-alta); color: var(--sobre-tinta); }
+</style>
+
+<script>
+	const raiz = document.documentElement;
+	const sistema = matchMedia('(prefers-color-scheme: dark)');
+	const delSistema = () => (sistema.matches ? 'dark' : 'light');
+	document.querySelector('.tema')?.addEventListener('click', () => {
+		const nuevo = raiz.dataset.theme === 'dark' ? 'light' : 'dark';
+		raiz.dataset.theme = nuevo;
+		// Si coincide con el sistema no se guarda: así vuelve a seguirlo.
+		try { localStorage.setItem('starlight-theme', nuevo === delSistema() ? '' : nuevo); } catch {}
+	});
+	sistema.addEventListener('change', () => {
+		if (!localStorage.getItem('starlight-theme')) raiz.dataset.theme = delSistema();
+	});
+</script>

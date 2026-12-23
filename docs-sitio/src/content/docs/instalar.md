@@ -1,6 +1,9 @@
 ---
 title: Instalar
-description: Instala Tasaria en Linux o ejecútala en Windows.
+description: Instala Tasaria en Linux con un script, o ábrela en Windows sin instalador.
+head:
+  - tag: title
+    content: "Instalar Tasaria en Linux y Windows | Tasaria"
 ---
 
 La versión actual es la 0.1.0. Todavía no hay paquetes publicados: la app se instala desde la carpeta del proyecto.

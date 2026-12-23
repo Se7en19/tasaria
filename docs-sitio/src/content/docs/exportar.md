@@ -1,6 +1,9 @@
 ---
 title: Exportar e imprimir
-description: Saca una liquidación imprimible o una hoja de cálculo.
+description: Saca una liquidación imprimible o una hoja de cálculo con todas tus operaciones.
+head:
+  - tag: title
+    content: "Exportar la liquidación a HTML y CSV | Tasaria"
 ---
 
 La app guarda los archivos en tu carpeta de descargas. Si ya existe un archivo con el mismo nombre, agrega un número y no lo reemplaza.

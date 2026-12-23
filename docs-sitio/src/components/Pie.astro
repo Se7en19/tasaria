@@ -1,0 +1,29 @@
+---
+import Pagination from 'virtual:starlight/components/Pagination';
+import Marca from './Marca.astro';
+const inicio = Astro.locals.starlightRoute.id === '';
+const base = Astro.locals.starlightRoute.siteTitleHref;
+---
+
+{!inicio && <div class="paginas"><Pagination /></div>}
+<footer class:list={{ tinta: inicio }}>
+	<div>
+		{inicio && <p class="marca" translate="no"><Marca />Tasaria</p>}
+		<p>Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Verifica cada dato antes de declarar.</p>
+		<p class="vinculos"><a href="/">Página de la app</a><a href="/#descargar">Descargar</a><a href={`${base}limites/`}>Límites</a></p>
+	</div>
+</footer>
+
+<style>
+	.paginas { margin-top: 4rem; }
+	footer { margin-top: 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--sl-color-hairline-light); font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	footer p + p { margin-top: 0.75rem; }
+	.vinculos { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+	.vinculos a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--sl-color-gray-2); text-decoration: none; }
+	.vinculos a:hover { text-decoration: underline; }
+	.tinta { margin-top: 0; padding-block: 4rem; border: 0; background: var(--tinta); color: var(--sobre-tinta-2); font-size: 0.9375rem; }
+	.tinta div { width: var(--ancho); margin-inline: auto; }
+	.tinta p { max-width: 60ch; }
+	.tinta .vinculos a { color: var(--sobre-tinta); }
+	.marca { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; font-weight: 500; color: var(--sobre-tinta); }
+</style>

@@ -39,8 +39,10 @@ Empezó como proyecto web de una clase. Este directorio es el inicio del proyect
 - `datos/fuentes/`: documentos oficiales originales.
 - `referencia/`: código web anterior. Sirve para consultar la lógica, no como base.
 - `docs/`: marca, diseños aprobados, prompts y captura de la web.
-- `landing/`: página de la app, con las capturas y el video que también usan el README y la documentación.
-- `docs-sitio/`: documentación con Astro Starlight. Si cambia el cálculo o un límite, actualízala.
+- `landing/`: página de la app, con las capturas y el video que también usan el README y la documentación. La portada calcula en vivo un solo ejemplo con `landing/cuenta.js`.
+- `docs-sitio/`: documentación con Astro Starlight, con cabecera, inicio y títulos propios en `src/components/`.
+- **Si cambia el cálculo o un límite**, actualiza la documentación, `docs-sitio/src/renglones.ts` y `landing/cuenta.js`. `node herramientas/prueba_cuenta.mjs` comprueba el ejemplo contra el caso de regresión.
+- `TASARIA_SITIO` pone el dominio en los vínculos canónicos, el mapa del sitio y las vistas previas. Todavía no hay dominio. `landing/social.png` es la imagen al compartir.
 
 ## Huecos conocidos de la versión web (no repetir)
 - **Tratados:** ninguna fracción trae tasa preferencial. Aunque se active un tratado, se cobra el IGI general.

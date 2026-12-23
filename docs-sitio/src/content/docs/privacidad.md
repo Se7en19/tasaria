@@ -1,6 +1,6 @@
 ---
 title: Privacidad y archivos
-description: Dónde se guardan tus operaciones y cómo respaldarlas.
+description: Dónde se guardan tus operaciones, cómo respaldarlas y qué no hace la app con ellas.
 ---
 
 Tasaria no tiene servidor, cuentas ni telemetría. La app no envía tus operaciones a ningún lado.

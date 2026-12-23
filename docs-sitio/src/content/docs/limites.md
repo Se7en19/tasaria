@@ -1,6 +1,6 @@
 ---
 title: Límites
-description: Lo que Tasaria todavía no hace y lo que falta validar.
+description: Lo que Tasaria todavía no hace y lo que falta validar antes de confiar en un resultado.
 ---
 
 Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia y compáralo con tu fuente.

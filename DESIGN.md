@@ -269,3 +269,13 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - No uses elementos de sitio web: portada, pie de página ni inicio de sesión.
 - No uses efectos que el kit nativo no dibuje bien.
 - No pongas datos de ejemplo ni datos reales de clientes.
+
+## Sitio web
+
+La página (`landing/`) y la documentación (`docs-sitio/`) usan estos colores, letra y pesos, con títulos más grandes. Las reglas de la app sobre portada y pie no aplican aquí.
+
+- La cabecera y la portada van en tinta en ambos temas. El azul de fondo aparece una sola vez, en la descarga.
+- La firma se repite: en la página, la liquidación se puede editar. En la documentación, los nueve renglones son el índice.
+- La barra lateral de la documentación copia la de la app: grupos en gris y fila elegida en blanco.
+- El tema elegido vale en todo el sitio.
+- Las imágenes son capturas reales de la app. Sin fotos de archivo, logotipos de clientes, cifras de uso ni testimonios inventados.

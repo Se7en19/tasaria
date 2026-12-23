@@ -1,6 +1,9 @@
 ---
 title: Fuentes y fechas
-description: De dónde viene cada catálogo y qué falta revisar.
+description: De dónde viene cada catálogo, qué fecha de corte tiene y qué falta revisar.
+head:
+  - tag: title
+    content: "Fuentes de la LIGIE y las cuotas compensatorias | Tasaria"
 ---
 
 La pantalla **Datos** muestra esta misma información dentro de la app.

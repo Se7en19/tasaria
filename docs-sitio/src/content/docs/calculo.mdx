@@ -1,0 +1,84 @@
+---
+title: Cómo se calcula
+description: Regla, base y fuente de cada renglón de la liquidación, con un ejemplo completo.
+head:
+  - tag: title
+    content: "Cómo se calculan IGI, DTA e IVA de una importación | Tasaria"
+---
+import Renglon from '../../components/Renglon.astro';
+
+Los números entre paréntesis son los renglones de la liquidación. El ejemplo usa datos inventados: 1000 kg de la fracción `7304.19.01`, de China, en FOB. No es un caso validado por un agente aduanal.
+
+## 1. Valor comercial
+
+<Renglon n={1} />
+
+Si la factura está en pesos, no hay tipo de cambio que capturar. En otra moneda, lo escribes tú.
+
+## 2. Incrementables
+
+<Renglon n={2} />
+
+El Incoterm define qué gastos se suman. En FOB se suman flete, seguro y otros. En CIF ya van en el precio: aunque los captures, la app no los suma y lo dice en la cuenta.
+
+Si un gasto está en una moneda distinta a la de la factura, la app pide su tipo de cambio. Nunca supone uno.
+
+## 3. Valor en aduana
+
+<Renglon n={3} />
+
+Es la base del IGI, la cuota compensatoria y el DTA. Si a los incrementables les falta un dato, este renglón queda parcial.
+
+## 4. IGI
+
+<Renglon n={4} />
+
+Es el impuesto general de importación. La app aplica la tasa general. No aplica tasas preferenciales de tratados. Si tu mercancía tiene trato preferencial, captura el importe del IGI.
+
+Cuando el arancel no es un porcentaje simple, el renglón dice «Falta» y muestra el texto de la tarifa. Si la importación está prohibida, no hay total.
+
+## 5. Cuota compensatoria
+
+<Renglon n={5} />
+
+La app revisa si la fracción figura en el listado y si la cuota aplica al país de origen. Cuando la cuota es un porcentaje, calcula el importe. Cuando usa otra base, o la app no tiene su detalle, lo capturas tú.
+
+La cuota depende de la mercancía exacta. Confírmala en el Diario Oficial de la Federación.
+
+## 6. IEPS
+
+<Renglon n={6} />
+
+Es el impuesto especial sobre producción y servicios. La app no lo calcula. Si la contribución no aplica, escribe `0`.
+
+## 7. DTA
+
+<Renglon n={7} />
+
+Es el derecho de trámite aduanero. La app conoce la cuota mínima de 2026. Con una fecha de otro año, pide el importe. Si la operación está exenta, escribe `0`.
+
+## 8. IVA
+
+<Renglon n={8} />
+
+La base suma el valor en aduana, el IGI, la cuota compensatoria, el IEPS y el DTA. Si falta alguno, el IVA queda parcial. La app no aplica el estímulo de la región fronteriza.
+
+## 9. PRV y CNT
+
+<Renglon n={9} />
+
+Son la prevalidación y la contraprestación, con su IVA.
+
+## Total
+
+El total suma los renglones 4 a 9 y se redondea a pesos. En el ejemplo es **$301,294.00** y dice «Total parcial», porque faltan la cuota compensatoria y el IEPS.
+
+## Importes que escribes
+
+Puedes capturar IGI, cuota, IEPS y DTA. Tu importe reemplaza al calculado, y la cuenta indica que lo escribiste tú.
+
+## Parcial y Falta
+
+- **Falta:** la app sabe que necesita un dato y no lo tiene.
+- **Parcial:** hay un importe, pero depende de un renglón al que le falta algo.
+- **—:** todavía no hay captura.

@@ -1,4 +1,5 @@
-/* Colores y letra de DESIGN.md */
+/* Hallmark · design-system: DESIGN.md · genre: modern-minimal · redesign: full · hero: índice de los nueve renglones · signature: la cuenta a la vista */
+/* Colores y letra de DESIGN.md. La cabecera es la misma banda de tinta de landing/. */
 @font-face { font-family: Inter; src: url('../../../landing/fuentes/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('../../../landing/fuentes/IBMPlexMono-Regular.woff2') format('woff2'); font-display: swap; }
 :root {
@@ -11,10 +12,41 @@
 	--sl-color-gray-1: #dcdee2;
 	--sl-color-gray-2: #b4b7be;
 	--sl-color-gray-3: #989ca5;
-	--sl-color-gray-4: #5b5f68;
+	--sl-color-gray-4: #747881;
 	--sl-color-gray-5: #2a2c32;
 	--sl-color-gray-6: #17181c;
 	--sl-color-black: #0f1012;
+
+	--tinta: #111728;
+	--tinta-alta: #1f2740;
+	--tinta-linea: #56607c;
+	--tinta-borde: #2c3550;
+	--sobre-tinta: #f4f5f8;
+	--sobre-tinta-encima: #dfe3ee;
+	--sobre-tinta-2: #b4bbcd;
+	--panel: #17181c;
+	--marcado: #232838;
+	--barra-lateral: #15161a;
+	--elegido: #232838;
+	--aviso: #e5b062;
+	--aviso-fondo: #33291a;
+	--sombra: 0 1px 2px rgb(17 23 40 / 0.08), 0 24px 48px -16px rgb(17 23 40 / 0.28);
+	--sombra-fila: 0 0 0 1px var(--sl-color-gray-5), 0 1px 2px rgb(17 23 40 / 0.06);
+	--curva: cubic-bezier(0.22, 1, 0.36, 1);
+	--ancho: min(1200px, 100% - clamp(40px, 8vw, 96px));
+
+	--sl-color-bg-nav: var(--tinta);
+	--sl-color-bg-sidebar: var(--barra-lateral);
+	--sl-color-hairline: var(--sl-color-gray-5);
+	--sl-color-hairline-light: var(--sl-color-gray-5);
+	--sl-color-hairline-shade: var(--sl-color-gray-5);
+	--sl-nav-height: 4.5rem;
+	--sl-text-h1: clamp(2rem, 4vw, 2.75rem);
+	--sl-text-h2: 1.625rem;
+	--sl-text-h3: 1.25rem;
+	--sl-text-h4: 1.0625rem;
+	--sl-line-height: 1.65;
+	--sl-content-width: 47rem;
 }
 :root[data-theme='light'] {
 	--sl-color-accent-low: #eef0f6;
@@ -25,11 +57,102 @@
 	--sl-color-gray-2: #4b4f57;
 	--sl-color-gray-3: #63676f;
 	--sl-color-gray-4: #858890;
-	--sl-color-gray-5: #d5d5d3;
+	--sl-color-gray-5: #dededc;
 	--sl-color-gray-6: #ececea;
 	--sl-color-gray-7: #f5f5f4;
 	--sl-color-black: #ffffff;
+
+	--panel: #ffffff;
+	--marcado: #eef0f6;
+	--barra-lateral: #f5f5f4;
+	--elegido: #ffffff;
+	--aviso: #8a4b00;
+	--aviso-fondo: #fbf1e1;
 }
-h1, h2, h3 { letter-spacing: -0.015em; }
-.sl-markdown-content table { font-variant-numeric: tabular-nums; }
-.sl-markdown-content kbd { padding: 0.1em 0.45em; border: 1px solid var(--sl-color-gray-5); border-radius: 5px; font: 500 0.8125em var(--sl-font-mono); }
+
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+	::view-transition-group(root) { animation-duration: 160ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, ::before, ::after { transition: none !important; }
+}
+
+html, body { overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+.page > .header { border-bottom-color: var(--tinta-borde); }
+.page > .header :focus-visible, .tinta :focus-visible { outline-color: var(--sobre-tinta); }
+
+/* Buscador y botón de menú sobre la tinta */
+button[data-open-modal] { color: var(--sobre-tinta-2); font-size: 0.9375rem; }
+button[data-open-modal]:hover { color: var(--sobre-tinta); }
+@media (min-width: 50rem) {
+	button[data-open-modal] { width: 100%; max-width: none; border-color: var(--tinta-linea); background: var(--tinta-alta); }
+	button[data-open-modal]:hover { border-color: var(--sobre-tinta-2); }
+	button[data-open-modal] > kbd { background: var(--tinta); color: var(--sobre-tinta-2); }
+}
+@media (max-width: 49.99rem) {
+	button[data-open-modal] { width: 2.75rem; height: 2.75rem; justify-content: center; }
+}
+
+/* Barra lateral: los grupos y la fila elegida se ven como en la app */
+.sidebar-content { padding-top: 1.75rem; }
+.sidebar-content .top-level > li + li { margin-top: 1.5rem; }
+.sidebar-content summary { padding: 0.25rem 0.75rem; }
+.sidebar-content summary .large { font-size: 0.8125rem; font-weight: 400; color: var(--sl-color-gray-3); }
+.sidebar-content summary:hover .large { color: var(--sl-color-white); }
+.sidebar-content .caret { width: 1rem; height: 1rem; color: var(--sl-color-gray-3); }
+.sidebar-content ul ul li { margin: 0; padding: 0; border: 0; }
+.sidebar-content ul ul a { display: flex; align-items: center; min-height: 2.25rem; padding: 0.25rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; transition: background-color 120ms var(--curva), color 120ms var(--curva); }
+.sidebar-content ul ul a:not([aria-current]):hover { background: var(--sl-color-gray-5); }
+.sidebar-content ul ul a[aria-current='page'], .sidebar-content ul ul a[aria-current='page']:hover { background: var(--elegido); color: var(--sl-color-white); font-weight: 500; box-shadow: var(--sombra-fila); }
+@media (max-width: 49.99rem) {
+	.sidebar-content ul ul a { min-height: 2.75rem; }
+}
+
+/* Contenido */
+.content-panel { padding-block: 2.5rem; }
+.content-panel + .content-panel { border-top: 0; padding-top: 0; }
+.sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) { font-weight: 500; letter-spacing: -0.022em; text-wrap: balance; }
+.sl-markdown-content :not(h1, h2, h3, h4, h5, h6) + h2:not(:where(.not-content *)) { margin-top: 3.5rem; }
+.sl-markdown-content :not(h1, h2, h3, h4, h5, h6) + h3:not(:where(.not-content *)) { margin-top: 2.25rem; }
+.sl-markdown-content strong:not(:where(.not-content *)) { font-weight: 500; color: var(--sl-color-white); }
+.sl-markdown-content a:not(:where(.not-content *)) { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.sl-markdown-content table:not(:where(.not-content *)) { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+@media (min-width: 50rem) {
+	.sl-markdown-content table:not(:where(.not-content *)) { display: table; width: 100%; }
+}
+.sl-markdown-content thead th:not(:where(.not-content *)) { border-bottom-color: var(--sl-color-gray-4); font-size: 0.875rem; font-weight: 400; color: var(--sl-color-gray-3); }
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { padding-block: 0.75rem; }
+.sl-markdown-content td:first-child:not(:where(.not-content *)) { color: var(--sl-color-white); }
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) { padding: 0.125rem 0.375rem; border-radius: 0.25rem; }
+.sl-markdown-content kbd { padding: 0.1em 0.45em; border: 1px solid var(--sl-color-gray-4); border-radius: 0.3125rem; background: var(--panel); font: 400 0.8125em var(--sl-font-mono); color: var(--sl-color-white); }
+
+/* Avisos: ámbar y gris de la marca, sin franja lateral */
+.starlight-aside { padding: 1.25rem 1.5rem; border: 0; border-radius: 0.75rem; }
+.starlight-aside--caution { --sl-color-asides-text-accent: var(--aviso); background: var(--aviso-fondo); }
+.starlight-aside--note { --sl-color-asides-text-accent: var(--sl-color-text-accent); background: var(--marcado); }
+.starlight-aside__title { font-size: 1.0625rem; font-weight: 500; }
+
+/* Pasos */
+.sl-steps { --bullet-size: 2rem; }
+
+/* En esta página */
+.right-sidebar { border-inline-start: 0; }
+.right-sidebar-panel { padding-top: 2.5rem; }
+.right-sidebar-panel h2 { font-size: 0.875rem; font-weight: 500; }
+.right-sidebar-panel ul { border-inline-start: 1px solid var(--sl-color-hairline-light); }
+.right-sidebar-panel a { margin-inline-start: -1px; border-inline-start: 1px solid transparent; border-radius: 0; font-size: 0.875rem; }
+.right-sidebar-panel a[aria-current='true'] { border-inline-start-color: var(--sl-color-text-accent); }
+
+/* Anterior y siguiente */
+.pagination-links a { padding: 1.125rem 1.25rem; border-radius: 0.75rem; box-shadow: none; font-size: 0.875rem; transition: border-color 120ms var(--curva); }
+.pagination-links a:hover { border-color: var(--sl-color-text-accent); }
+.pagination-links .link-title { font-size: 1.125rem; font-weight: 500; }
+
+/* Inicio: a todo el ancho */
+html:has(.inicio) { --sl-main-pad: 0; }
+html:has(.inicio) .page > .header { padding-inline: calc((100% - var(--ancho)) / 2); }
+.content-panel:has(.inicio) { padding: 0; }
+.content-panel:has(.inicio) > .sl-container { max-width: none; }
+.content-panel:has(.inicio) > .sl-container > * + * { margin-top: 0; }

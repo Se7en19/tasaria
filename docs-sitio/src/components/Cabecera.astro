@@ -1,0 +1,36 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import Marca from './Marca.astro';
+---
+
+<div class="cabecera">
+	<div class="nombre">
+		<a class="marca" href="/" translate="no"><Marca />Tasaria</a>
+		<a class="seccion" href={Astro.locals.starlightRoute.siteTitleHref}>Documentación</a>
+	</div>
+	<Search />
+	<div class="derecha print:hidden">
+		<ThemeSelect />
+		<a class="descargar" href="/#descargar">Descargar</a>
+	</div>
+</div>
+
+<style>
+	.cabecera { display: flex; align-items: center; gap: 0.5rem; height: 100%; color: var(--sobre-tinta); }
+	.nombre { display: flex; align-items: center; margin-right: auto; }
+	.nombre a { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }
+	.marca { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
+	.seccion { margin-left: 1rem; padding-left: 1rem; font-size: 0.9375rem; background: linear-gradient(var(--tinta-linea), var(--tinta-linea)) left / 1px 1.25rem no-repeat; }
+	.nombre .seccion { color: var(--sobre-tinta-2); }
+	.nombre .seccion:hover { color: var(--sobre-tinta); }
+	.derecha { display: flex; align-items: center; gap: 0.75rem; }
+	.descargar { display: none; align-items: center; min-height: 2.5rem; padding-inline: 1rem; border-radius: 0.5rem; background: var(--sobre-tinta); color: var(--tinta); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: background-color 120ms var(--curva); }
+	.descargar:hover { background: var(--sobre-tinta-encima); }
+	@media (min-width: 50rem) {
+		.cabecera { display: grid; grid-template-columns: 1fr minmax(0, 26rem) 1fr; gap: 1.5rem; }
+		.derecha { justify-self: end; }
+		.descargar { display: inline-flex; }
+	}
+	@media (max-width: 24rem) { .seccion { display: none !important; } }
+</style>

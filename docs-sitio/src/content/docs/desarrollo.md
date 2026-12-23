@@ -1,6 +1,6 @@
 ---
 title: Desarrollo
-description: Compila, prueba y modifica Tasaria.
+description: Compila, prueba y modifica Tasaria con Rust y Slint.
 ---
 
 La app usa Rust y [Slint](https://slint.dev). No tiene base de datos ni servicios externos.
