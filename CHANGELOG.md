@@ -2,7 +2,7 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
-## [Sin publicar]
+## [1.4.0] - 2026-12-24
 
 ### Nuevo
 - Aviso de versiones nuevas, opcional y apagado al instalar. En **Ajustes > Acerca de** lo enciendes o buscas a mano. Pregunta a GitHub y no envía tus datos.
