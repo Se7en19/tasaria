@@ -7,7 +7,8 @@ description: Referencia de atajos de teclado de Tasaria.
 |---|---|
 | <kbd>Ctrl</kbd> <kbd>K</kbd> | Buscar en la tarifa |
 | <kbd>Ctrl</kbd> <kbd>N</kbd> | Nueva operación |
-| <kbd>Ctrl</kbd> <kbd>S</kbd> | Guardar la operación abierta |
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Guardar ya y dejar una versión en el historial |
+| <kbd>Ctrl</kbd> <kbd>O</kbd> | Abrir la carpeta de lo que acabas de exportar, con su aviso a la vista |
 | <kbd>Ctrl</kbd> <kbd>B</kbd> | Contraer o abrir la barra lateral |
 | <kbd>Ctrl</kbd> <kbd>1</kbd> | Inicio |
 | <kbd>Ctrl</kbd> <kbd>2</kbd> | Operaciones |

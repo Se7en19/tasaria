@@ -137,6 +137,9 @@ export global Nav {
 export global Aviso {
     in-out property <string> texto;
     in property <bool> es-error;
+    // El aviso nombra algo que se guardó: ofrece abrir su carpeta.
+    in property <bool> con-ruta;
+    callback abrir();
     in property <bool> abierto;
     in property <string> titulo;
     in property <string> pregunta;
@@ -161,6 +164,9 @@ export global Aviso {
 export global Op {
     in-out property <string> nombre;
     in property <bool> guardada;
+    // Hay cambios que se guardan solos en un momento, o no se pudieron guardar.
+    in property <bool> guardando;
+    in property <bool> fallo-guardar;
     // Cambia para pedir el foco en el campo de fracción.
     in-out property <int> turno;
     in property <bool> favorita;
@@ -264,6 +270,7 @@ export global Op {
     callback calcular();
     callback nueva();
     callback guardar();
+    callback autoguardar();
     callback exportar();
     callback marcar-favorita();
 
@@ -398,6 +405,14 @@ export global Tablero {
     in property <string> ruta-datos;
     in property <string> carpeta-exportar;
     in property <string> version;
+    // La versión publicada, si es posterior a esta. Vacía: no hay aviso.
+    in property <string> version-nueva;
+    // Lo que respondió la última consulta, para Ajustes.
+    in property <string> consulta-version;
+    out property <string> descargas: "https://github.com/Se7en19/tasaria/releases/latest";
+    in-out property <bool> avisar-versiones;
+    callback elegir-avisar-versiones(bool);
+    callback buscar-version();
     // Páginas legales y licencias.
     out property <string> sitio: "https://tasaria.amplify.app/";
     in-out property <int> tema;
@@ -427,4 +442,49 @@ export global Tablero {
     callback respaldar();
     callback restaurar();
     callback borrar-todo();
+}
+
+// Un paso del tour. `pagina` es como en `Nav.pagina`.
+export struct PasoTour { pagina: int, titulo: string, texto: string }
+
+// El tour: en qué paso va y dónde está lo que señala. -1 sin tour.
+export global Tour {
+    in-out property <int> paso: -1;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> ancho;
+    in-out property <length> alto;
+    // La página desde la que empezó.
+    property <int> volver;
+    // Terminó o se omitió.
+    callback cerrado(bool);
+    out property <[PasoTour]> pasos: [
+        { pagina: 0, titulo: "Te damos la bienvenida a Tasaria", texto: "Un tour corto por lo indispensable. No cambia tus datos. Tasaria es una herramienta de apoyo: no sustituye al agente aduanal. Puedes repetirlo en Ajustes → Tour." },
+        { pagina: 0, titulo: "Todo está a la izquierda", texto: "Arriba, tu trabajo: inicio, operaciones y el cálculo. En medio, las consultas: tarifa, cuotas, incoterms y favoritas." },
+        { pagina: 2, titulo: "Ponle nombre y sigue", texto: "La operación se guarda sola en tu equipo. Escribe aquí su nombre cuando quieras. Debajo verás si ya se guardó." },
+        { pagina: 2, titulo: "Empieza por la mercancía", texto: "Escribe la fracción o describe el producto. Después captura país, cantidad y precio. La «i» explica cada campo." },
+        { pagina: 2, titulo: "La cuenta, a la vista", texto: "El total se calcula mientras capturas. Si falta un dato, lo dice y el total queda parcial. «Ver cuenta» abre cada renglón." },
+        { pagina: 2, titulo: "El borrador del pedimento", texto: "Cuando el cálculo esté listo, aquí completas los datos y generas los archivos PDF, CSV y M3. Revísalos siempre." },
+        { pagina: 2, titulo: "Busca en la tarifa", texto: "Consulta cualquier fracción sin perder lo que llevas. Con teclado, Ctrl K." },
+        { pagina: 2, titulo: "Eso es todo", texto: "Para repetir el tour, ve a Ajustes → Tour. En Ajustes también cambias el tema y el texto, y enciendes el aviso de versiones nuevas." },
+    ];
+    public function ir(n: int) {
+        if (n < 0) { return; }
+        if (n >= self.pasos.length) { self.salir(false); return; }
+        // La zona la vuelve a decir quien tenga el paso.
+        self.ancho = 0px;
+        Nav.ir(self.pasos[n].pagina);
+        Op.ver-pedimento = false;
+        self.paso = n;
+    }
+    public function empezar() {
+        self.volver = Nav.pagina;
+        self.ir(0);
+    }
+    public function salir(omitido: bool) {
+        if (self.paso < 0) { return; }
+        self.paso = -1;
+        Nav.ir(self.volver);
+        self.cerrado(omitido);
+    }
 }

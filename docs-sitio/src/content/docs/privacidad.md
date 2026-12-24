@@ -3,7 +3,7 @@ title: Privacidad y archivos
 description: Almacenamiento, cifrado y respaldo de tus operaciones, y lo que la aplicación no hace con ellas.
 ---
 
-La aplicación no se conecta a internet, no envía tus operaciones y no incluye telemetría. Los vínculos de **Acerca de** se abren en tu navegador. El sitio tiene su [aviso de privacidad](/documentacion/aviso-de-privacidad/).
+La aplicación trabaja sin internet, no envía tus operaciones y no incluye telemetría. Tiene una sola conexión, [la consulta de versiones nuevas](#conexión-a-internet), que está apagada al instalar. Los vínculos de **Acerca de** se abren en tu navegador. El sitio tiene su [aviso de privacidad](/documentacion/aviso-de-privacidad/).
 
 ## Ubicación de los datos
 
@@ -13,6 +13,37 @@ La aplicación no se conecta a internet, no envía tus operaciones y no incluye 
 | Windows | `%APPDATA%\tasaria\operaciones.json` |
 
 **Ajustes > Archivos** muestra la ruta exacta y abre la carpeta. El archivo contiene tus operaciones, tus favoritas y tus ajustes. Si llenas el [pedimento](/documentacion/pedimento/) o los datos del importador, también guarda el RFC, la CURP y los domicilios que escribas. Cada operación conserva además sus [versiones anteriores](/documentacion/operaciones/#cambios-guardados), que pueden incluir esos datos; se borran con la operación. Las [facturas](/documentacion/factura/) se leen en tu equipo y no se guarda una copia.
+
+## Conexión a internet
+
+Capturar, calcular, consultar la tarifa, leer facturas, exportar y respaldar funcionan sin internet. La única conexión de la aplicación pregunta a GitHub cuál es la última versión publicada de Tasaria.
+
+Ocurre en dos casos:
+
+- Enciendes **Ajustes > Acerca de > Avisar de versiones nuevas**. Pregunta una vez cada vez que abres la aplicación.
+- Pulsas **Buscar ahora**. Pregunta en ese momento.
+
+Si no haces ninguna de las dos cosas, la aplicación no se conecta. Sin internet, la consulta falla y lo demás sigue igual.
+
+| | |
+|---|---|
+| Qué envía | Una petición a `api.github.com` con el nombre «Tasaria» |
+| Qué ve GitHub | Tu dirección IP, la fecha y la hora |
+| Qué no envía | Tus operaciones, tus ajustes, la versión que usas ni un identificador |
+| Qué recibimos nosotros | Nada. No tenemos un servidor que reciba o guarde esa consulta |
+| Qué queda en tu equipo | Solo si el aviso está encendido o apagado |
+
+### Cómo se protege la consulta
+
+- Va cifrada con TLS y exige un certificado válido de GitHub. Si no lo es, la consulta se cancela.
+- No sigue redirecciones a otros servidores.
+- Se corta a los 8 segundos o si la respuesta es demasiado grande.
+- De la respuesta usa solo el número de versión. No muestra otro texto ni ejecuta nada.
+- No descarga ni instala. El botón abre en tu navegador una dirección fija, escrita dentro de la aplicación.
+
+Revisamos esta conexión con certificados vencidos, falsos y de otro nombre, y con respuestas alteradas: la aplicación las rechazó. Fue una revisión propia, no de un especialista independiente, y ninguna revisión garantiza que no haya fallas. El código está en [`src/version.rs`](https://github.com/Se7en19/tasaria/blob/main/src/version.rs).
+
+La consulta no comprueba el instalador que descargas después. Cada versión publica sus sumas en `SHA256SUMS`: sirven para detectar una descarga dañada o alterada en el camino.
 
 ## Cifrado
 

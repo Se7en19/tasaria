@@ -37,6 +37,7 @@ impl Estudio {
         let datos = Carpeta::nueva("captura");
         let v = Ventana::new().unwrap();
         app::conectar(&v, Catalogo::cargar(), abrir(datos.0.join("operaciones.json")), datos.0.clone());
+        v.global::<crate::Tour>().invoke_salir(false);
         let t = v.global::<Tablero>();
         t.set_ruta_datos("~/.local/share/tasaria/operaciones.json".into());
         t.set_carpeta_exportar("~/Descargas".into());
@@ -185,9 +186,7 @@ fn cambios(e: &mut Estudio, carpeta: &str, sufijo: &str) {
         e.v.global::<Tablero>().invoke_borrar(x);
         e.v.global::<Aviso>().invoke_confirmar();
     }
-    // La borrada sigue en pantalla: "Nueva" pregunta antes de descartarla.
     e.v.global::<Op>().invoke_nueva();
-    e.v.global::<Aviso>().invoke_confirmar();
 }
 
 #[test]

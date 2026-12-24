@@ -3,7 +3,7 @@ title: Privacy and files
 description: Storage, encryption and backup of your operations, and what the app does not do with them.
 ---
 
-The app does not connect to the internet, does not send your operations and has no telemetry. The links under **Acerca de** (About) open in your browser. The site has its [privacy notice](/documentacion/en/aviso-de-privacidad/).
+The app works without internet, does not send your operations and has no telemetry. It has a single connection, [the check for new versions](#internet-connection), which is off when you install. The links under **Acerca de** (About) open in your browser. The site has its [privacy notice](/documentacion/en/aviso-de-privacidad/).
 
 ## Where the data lives
 
@@ -13,6 +13,37 @@ The app does not connect to the internet, does not send your operations and has 
 | Windows | `%APPDATA%\tasaria\operaciones.json` |
 
 **Ajustes > Archivos** (Settings > Files) shows the exact path and opens the folder. The file holds your operations, favorites and settings. If you fill in the [pedimento](/documentacion/en/pedimento/) or importer details, it also stores the RFC, CURP and addresses you type. Each operation also keeps its [previous versions](/documentacion/en/operaciones/#saved-changes), which can include that data; they are deleted with the operation. [Invoices](/documentacion/en/factura/) are read on your computer and no copy is kept.
+
+## Internet connection
+
+Entering data, calculating, searching the tariff, reading invoices, exporting and backing up all work without internet. The app's only connection asks GitHub for the latest published version of Tasaria.
+
+It happens in two cases:
+
+- You turn on **Ajustes > Acerca de > Avisar de versiones nuevas** (Settings > About > Tell me about new versions). It asks once each time you open the app.
+- You select **Buscar ahora** (Check now). It asks at that moment.
+
+If you do neither, the app does not connect. Without internet the check fails and everything else keeps working.
+
+| | |
+|---|---|
+| What it sends | A request to `api.github.com` with the name "Tasaria" |
+| What GitHub sees | Your IP address, the date and the time |
+| What it does not send | Your operations, your settings, the version you use or any identifier |
+| What we receive | Nothing. We have no server that receives or stores that check |
+| What stays on your computer | Only whether the notice is on or off |
+
+### How the check is protected
+
+- It is encrypted with TLS and requires a valid GitHub certificate. If the certificate is not valid, the check is cancelled.
+- It does not follow redirects to other servers.
+- It stops after 8 seconds or if the response is too large.
+- It uses only the version number from the response. It does not show other text or run anything.
+- It does not download or install. The button opens a fixed address, written inside the app, in your browser.
+
+We tested this connection with expired, fake and mismatched certificates, and with tampered responses: the app rejected them. This was our own review, not one by an independent specialist, and no review guarantees that there are no flaws. The code is in [`src/version.rs`](https://github.com/Se7en19/tasaria/blob/main/src/version.rs).
+
+The check does not verify the installer you download afterwards. Each version publishes its checksums in `SHA256SUMS`: they help detect a download that was damaged or altered on the way.
 
 ## Encryption
 

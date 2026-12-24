@@ -3,9 +3,9 @@ title: Aviso de privacidad
 description: Qué datos trata el sitio de Tasaria, para qué los usa y cómo ejercer tus derechos ARCO.
 ---
 
-Versión 2.2, del 24 de diciembre de 2026.
+Versión 2.3, del 24 de diciembre de 2026.
 
-La app Tasaria **no recaba datos personales**. No tiene cuentas, telemetría, publicidad ni conexión con un servidor propio. Este aviso cubre lo que ocurre cuando visitas el sitio o nos escribes.
+La app Tasaria **no recaba datos personales**. No tiene cuentas, telemetría, publicidad ni conexión con un servidor propio. Este aviso cubre lo que ocurre cuando visitas el sitio, nos escribes o enciendes el [aviso de versiones nuevas](#aviso-de-versiones-nuevas).
 
 Sigue la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el DOF el 20 de marzo de 2025.
 
@@ -23,6 +23,10 @@ Desde la versión 1.1.0, la app cifra el archivo de operaciones y los respaldos.
 
 Si guardas datos personales de tus clientes, tú decides cómo se tratan y respondes por ellos.
 
+## Aviso de versiones nuevas
+
+Es opcional y está apagado al instalar. Si lo enciendes, o si pulsas **Buscar ahora**, la app pregunta a GitHub cuál es la última versión publicada. GitHub, en Estados Unidos, recibe tu dirección IP, la fecha, la hora y el nombre «Tasaria», y los trata según su [declaración de privacidad](https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement). La app no envía tus operaciones, tus ajustes ni la versión que usas, y nosotros no recibimos nada de esa consulta. La app no descarga ni instala versiones por sí sola. Puedes apagarlo cuando quieras en **Ajustes > Acerca de**.
+
 ## Datos que tratamos
 
 | Datos | Cuándo | Para qué |
@@ -36,7 +40,7 @@ No nos mandes datos personales sensibles ni datos de tus clientes.
 
 ## Quién más los trata
 
-Amazon Web Services aloja el sitio en Estados Unidos y trata los registros técnicos por encargo nuestro. Google aloja el correo de contacto. GitHub aloja el código y las descargas de cada versión, con su propio aviso.
+Amazon Web Services aloja el sitio en Estados Unidos y trata los registros técnicos por encargo nuestro. Google aloja el correo de contacto. GitHub aloja el código y las descargas de cada versión, y responde la consulta de versiones nuevas, con su propio aviso.
 
 No transferimos datos a otras personas o empresas. La excepción es una autoridad competente que los pida conforme a la ley.
 

@@ -16,15 +16,25 @@ Cada operación tiene un estado:
 
 «Completa» se refiere a la captura. No garantiza que el resultado sea correcto para declarar.
 
+## Tour
+
+La primera vez, la aplicación ofrece un tour que señala dónde está cada cosa. No cambia tus datos. Avanza con <kbd>Enter</kbd> o <kbd>→</kbd>, regresa con <kbd>←</kbd> y omite con <kbd>Esc</kbd>. Para repetirlo, ve a **Ajustes > Tour**.
+
+## Guardado y nombre
+
+La operación se guarda sola cuando dejas de escribir. Debajo del nombre verás **Guardando…** o **Guardado en tu equipo**. El nombre se edita arriba, en el mismo lugar donde se lee. Si lo dejas vacío, la lista muestra la fracción y el país.
+
+<kbd>Ctrl</kbd> <kbd>S</kbd> guarda de inmediato y deja una versión en el historial.
+
 ## Buscar y ordenar
 
 Busca por nombre, fracción o país. Puedes combinar la búsqueda con el estado, el país de origen y el orden de la lista.
 
 ## Editar, duplicar y borrar
 
-Abre un renglón para editar la operación. El botón de copiar crea una operación nueva con los mismos datos; guárdala para conservarla. La eliminación requiere confirmación y es definitiva.
+Abre un renglón para editar la operación. El botón de copiar crea una operación nueva con los mismos datos. La eliminación requiere confirmación y es definitiva.
 
-Si cierras la aplicación o cambias de operación con cambios sin guardar, la aplicación solicita confirmación antes de descartarlos.
+Si cierras la aplicación o cambias de operación, lo que falta se guarda antes. La aplicación solo pide confirmación si hay una simulación o si no se pudo guardar.
 
 ## Comparar
 
@@ -42,14 +52,14 @@ Si a un renglón le falta un dato, muestra «Falta» y no se calcula la diferenc
 ## Preparar una rectificación
 
 1. Duplica la operación del pedimento original.
-2. Corrige los datos en la copia y guárdala.
+2. Corrige los datos en la copia.
 3. Marca las dos operaciones y selecciona **Comparar**.
 
 La aplicación compara lo capturado, los datos del pedimento y la liquidación. No calcula actualizaciones ni recargos, y no genera el pedimento R1.
 
 ## Cambios guardados
 
-Cada vez que guardas una operación con cambios, la versión anterior se conserva en su historial, dentro del archivo cifrado. El botón del reloj, en la lista o en la operación abierta, muestra cada cambio con su fecha. Muévete con <kbd>←</kbd> <kbd>→</kbd>. Al borrar la operación se borra su historial.
+El historial conserva la versión anterior de una operación, dentro del archivo cifrado. Se guarda una al hacer el primer cambio después de abrirla, y otra con el primer cambio después de <kbd>Ctrl</kbd> <kbd>S</kbd>. El botón del reloj, en la lista o en la operación abierta, muestra cada cambio con su fecha. Muévete con <kbd>←</kbd> <kbd>→</kbd>. Al borrar la operación se borra su historial.
 
 ## Simular cambios
 
@@ -57,7 +67,7 @@ Cada vez que guardas una operación con cambios, la versión anterior se conserv
 2. Cambia el tratado, el tipo de cambio, el Incoterm o cualquier otro dato.
 3. Selecciona **Ver diferencias** para compararlo con la base.
 
-**Salir** restaura la operación. **Guardar** crea una operación nueva y deja la original como estaba. Durante la simulación no se puede exportar.
+**Salir** restaura la operación. La simulación no se guarda sola. **Guardar copia** crea una operación nueva y deja la original como estaba. Durante la simulación no se puede exportar.
 
 ## Inicio
 

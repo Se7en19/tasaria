@@ -2,7 +2,7 @@
 import { ScrollView, AboutSlint } from "std-widgets.slint";
 import { Tema, Foco, Nota, Lista } from "../controles.slint";
 import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Segmentos, Interruptor, Icono, Marca, Vinculo, Muestras } from "../piezas.slint";
-import { Nav, Aviso, Tablero, Op, Seguro } from "../estado.slint";
+import { Nav, Aviso, Tablero, Op, Seguro, Tour } from "../estado.slint";
 import { Dato } from "pedimento.slint";
 
 export component Datos inherits Rectangle {
@@ -96,7 +96,7 @@ component Seccion inherits Text {
 
 // Secciones de Ajustes. Un solo punto de Tab; las flechas cambian de sección.
 component Secciones inherits Rectangle {
-    property <[string]> nombres: ["Apariencia", "Valores iniciales", "Importador", "Archivos", "Seguridad", "Acerca de"];
+    property <[string]> nombres: ["Apariencia", "Valores iniciales", "Importador", "Archivos", "Seguridad", "Acerca de", "Tour"];
     public function enfocar() { foco.focus(); }
     function mover(paso: int) {
         Nav.seccion = max(0, min(root.nombres.length - 1, Nav.seccion + paso));
@@ -391,6 +391,14 @@ export component Ajustes inherits FocusScope {
                                     detalle: "Los PDF, CSV y HTML exportados no van cifrados. Tampoco protege de un virus ni de quien use tu sesión abierta.";
                                 }
                             }
+                            if Nav.seccion == 6: VerticalLayout {
+                                Seccion { text: "Tour"; }
+                                Ajuste {
+                                    nombre: "Recorrido por la aplicación";
+                                    detalle: "Señala dónde está cada cosa. No cambia tus datos.";
+                                    Boton { texto: "Repetir tour"; pulsado => { Tour.empezar(); } }
+                                }
+                            }
                             if Nav.seccion == 5: VerticalLayout {
                                 spacing: 16px;
                                 Seccion { text: "Acerca de"; }
@@ -403,6 +411,29 @@ export component Ajustes inherits FocusScope {
                                         Text { text: "Tasaria"; color: Tema.texto; font-size: 18px * Tema.letra; font-weight: 600; }
                                         Nota { text: "Versión " + Tablero.version; }
                                     }
+                                }
+                                VerticalLayout {
+                                    Divisor { }
+                                    Ajuste {
+                                        nombre: "Avisar de versiones nuevas";
+                                        detalle: "Al abrir, pregunta a GitHub cuál es la última. No envía tus datos; GitHub ve tu dirección IP.";
+                                        Interruptor {
+                                            nombre: "Avisar de versiones nuevas";
+                                            activo <=> Tablero.avisar-versiones;
+                                            cambiado(activo) => { Tablero.elegir-avisar-versiones(activo); }
+                                        }
+                                    }
+                                    Divisor { }
+                                    Ajuste {
+                                        nombre: "Buscar una versión nueva";
+                                        detalle: Tablero.consulta-version != "" ? Tablero.consulta-version : "Consulta una vez, ahora.";
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            if Tablero.version-nueva != "": Boton { texto: "Descargar"; pulsado => { Platform.open-url(Tablero.descargas); } }
+                                            Boton { texto: "Buscar ahora"; pulsado => { Tablero.buscar-version(); } }
+                                        }
+                                    }
+                                    Divisor { }
                                 }
                                 Text {
                                     text: "Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía, incluido el cifrado. Quien la usa es responsable de verificar cada dato antes de declarar.";

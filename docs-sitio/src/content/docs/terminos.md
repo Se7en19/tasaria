@@ -3,7 +3,7 @@ title: Términos de uso
 description: Condiciones para usar la app Tasaria y su sitio.
 ---
 
-Versión 2.1, del 23 de diciembre de 2026.
+Versión 2.2, del 24 de diciembre de 2026.
 
 Estos términos se aplican a la app Tasaria y a este sitio. Los ofrecen los autores de Tasaria («nosotros»). Contacto: Hector Camarillo, [hector.camarilloa@gmail.com](mailto:hector.camarilloa@gmail.com). Si no estás de acuerdo, no uses Tasaria.
 
@@ -70,7 +70,7 @@ Nada en estos términos excluye la responsabilidad que la ley no permite excluir
 
 ## 8. Servicios de terceros
 
-El sitio funciona en Amazon Web Services. Los vínculos a otros sitios son una referencia: no controlamos su contenido ni respondemos por él.
+El sitio funciona en Amazon Web Services. Si enciendes el aviso de versiones nuevas, la app consulta a GitHub; ese servicio puede fallar o cambiar, y no garantizamos que el aviso llegue. Los vínculos a otros sitios son una referencia: no controlamos su contenido ni respondemos por él.
 
 ## 9. Sugerencias y código
 

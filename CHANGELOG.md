@@ -2,6 +2,19 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [Sin publicar]
+
+### Nuevo
+- Aviso de versiones nuevas, opcional y apagado al instalar. En **Ajustes > Acerca de** lo enciendes o buscas a mano. Pregunta a GitHub y no envía tus datos.
+- Tour de la aplicación: siete pasos que señalan cada parte. Sale la primera vez, se puede omitir y se repite en **Ajustes > Tour**.
+
+### Cambios
+- La operación se guarda sola al dejar de escribir, al cambiar de operación y al cerrar. Ya no pregunta por cambios sin guardar. <kbd>Ctrl</kbd> <kbd>S</kbd> sigue guardando y marca una versión en el historial.
+- El nombre de la operación se edita en la cabecera, como el título de una hoja de cálculo, con el estado del guardado debajo.
+- El botón **Guardar** solo aparece en la simulación, como **Guardar copia**.
+- Los avisos de abajo se cierran con una X, duran menos y se desvanecen. Con el puntero encima, esperan.
+- El aviso de algo exportado trae **Abrir**, que lleva a su carpeta. Con teclado, <kbd>Ctrl</kbd> <kbd>O</kbd>.
+
 ## [1.3.0] - 2026-12-24
 
 ### Nuevo

@@ -578,7 +578,7 @@ impl App {
                     1 => "Falta 1 dato: está en el archivo 3.".into(),
                     n => format!("Faltan {n} datos: están en el archivo 3."),
                 };
-                self.avisar(v, &format!("5 archivos en {}. {faltan}", ruta.display()), false);
+                self.avisar_guardado(v, &format!("5 archivos en {}. {faltan}", ruta.display()), ruta);
             }
             Err(e) => self.avisar(v, &e, true),
         }
@@ -589,6 +589,7 @@ impl App {
         let op = v.global::<Op>();
         self.simulacion.take();
         op.set_simulando(false);
+        op.set_fallo_guardar(false);
         op.set_aviso_factura(SharedString::new());
         let fraccion = self.catalogo.posicion(&c.fraccion, &c.nico);
         op.set_nombre(c.nombre.as_str().into());
@@ -657,11 +658,17 @@ impl App {
         }
     }
 
+    /// Lo que hay en pantalla pasa a ser la referencia: no queda nada por guardar.
+    pub fn sin_pendientes(&self, v: &Ventana) {
+        *self.base.borrow_mut() = self.captura(v);
+        v.global::<Op>().set_guardando(false);
+    }
+
     /// Deja el formulario como una operación nueva, sin cambiar de página.
     pub fn empezar(&self, v: &Ventana) {
         let c = self.inicial();
         self.poner(v, &c);
-        *self.base.borrow_mut() = c;
+        self.sin_pendientes(v);
         self.editando.set(None);
         self.mostrar_cambios(v);
     }
@@ -681,8 +688,13 @@ impl App {
             c.nombre += " (copia)";
         }
         let esta = self.poner(v, &c);
+        self.sin_pendientes(v);
         // La copia todavía no está guardada: cuenta como cambio.
-        *self.base.borrow_mut() = if copia { Captura::default() } else { c.clone() };
+        if copia {
+            *self.base.borrow_mut() = Captura::default();
+        }
+        // El primer cambio deja en la bitácora la operación como se abrió.
+        self.conservar.set(true);
         self.editando.set((!copia).then_some(id));
         v.global::<Op>().set_guardada(!copia);
         self.mostrar_cambios(v);
@@ -710,14 +722,53 @@ impl App {
         Operacion { id: 0, guardada, captura, renglones, total, completa, falta, anteriores: Vec::new() }
     }
 
+    /// Ctrl+S: guarda y marca una versión para la bitácora.
     pub fn guardar(&self, v: &Ventana) {
+        self.escribir(v, self.captura(v), false);
+    }
+
+    /// Guarda lo escrito sin que se pida. Con `esperar`, solo cuando no cambió desde la vez anterior.
+    /// Una simulación nunca se guarda sola.
+    pub fn autoguardar(&self, v: &Ventana, esperar: bool) {
+        if self.simulacion.borrow().is_some() {
+            return;
+        }
+        let captura = self.captura(v);
+        let pendiente = captura != *self.base.borrow() && !self.vacia(&captura);
+        v.global::<Op>().set_guardando(pendiente);
+        if !pendiente {
+            v.global::<Op>().set_fallo_guardar(false);
+            return;
+        }
+        if esperar {
+            if self.vista.borrow().as_ref() != Some(&captura) {
+                *self.vista.borrow_mut() = Some(captura);
+                // Con algo nuevo escrito, se vuelve a intentar.
+                v.global::<Op>().set_fallo_guardar(false);
+                return;
+            }
+            // Lo que no se pudo guardar no se reintenta cada segundo.
+            if v.global::<Op>().get_fallo_guardar() {
+                return;
+            }
+        }
+        self.escribir(v, captura, true);
+    }
+
+    /// Una operación nueva sin nada escrito.
+    fn vacia(&self, captura: &Captura) -> bool {
+        self.editando.get().is_none() && (*captura == Captura::default() || *captura == self.inicial())
+    }
+
+    // ponytail: escribe en el hilo de la interfaz; si el archivo llega a pesar varios MB, pasarlo a otro.
+    fn escribir(&self, v: &Ventana, captura: Captura, sola: bool) {
         let op = v.global::<Op>();
-        let mut captura = self.captura(v);
-        if captura == Captura::default() || (self.editando.get().is_none() && captura == self.inicial()) {
+        if self.vacia(&captura) {
             return self.avisar(v, "No hay nada que guardar", false);
         }
-        if captura.nombre.trim().is_empty() {
-            captura.nombre = match (captura.fraccion.as_str(), captura.pais.as_str()) {
+        let mut guardada = captura.clone();
+        if guardada.nombre.trim().is_empty() {
+            guardada.nombre = match (guardada.fraccion.as_str(), guardada.pais.as_str()) {
                 ("", _) => "Sin nombre".into(),
                 (f, "") => f.into(),
                 (f, p) => format!("{f}, {p}"),
@@ -727,24 +778,38 @@ impl App {
         let mut editando = self.editando.get();
         if let Some(s) = &*self.simulacion.borrow() {
             editando = None;
-            if captura.nombre == s.base.nombre || captura.nombre == s.foto.captura.nombre {
-                captura.nombre += " (simulación)";
+            if guardada.nombre == s.base.nombre || guardada.nombre == s.foto.captura.nombre {
+                guardada.nombre += " (simulación)";
             }
         }
-        let nueva = self.foto(captura.clone());
-        let r = self.almacen.borrow_mut().guardar(nueva, editando);
+        let nueva = self.foto(guardada.clone());
+        let r = self.almacen.borrow_mut().guardar(nueva, editando, self.conservar.get());
         match r {
             Ok(id) => {
                 self.editando.set(Some(id));
+                // Al guardarse sola, los pasos intermedios no llenan la bitácora.
+                self.conservar.set(!sola);
                 self.simulacion.take();
                 op.set_simulando(false);
-                op.set_nombre(captura.nombre.as_str().into());
                 op.set_guardada(true);
-                *self.base.borrow_mut() = captura;
-                self.refrescar(v);
-                self.avisar(v, "Operación guardada", false);
+                op.set_guardando(false);
+                op.set_fallo_guardar(false);
+                if sola {
+                    // El campo no se toca: la persona puede estar escribiendo en él.
+                    *self.base.borrow_mut() = captura;
+                    self.refrescar(v);
+                } else {
+                    op.set_nombre(guardada.nombre.as_str().into());
+                    *self.base.borrow_mut() = guardada;
+                    self.refrescar(v);
+                    self.avisar(v, "Operación guardada", false);
+                }
             }
-            Err(e) => self.avisar(v, &e, true),
+            Err(e) => {
+                op.set_guardando(false);
+                op.set_fallo_guardar(true);
+                self.avisar(v, &e, true);
+            }
         }
     }
 
@@ -785,6 +850,7 @@ impl App {
 
     /// Ejecuta la acción, o pide permiso si se perdería lo escrito.
     pub fn con_permiso(&self, v: &Ventana, accion: Accion) {
+        self.autoguardar(v, false);
         if self.hay_cambios(v) {
             self.preguntar(v, "Hay cambios sin guardar", "Si continúas, se pierde lo que escribiste en esta operación.", "Descartar", accion);
         } else {

@@ -1,7 +1,8 @@
 // Ventana principal: barra lateral, barra superior, páginas, avisos y diálogo.
 import { Tema, Foco, Linea, Nota } from "controles.slint";
-import { Icono, Boton, Marca, Divisor } from "piezas.slint";
-import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida } from "estado.slint";
+import { Icono, Boton, Marca, Divisor, Senal } from "piezas.slint";
+import { Recorrido } from "tour.slint";
+import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
@@ -12,7 +13,7 @@ import { Diferencias, Partidas } from "paginas/diferencias.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida }
+export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -117,7 +118,7 @@ component Lateral inherits Rectangle {
         Entrada { indice: 6; texto: "Favoritas"; conteo: Tablero.favoritas.length; plegada: root.plegada; icono: @image-url("iconos/star.svg"); }
         Rectangle { vertical-stretch: 1; }
         Entrada { indice: 7; texto: "Datos"; plegada: root.plegada; icono: @image-url("iconos/database.svg"); }
-        Entrada { indice: 8; texto: "Ajustes"; plegada: root.plegada; icono: @image-url("iconos/settings.svg"); }
+        Entrada { indice: 8; texto: "Ajustes"; plegada: root.plegada; icono: @image-url("iconos/settings.svg"); Senal { paso: 7; } }
     }
     Rectangle { x: parent.width - 1px; width: 1px; background: Tema.linea; }
 }
@@ -187,9 +188,17 @@ export component Ventana inherits Window {
             }
             // Detrás de la pantalla de seguridad no hay atajos.
             if (Seguro.modo != 0) { return accept; }
+            // Durante el tour las teclas son suyas.
+            if (Tour.paso >= 0) {
+                if (e.text == Key.Escape) { Tour.salir(true); }
+                else if (e.text == Key.Return || e.text == " " || e.text == Key.RightArrow) { Tour.ir(Tour.paso + 1); }
+                else if (e.text == Key.LeftArrow) { Tour.ir(Tour.paso - 1); }
+                return accept;
+            }
             if (e.modifiers.control && !e.modifiers.alt) {
                 if (e.text == "k") { Nav.ir(3); return accept; }
                 if (e.text == "n") { Op.nueva(); return accept; }
+                if (e.text == "o" && Aviso.con-ruta) { Aviso.abrir(); return accept; }
                 if (e.text == "s" && Nav.pagina == 2) { Op.guardar(); return accept; }
                 if (e.text == "b") { root.forzar = root.plegada ? 2 : 1; return accept; }
                 if (e.text == "1") { Nav.ir(0); return accept; }
@@ -228,10 +237,23 @@ export component Ventana inherits Window {
                         icono: @image-url("iconos/search.svg");
                         texto: "Buscar en la tarifa";
                         pulsado => { Nav.ir(3); }
+                        Senal { paso: 6; }
                     }
                 }
                 Text { text: "Ctrl K"; color: Tema.tenue; font-size: 12px * Tema.letra; vertical-alignment: center; }
                 Rectangle { horizontal-stretch: 1; }
+                // Se queda a la vista hasta que se instala la versión nueva.
+                if Tablero.version-nueva != "": VerticalLayout {
+                    alignment: center;
+                    Boton {
+                        con-icono: true;
+                        icono: @image-url("iconos/arrow-up-right.svg");
+                        icono-final: true;
+                        texto: "Versión " + Tablero.version-nueva + " disponible";
+                        nombre: "Abrir la descarga de la versión " + Tablero.version-nueva;
+                        pulsado => { Platform.open-url(Tablero.descargas); }
+                    }
+                }
                 VerticalLayout {
                     alignment: center;
                     Boton {
@@ -288,6 +310,7 @@ export component Ventana inherits Window {
             height: root.height;
             plegada: self.width < 160px * Tema.letra;
             animate width { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+            Senal { paso: 1; }
         }
     }
 
@@ -295,16 +318,22 @@ export component Ventana inherits Window {
         cerrar => { Nav.ajustes = false; atajos.focus(); }
     }
 
+    if Tour.paso >= 0 && Seguro.modo == 0: Recorrido { }
+
     if Seguro.modo != 0: Seguridad { }
 
-    // Aviso breve
-    Rectangle {
-        property <bool> visible-aviso: Aviso.texto != "";
+    // Aviso breve. Se va solo, con la X o al cambiar de mensaje; con el puntero encima, espera.
+    aviso := Rectangle {
+        // El texto se conserva mientras el aviso se desvanece.
+        property <string> visto;
+        property <bool> puesto: Aviso.texto != "";
+        property <color> frente: Aviso.es-error ? Tema.error : Tema.sobre-tinta;
         x: (root.width - self.width) / 2;
-        y: self.visible-aviso ? root.height - self.height - 44px : root.height + 8px;
+        y: root.height - self.height - 44px;
         width: min(mensaje.preferred-width, root.width - 48px);
-        height: 40px * Tema.letra;
-        opacity: self.visible-aviso ? 1 : 0;
+        height: 44px * Tema.letra;
+        opacity: self.puesto ? 1 : 0;
+        visible: self.puesto || self.opacity > 0;
         border-radius: 10px;
         background: Aviso.es-error ? Tema.error-fondo : Tema.tinta;
         border-width: Aviso.es-error ? 1px : 0px;
@@ -313,25 +342,68 @@ export component Ventana inherits Window {
         drop-shadow-offset-y: 6px;
         drop-shadow-color: #00000040;
         accessible-role: text;
-        accessible-label: Aviso.texto;
-        animate y, opacity { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-        mensaje := HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 16px;
-            Text {
-                text: Aviso.texto;
-                color: Aviso.es-error ? Tema.error : Tema.sobre-tinta;
-                font-size: 13px * Tema.letra;
-                font-weight: 500;
-                vertical-alignment: center;
-                overflow: elide;
+        accessible-label: aviso.visto;
+        animate opacity { duration: Tema.quieto ? 0ms : 450ms; easing: ease-out; }
+        sobre := TouchArea {
+            mensaje := HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 6px;
+                spacing: 8px;
+                Text {
+                    text: aviso.visto;
+                    color: aviso.frente;
+                    font-size: 13px * Tema.letra;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                if Aviso.con-ruta: VerticalLayout {
+                    alignment: center;
+                    Boton {
+                        tipo: 4;
+                        frente: aviso.frente;
+                        height: 30px * Tema.letra;
+                        tabulable: false;
+                        texto: "Abrir";
+                        nombre: "Abrir la carpeta";
+                        pulsado => { Aviso.abrir(); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Boton {
+                        tipo: 4;
+                        frente: aviso.frente;
+                        height: 30px * Tema.letra;
+                        tabulable: false;
+                        con-icono: true;
+                        icono: @image-url("iconos/x.svg");
+                        nombre: "Cerrar el aviso";
+                        pulsado => { Aviso.texto = ""; }
+                    }
+                }
             }
         }
     }
-    Timer {
-        interval: Aviso.es-error ? 9s : 5s;
-        running: Aviso.texto != "";
+    reloj := Timer {
+        interval: Aviso.es-error || Aviso.con-ruta ? 6s : 4s;
+        running: Aviso.texto != "" && !sobre.has-hover;
         triggered => { Aviso.texto = ""; }
+    }
+    property <string> aviso-texto: Aviso.texto;
+    changed aviso-texto => {
+        if (self.aviso-texto != "") {
+            aviso.visto = self.aviso-texto;
+            reloj.restart();
+        }
+    }
+
+    // Guarda la operación cuando lo escrito deja de cambiar.
+    Timer {
+        interval: 700ms;
+        running: Seguro.modo == 0;
+        triggered => { Op.autoguardar(); }
     }
 
     if Op.ver-partidas: Partidas { cerrar => { Op.ver-partidas = false; atajos.focus(); } }

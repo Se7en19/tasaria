@@ -3,7 +3,7 @@ title: Settings
 description: Customize the interface, set default values and back up your operations.
 ---
 
-Open **Ajustes** (Settings) at the bottom of the sidebar. A window with six sections appears, which you can close with <kbd>Esc</kbd>, the X or a click outside it.
+Open **Ajustes** (Settings) at the bottom of the sidebar. A window with seven sections appears, which you can close with <kbd>Esc</kbd>, the X or a click outside it.
 
 ## Appearance
 
@@ -38,6 +38,13 @@ See [how your data is encrypted](/documentacion/en/privacidad/#encryption).
 ## About
 
 Shows the version, terms of use, privacy notice and licenses.
+
+- **Avisar de versiones nuevas** (Tell me about new versions): off when you install. If you turn it on, when the app opens it asks GitHub for the latest version. It does not send your data; GitHub sees your IP address. When there is a new one, the top bar shows **Versión x.y.z disponible**, which opens the download in your browser. See [what it sends and how it is protected](/documentacion/en/privacidad/#internet-connection).
+- **Buscar ahora** (Check now): checks once, even with the notice off.
+
+## Tour
+
+**Repetir tour** (Repeat tour) shows the [walkthrough of the app](/documentacion/en/operaciones/#tour) again.
 
 ## Sidebar
 

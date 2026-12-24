@@ -16,6 +16,7 @@ mod pdf;
 mod pedimento;
 mod seguridad;
 mod unidades;
+mod version;
 
 use almacen::Almacen;
 use catalogo::Catalogo;
@@ -87,6 +88,8 @@ pub mod pruebas {
         let v = Ventana::new().unwrap();
         app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
         v.show().unwrap();
+        // El tour tiene su propia prueba.
+        v.global::<Tour>().invoke_salir(false);
         v
     }
 
@@ -154,18 +157,15 @@ pub mod pruebas {
         assert_eq!((op.get_total_importe(), op.get_captura_igi()), (total, "7".into()));
         assert!(!v.global::<Aviso>().get_es_error(), "{}", v.global::<Aviso>().get_texto());
 
-        // Con cambios, "Nueva" pregunta. Cancelar conserva lo escrito.
+        // Con cambios, "Nueva" no pregunta: primero se guardan.
         op.set_cantidad("3000".into());
+        op.invoke_calcular();
         control(&v, 'n');
         let aviso = v.global::<Aviso>();
-        assert!(aviso.get_abierto());
-        pulsa(&v, Key::Return);
         assert!(!aviso.get_abierto());
-        assert_eq!(op.get_cantidad(), "3000");
-        control(&v, 'n');
-        pulsa(&v, Key::Tab);
-        pulsa(&v, Key::Return);
         assert_eq!((op.get_cantidad(), op.get_guardada()), ("".into(), false));
+        t.invoke_abrir(fila.id);
+        assert_eq!(op.get_cantidad(), "3000");
 
         t.invoke_duplicar(fila.id);
         assert_eq!(op.get_nombre(), "7304.19.01, China (copia)");
@@ -181,10 +181,13 @@ pub mod pruebas {
         assert_eq!(t.get_operaciones().row_count(), 0);
 
         op.invoke_exportar();
+        assert!(aviso.get_con_ruta(), "lo exportado se puede abrir");
         t.invoke_exportar_csv();
         let archivos: Vec<String> =
             std::fs::read_dir(&c.0).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
         assert!(archivos.iter().any(|a| a.ends_with(".html")) && archivos.iter().any(|a| a.ends_with(".csv")), "{archivos:?}");
+        control(&v, 's');
+        assert!(!aviso.get_con_ruta(), "otro aviso no hereda el botón");
 
         // El país se guarda con el nombre del catálogo, sin importar cómo se escriba.
         op.invoke_nueva();
@@ -556,7 +559,8 @@ pub mod pruebas {
         assert!(!v.global::<Aviso>().get_abierto());
         op.set_cantidad("5".into());
         control(&v, 'n');
-        assert!(v.global::<Aviso>().get_abierto());
+        assert!(!v.global::<Aviso>().get_abierto(), "lo escrito se guarda, no se pregunta");
+        assert_eq!((t.get_todas(), op.get_cantidad()), ("1".into(), "".into()));
     }
 
     /// Respaldar, borrar todo desde Ajustes con el teclado, restaurar y comparar.
@@ -567,6 +571,7 @@ pub mod pruebas {
         let v = Ventana::new().unwrap();
         let app = app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
         v.show().unwrap();
+        v.global::<Tour>().invoke_salir(false);
         let (op, t, aviso) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Aviso>());
         control(&v, 'n');
         captura_regresion(&v, || ());
@@ -620,9 +625,9 @@ pub mod pruebas {
         assert!(!t.get_comparando());
         t.invoke_borrar(tercera);
         aviso.invoke_confirmar();
-        // La borrada seguía en pantalla: abrir otra pregunta antes.
+        // La borrada seguía en pantalla: abrir otra no la vuelve a guardar.
         t.invoke_abrir(copia);
-        aviso.invoke_confirmar();
+        assert_eq!(t.get_todas(), "2");
 
         t.invoke_respaldar();
         assert!(!aviso.get_es_error(), "{}", aviso.get_texto());
@@ -721,12 +726,147 @@ pub mod pruebas {
     }
 
     #[test]
+    fn se_guarda_sola() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("autoguardado");
+        let v = ventana(&c);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+        // Lo que tarda en guardarse: una vuelta para verlo y otra sin cambios.
+        let esperar = || (0..2).for_each(|_| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(700)));
+        let cambiar = |cantidad: &str| {
+            op.set_cantidad(cantidad.into());
+            op.invoke_calcular();
+        };
+
+        // Sin escribir nada, no se crea ninguna operación.
+        control(&v, 'n');
+        esperar();
+        assert_eq!((t.get_todas(), op.get_guardada()), ("0".into(), false));
+
+        // El nombre vacío no se llena mientras se escribe.
+        captura_regresion(&v, || ());
+        esperar();
+        assert_eq!((t.get_todas(), op.get_guardada(), op.get_nombre()), ("1".into(), true, "".into()));
+        assert_eq!(t.get_operaciones().row_data(0).unwrap().nombre, "7304.19.01, China");
+        op.set_nombre("Tubería de marzo".into());
+        cambiar("900");
+        esperar();
+        assert_eq!((t.get_todas(), op.get_cambios()), ("1".into(), 0), "crearla no deja versiones");
+        assert_eq!(t.get_operaciones().row_data(0).unwrap().nombre, "Tubería de marzo");
+
+        // Al abrirla, los cambios de esa sesión dejan una sola versión; Ctrl+S marca otra.
+        control(&v, 'n');
+        t.invoke_abrir(1);
+        esperar();
+        assert_eq!(op.get_cambios(), 0, "abrir no cuenta como cambio");
+        cambiar("800");
+        esperar();
+        cambiar("700");
+        esperar();
+        assert_eq!(op.get_cambios(), 1);
+        control(&v, 's');
+        cambiar("600");
+        esperar();
+        assert_eq!(op.get_cambios(), 2);
+
+        // Borrada, no revive sola; la simulación tampoco se guarda sola.
+        op.invoke_simular();
+        cambiar("5000");
+        esperar();
+        assert_eq!((t.get_todas(), op.get_cambios()), ("1".into(), 2));
+        op.invoke_salir_simulacion();
+        t.invoke_borrar(1);
+        v.global::<Aviso>().invoke_confirmar();
+        esperar();
+        assert_eq!((t.get_todas(), op.get_cantidad()), ("0".into(), "600".into()));
+
+        // Si no se puede escribir, se dice, y se vuelve a intentar con lo siguiente que se escriba.
+        #[cfg(unix)]
+        {
+            use std::{fs, os::unix::fs::PermissionsExt};
+            let permiso = |m| fs::set_permissions(&c.0, fs::Permissions::from_mode(m)).unwrap();
+            permiso(0o500);
+            cambiar("10");
+            esperar();
+            assert!(op.get_fallo_guardar() && v.global::<Aviso>().get_es_error());
+            assert_eq!(t.get_todas(), "0");
+            permiso(0o700);
+            cambiar("11");
+            esperar();
+            assert_eq!((op.get_fallo_guardar(), t.get_todas()), (false, "1".into()));
+        }
+    }
+
+    #[test]
+    fn tour_una_vez_y_desde_ajustes() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("tour");
+        let abre = || {
+            let v = Ventana::new().unwrap();
+            app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
+            v.show().unwrap();
+            v
+        };
+        let v = abre();
+        let (tour, nav) = (v.global::<Tour>(), v.global::<Nav>());
+        assert_eq!(tour.get_paso(), 0, "la primera vez sale solo");
+        // Las teclas son del tour: no crea operaciones ni cambia de página.
+        control(&v, '3');
+        assert_eq!(nav.get_pagina(), 0);
+        pulsa(&v, Key::Return);
+        pulsa(&v, Key::RightArrow);
+        assert_eq!((tour.get_paso(), nav.get_pagina()), (2, 2));
+        pulsa(&v, Key::LeftArrow);
+        assert_eq!((tour.get_paso(), nav.get_pagina()), (1, 0));
+        pulsa(&v, Key::Escape);
+        assert_eq!(tour.get_paso(), -1);
+        assert!(v.global::<Aviso>().get_texto().contains("Ajustes → Tour"));
+
+        // Otra sesión: ya no sale. Desde Ajustes se repite y regresa a donde estaba.
+        let v = abre();
+        let (tour, nav, t) = (v.global::<Tour>(), v.global::<Nav>(), v.global::<Tablero>());
+        assert_eq!(tour.get_paso(), -1);
+        nav.invoke_ir(1);
+        nav.invoke_ir(8);
+        tour.invoke_empezar();
+        assert!(!nav.get_ajustes());
+        (0..8).for_each(|_| pulsa(&v, Key::Return));
+        assert_eq!((tour.get_paso(), nav.get_pagina(), t.get_todas()), (-1, 1, "0".into()));
+    }
+
+    #[test]
+    fn aviso_de_versiones() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("versiones");
+        let v = ventana(&c);
+        let t = v.global::<Tablero>();
+        assert!(!t.get_avisar_versiones(), "apagado hasta que la persona lo encienda");
+        app::mostrar_version(&v, Some("v999.0.0"));
+        assert_eq!(t.get_version_nueva(), "999.0.0");
+        app::mostrar_version(&v, Some(concat!("v", env!("CARGO_PKG_VERSION"))));
+        assert_eq!((t.get_version_nueva(), t.get_consulta_version()), ("".into(), "Tienes la última versión.".into()));
+        app::mostrar_version(&v, None);
+        assert!(t.get_consulta_version().starts_with("No se pudo consultar"));
+
+        // La elección se guarda; al apagarla se quita el aviso.
+        t.invoke_elegir_avisar_versiones(true);
+        let v = ventana(&c);
+        let t = v.global::<Tablero>();
+        assert!(t.get_avisar_versiones());
+        app::mostrar_version(&v, Some("v999.0.0"));
+        t.invoke_elegir_avisar_versiones(false);
+        assert_eq!(t.get_version_nueva(), "");
+        assert!(!ventana(&c).global::<Tablero>().get_avisar_versiones());
+    }
+
+    #[test]
     fn factura_llena_la_operacion() {
         i_slint_backend_testing::init_no_event_loop();
         let c = Carpeta::nueva("factura-ui");
         let v = Ventana::new().unwrap();
         let app = app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
         v.show().unwrap();
+        v.global::<Tour>().invoke_salir(false);
         let (op, t, aviso) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Aviso>());
         let ruta = c.0.join("factura.xml");
         std::fs::write(&ruta, factura::pruebas::CFDI).unwrap();
@@ -767,7 +907,7 @@ pub mod pruebas {
         for _ in 0..2 {
             let mut o = almacen::Operacion { total: Some(rust_decimal::Decimal::MAX), completa: true, ..Default::default() };
             o.renglones = [Some(rust_decimal::Decimal::MAX); 9];
-            a.guardar(o, None).unwrap();
+            a.guardar(o, None, true).unwrap();
         }
         assert_eq!(ventana(&c).global::<Tablero>().get_completas(), "2");
     }

@@ -1,11 +1,12 @@
 //! Une la interfaz con los datos: navegación, avisos, diálogo y listas del tablero.
-use crate::almacen::{Almacen, Captura, Datos, Falla, Iniciales, Operacion};
+use crate::almacen::{Almacen, Captura, Datos, Estado, Falla, Iniciales, Operacion};
 use crate::calculo::{Liquidacion, pesos};
 use crate::diferencias::{self, Cambio, diferencia, importe};
 use crate::factura::{self, Factura};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
+use crate::version;
 use crate::{
-    Aviso, Barra, Fila, FilaAduana, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, LineaDif, Nav, Op, Partida, Seguro, Tablero, Tema, ValorComparado,
+    Aviso, Barra, Fila, FilaAduana, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, LineaDif, Nav, Op, Partida, Seguro, Tablero, Tema, Tour, ValorComparado,
     Ventana, exportar, pedimento, seguridad::modo,
 };
 use rust_decimal::{Decimal, prelude::ToPrimitive};
@@ -73,6 +74,14 @@ pub struct App {
     /// La captura como se abrió o se guardó por última vez.
     pub base: RefCell<Captura>,
     pub editando: Cell<Option<i32>>,
+    /// El siguiente cambio guardado deja la versión anterior en la bitácora.
+    pub conservar: Cell<bool>,
+    /// Lo que había por guardar la vez anterior: se guarda cuando deja de cambiar.
+    pub vista: RefCell<Option<Captura>>,
+    /// Lo último que se guardó fuera de la app: el botón "Abrir" del aviso.
+    guardado: RefCell<Option<PathBuf>>,
+    /// La consulta de versiones al abrir se hace una vez.
+    consultado: Cell<bool>,
     /// Lo escrito en la pantalla del pedimento, por clave de campo.
     pub pedimento: RefCell<BTreeMap<String, String>>,
     pendiente: Cell<Option<Accion>>,
@@ -156,12 +165,20 @@ impl App {
     pub fn avisar(&self, v: &Ventana, texto: &str, error: bool) {
         let a = v.global::<Aviso>();
         a.set_es_error(error);
+        a.set_con_ruta(false);
         a.set_texto(texto.into());
+    }
+
+    /// Un aviso de algo recién guardado, con el botón para abrir donde quedó.
+    pub fn avisar_guardado(&self, v: &Ventana, texto: &str, ruta: PathBuf) {
+        self.avisar(v, texto, false);
+        v.global::<Aviso>().set_con_ruta(true);
+        *self.guardado.borrow_mut() = Some(ruta);
     }
 
     pub fn avisar_exportado(&self, v: &Ventana, r: Result<PathBuf, String>) {
         match r {
-            Ok(ruta) => self.avisar(v, &format!("Guardado en {}", ruta.display()), false),
+            Ok(ruta) => self.avisar_guardado(v, &format!("Guardado en {}", ruta.display()), ruta),
             Err(e) => self.avisar(v, &e, true),
         }
     }
@@ -184,8 +201,9 @@ impl App {
             Accion::Duplicar(id) => self.abrir(v, id, true),
             Accion::Borrar(id) => self.borrar(v, id),
             Accion::Partida(i) => {
-                // Una operación guardada no se pisa con la factura: se empieza otra.
-                if self.editando.get().is_some() && self.simulacion.borrow().is_none() {
+                // Una cantidad o un precio ya escritos no se pisan con la factura: se empieza otra.
+                let c = self.captura(v);
+                if !(c.cantidad.is_empty() && c.precio.is_empty()) && self.simulacion.borrow().is_none() {
                     self.nueva(v);
                 }
                 self.poner_partida(v, i);
@@ -238,12 +256,13 @@ impl App {
     }
 
     /// La operación en pantalla ya no existe en el archivo: sigue ahí, como nueva sin guardar.
+    /// No se vuelve a guardar sola mientras no se cambie.
     fn soltar(&self, v: &Ventana) {
         if self.editando.take().is_some() {
-            *self.base.borrow_mut() = Captura::default();
+            self.sin_pendientes(v);
             v.global::<Op>().set_guardada(false);
             if let Some(s) = self.simulacion.borrow_mut().as_mut() {
-                (s.editando, s.base) = (None, Captura::default());
+                (s.editando, s.base) = (None, s.foto.captura.clone());
             }
         }
     }
@@ -546,6 +565,8 @@ impl App {
     }
 
     fn simular(&self, v: &Ventana) {
+        // Lo pendiente se guarda antes: durante la simulación no se guarda nada solo.
+        self.autoguardar(v, false);
         if self.liquidacion.borrow().as_ref().is_none_or(|l| l.renglones[2].importe.is_none()) {
             return self.avisar(v, "Captura la cantidad, el precio y el tipo de cambio antes de simular", false);
         }
@@ -590,7 +611,7 @@ impl App {
         v.global::<Op>().set_ver_partidas(false);
         v.invoke_enfocar();
         let accion = Accion::Partida(i.max(0) as usize);
-        if self.editando.get().is_some() && self.simulacion.borrow().is_none() {
+        if self.simulacion.borrow().is_none() {
             self.con_permiso(v, accion);
         } else {
             self.hacer(v, accion);
@@ -979,6 +1000,10 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         liquidacion: RefCell::default(),
         base: RefCell::default(),
         editando: Cell::new(None),
+        conservar: Cell::default(),
+        vista: RefCell::default(),
+        guardado: RefCell::default(),
+        consultado: Cell::default(),
         pedimento: RefCell::default(),
         pendiente: Cell::new(None),
         respaldo: RefCell::default(),
@@ -1016,6 +1041,7 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Op, on_calcular, |app, v| app.calcular(&v));
     al!(Op, on_nueva, |app, v| app.con_permiso(&v, Accion::Nueva));
     al!(Op, on_guardar, |app, v| app.guardar(&v));
+    al!(Op, on_autoguardar, |app, v| app.autoguardar(&v, true));
     al!(Op, on_exportar, |app, v| app.exportar_liquidacion(&v));
     al!(Op, on_exportar_pedimento, |app, v| app.exportar_pedimento(&v));
     al!(Op, on_editar_pedimento, |app, v, grupo, i, texto, indice| app.editar_pedimento(&v, (grupo, i), &texto, indice));
@@ -1142,6 +1168,37 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Seguro, on_cambiar_contrasena, |app, v| app.pedir_seguridad(&v, modo::CONTRASENA));
     al!(Seguro, on_quitar_contrasena, |app, v| app.pedir_seguridad(&v, modo::QUITAR));
 
+    al!(Aviso, on_abrir, |app, v| {
+        let Some(ruta) = app.guardado.borrow().clone() else { return };
+        // De un archivo se abre su carpeta, no el archivo.
+        let carpeta = if ruta.is_dir() { ruta.as_path() } else { ruta.parent().unwrap_or(&ruta) };
+        if let Err(e) = abrir_carpeta(carpeta) {
+            app.avisar(&v, &format!("No se pudo abrir la carpeta: {e}"), true);
+        }
+    });
+    al!(Tour, on_cerrado, |app, v, omitido| {
+        let r = app.almacen.borrow_mut().cambiar(|d| d.tour_visto = true);
+        match r {
+            Err(e) => app.avisar(&v, &e, true),
+            Ok(()) if omitido => app.avisar(&v, "Para ver el tour, ve a Ajustes → Tour.", false),
+            Ok(()) => {}
+        }
+    });
+    al!(Tablero, on_buscar_version, |_app, v| buscar_version(&v));
+    al!(Tablero, on_elegir_avisar_versiones, |app, v, activo| {
+        let r = app.almacen.borrow_mut().cambiar(|d| d.avisar_versiones = activo);
+        let t = v.global::<Tablero>();
+        if let Err(e) = r {
+            t.set_avisar_versiones(!activo);
+            return app.avisar(&v, &e, true);
+        }
+        if activo {
+            buscar_version(&v);
+        } else {
+            t.set_version_nueva(Default::default());
+            t.set_consulta_version(Default::default());
+        }
+    });
     al!(Aviso, on_cancelar, |app, v| {
         app.pendiente.set(None);
         app.respaldo.take();
@@ -1155,12 +1212,16 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     });
 
     let (cierre, debil) = (app.clone(), v.as_weak());
-    v.window().on_close_requested(move || match debil.upgrade() {
-        Some(v) if cierre.hay_cambios(&v) => {
+    v.window().on_close_requested(move || {
+        let Some(v) = debil.upgrade() else { return CloseRequestResponse::HideWindow };
+        cierre.autoguardar(&v, false);
+        // Solo queda algo si es una simulación o si no se pudo guardar.
+        if cierre.hay_cambios(&v) {
             cierre.preguntar(&v, "Hay cambios sin guardar", "Si sales, se pierde lo que escribiste en esta operación.", "Salir sin guardar", Accion::Salir);
             CloseRequestResponse::KeepWindowShown
+        } else {
+            CloseRequestResponse::HideWindow
         }
-        _ => CloseRequestResponse::HideWindow,
     });
 
     app.poner_catalogos(v);
@@ -1191,7 +1252,55 @@ impl App {
         if pagina != 0 {
             app.ir(v, pagina);
         }
+        // El tour sale solo una vez, cuando los datos ya están abiertos.
+        let (abierto, visto) = {
+            let almacen = app.almacen.borrow();
+            (almacen.estado() == Estado::Abierto, almacen.datos.tour_visto)
+        };
+        let avisar = app.almacen.borrow().datos.avisar_versiones;
+        t.set_avisar_versiones(avisar);
+        if abierto && avisar && !app.consultado.replace(true) {
+            buscar_version(v);
+        }
+        v.global::<Tour>().set_paso(-1);
+        if abierto && !visto {
+            v.global::<Tour>().invoke_empezar();
+        }
     }
+}
+
+const BUSCANDO: &str = "Buscando…";
+
+/// Pregunta por la última versión sin detener la ventana.
+fn buscar_version(v: &Ventana) {
+    // Una consulta a la vez, aunque se pulse el botón muchas veces.
+    if v.global::<Tablero>().get_consulta_version() == BUSCANDO {
+        return;
+    }
+    v.global::<Tablero>().set_consulta_version(BUSCANDO.into());
+    let ventana = v.as_weak();
+    std::thread::spawn(move || {
+        // Un fallo dentro de la librería cuenta como "no se pudo consultar".
+        let publicada = std::panic::catch_unwind(version::ultima).unwrap_or_default();
+        // Si la app ya se cerró, no hay a quién avisar.
+        let _ = ventana.upgrade_in_event_loop(move |v| {
+            // Si la persona apagó el aviso mientras tanto, la respuesta se descarta.
+            if v.global::<Tablero>().get_consulta_version() == BUSCANDO {
+                mostrar_version(&v, publicada.as_deref());
+            }
+        });
+    });
+}
+
+pub fn mostrar_version(v: &Ventana, publicada: Option<&str>) {
+    let t = v.global::<Tablero>();
+    let nueva = publicada.and_then(|p| version::posterior(p, env!("CARGO_PKG_VERSION")));
+    t.set_consulta_version(match (publicada, &nueva) {
+        (None, _) => "No se pudo consultar. Revisa tu conexión.".into(),
+        (_, Some(n)) => format!("Hay una versión nueva: {n}.").into(),
+        _ => "Tienes la última versión.".into(),
+    });
+    t.set_version_nueva(nueva.unwrap_or_default().into());
 }
 
 /// Abre una carpeta en el administrador de archivos del sistema.

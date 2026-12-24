@@ -21,6 +21,8 @@ rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 roxmltree = "0.21"
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
 [build-dependencies]
 slint-build = "1.19.1"

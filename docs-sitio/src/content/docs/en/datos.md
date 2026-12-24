@@ -35,4 +35,4 @@ The Ministry of Economy list and the app's duty detail do not match: 22 items ar
 
 ## Updates
 
-Data ships with the app and does not update by itself: it changes when you install a new version. Check the cut-off date in the bottom bar.
+Data ships with the app and does not update by itself: it changes when you install a new version. Check the cut-off date in the bottom bar. To know when there is one, turn on [the new version notice](/documentacion/en/ajustes/#about).

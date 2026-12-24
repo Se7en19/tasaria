@@ -16,15 +16,25 @@ Each operation has a status:
 
 "Complete" refers to what was entered. It does not guarantee the result is correct to file.
 
+## Tour
+
+The first time, the app offers a tour that points out where everything is. It does not change your data. Move forward with <kbd>Enter</kbd> or <kbd>→</kbd>, go back with <kbd>←</kbd> and skip with <kbd>Esc</kbd>. To repeat it, go to **Ajustes > Tour** (Settings > Tour).
+
+## Saving and naming
+
+The operation saves itself when you stop typing. Under the name you will see **Guardando…** (Saving) or **Guardado en tu equipo** (Saved on your computer). You edit the name at the top, where you read it. If you leave it empty, the list shows the tariff item and the country.
+
+<kbd>Ctrl</kbd> <kbd>S</kbd> saves right away and keeps a version in the history.
+
 ## Search and sort
 
 Search by name, tariff item or country. You can combine the search with status, country of origin and sort order.
 
 ## Edit, duplicate and delete
 
-Open a row to edit the operation. The copy button creates a new operation with the same data; save it to keep it. Deleting needs confirmation and is permanent.
+Open a row to edit the operation. The copy button creates a new operation with the same data. Deleting needs confirmation and is permanent.
 
-If you close the app or switch operations with unsaved changes, the app asks before discarding them.
+If you close the app or switch operations, pending changes are saved first. The app only asks for confirmation during a simulation or when saving failed.
 
 ## Compare
 
@@ -42,14 +52,14 @@ If a line is missing a value, it shows "Falta" and no difference is calculated.
 ## Prepare a correction
 
 1. Duplicate the operation of the original pedimento.
-2. Correct the data in the copy and save it.
+2. Correct the data in the copy.
 3. Check both operations and select **Comparar** (Compare).
 
 The app compares what you entered, the pedimento fields and the tax breakdown. It does not calculate inflation adjustments or surcharges, and it does not produce the R1 pedimento.
 
 ## Saved changes
 
-Every time you save an operation with changes, the previous version is kept in its history, inside the encrypted file. The clock button, in the list or in the open operation, shows each change with its date. Move with <kbd>←</kbd> <kbd>→</kbd>. Deleting the operation deletes its history.
+The history keeps the previous version of an operation, inside the encrypted file. One is kept at the first change after you open it, and another at the first change after <kbd>Ctrl</kbd> <kbd>S</kbd>. The clock button, in the list or in the open operation, shows each change with its date. Move with <kbd>←</kbd> <kbd>→</kbd>. Deleting the operation deletes its history.
 
 ## Simulate changes
 
@@ -57,7 +67,7 @@ Every time you save an operation with changes, the previous version is kept in i
 2. Change the trade agreement, exchange rate, Incoterm or any other value.
 3. Select **Ver diferencias** (Show differences) to compare with the base.
 
-**Salir** (Exit) restores the operation. **Guardar** (Save) creates a new operation and leaves the original as it was. You cannot export during a simulation.
+**Salir** (Exit) restores the operation. A simulation does not save itself. **Guardar copia** (Save copy) creates a new operation and leaves the original as it was. You cannot export during a simulation.
 
 ## Home
 

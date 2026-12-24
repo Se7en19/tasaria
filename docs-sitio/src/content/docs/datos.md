@@ -35,4 +35,4 @@ El listado de la Secretaría de Economía y el detalle de cuotas de la aplicaci�
 
 ## Actualizaciones
 
-Los datos se distribuyen con la aplicación y no se actualizan automáticamente: cambian al instalar una versión nueva. Revisa la fecha de corte en la barra inferior.
+Los datos se distribuyen con la aplicación y no se actualizan automáticamente: cambian al instalar una versión nueva. Revisa la fecha de corte en la barra inferior. Para saber cuándo hay una, enciende [el aviso de versiones nuevas](/documentacion/ajustes/#acerca-de).

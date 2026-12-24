@@ -1,8 +1,8 @@
 // Captura de una operación: formulario, liquidación y buscadores.
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Foco, Etiqueta, Rotulo, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
-import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo, Icono } from "../piezas.slint";
-import { Op, Nav } from "../estado.slint";
+import { Celda, Encabezado, Columnas, Flotante, Boton, Nombre, Icono, Senal } from "../piezas.slint";
+import { Op, Nav, Tour } from "../estado.slint";
 import { Pedimento } from "pedimento.slint";
 
 // Flete, seguro u otros: importe, moneda y, si hace falta, su tipo de cambio.
@@ -94,18 +94,34 @@ export component Calculo inherits Rectangle {
 
         // Nombre y acciones de la operación
         HorizontalLayout {
-            padding-left: 24px;
+            // El texto del nombre lleva 8px de margen: así queda alineado con los paneles.
+            padding-left: 16px;
             padding-right: 24px;
             padding-top: 8px;
             spacing: 8px;
-            Titulo { texto: Op.ver-pedimento ? "Pedimento" : Op.simulando ? "Simulación" : Op.guardada ? "Editar operación" : "Nueva operación"; }
             VerticalLayout {
+                horizontal-stretch: 1;
                 alignment: center;
-                Campo {
-                    accesible: "Nombre o referencia";
-                    marcador: "Nombre o referencia";
-                    ancho: (root.compacto ? 180px : 260px) * Tema.letra;
+                Nombre {
+                    accesible: "Nombre de la operación";
+                    marcador: "Operación sin nombre";
                     texto <=> Op.nombre;
+                    aceptado => { campo-fraccion.enfocar(); }
+                }
+                HorizontalLayout {
+                    padding-left: 8px;
+                    Text {
+                        property <string> modo: Op.ver-pedimento ? "Pedimento" : Op.simulando ? "Simulación" : "";
+                        property <string> estado: Op.simulando ? "No se guarda sola"
+                            : Op.fallo-guardar ? "No se pudo guardar"
+                            : Op.guardando ? "Guardando…"
+                            : Op.guardada ? "Guardado en tu equipo"
+                            : "Se guarda al capturar";
+                        text: self.modo == "" ? self.estado : self.modo + " · " + self.estado;
+                        color: Op.fallo-guardar ? Tema.error : Tema.tenue;
+                        font-size: 12px * Tema.letra;
+                        overflow: elide;
+                    }
                 }
             }
             VerticalLayout {
@@ -126,6 +142,7 @@ export component Calculo inherits Rectangle {
                     texto: Op.ver-pedimento ? "Cálculo" : "Pedimento";
                     nombre: Op.ver-pedimento ? "Volver al cálculo" : "Preparar el pedimento";
                     pulsado => { Op.ver-pedimento = !Op.ver-pedimento; }
+                    Senal { paso: 5; }
                 }
             }
             if Op.cambios > 0: VerticalLayout {
@@ -167,13 +184,14 @@ export component Calculo inherits Rectangle {
                     pulsado => { Op.nueva(); }
                 }
             }
-            VerticalLayout {
+            // Todo se guarda solo, salvo una simulación.
+            if Op.simulando: VerticalLayout {
                 alignment: center;
                 Boton {
                     tipo: 1;
                     con-icono: true;
                     icono: @image-url("../iconos/save.svg");
-                    texto: "Guardar";
+                    texto: "Guardar copia";
                     pulsado => { Op.guardar(); }
                 }
             }
@@ -216,6 +234,13 @@ export component Calculo inherits Rectangle {
             Rectangle {
                 horizontal-stretch: 1;
                 if Op.ver-pedimento: Pedimento { width: parent.width; height: parent.height; }
+                if Tour.paso == 3: Senal {
+                    paso: 3;
+                    x: mercancia.absolute-position.x - parent.absolute-position.x;
+                    y: mercancia.absolute-position.y - parent.absolute-position.y;
+                    width: mercancia.width;
+                    height: mercancia.height;
+                }
                 formulario := ScrollView {
                     visible: !Op.ver-pedimento;
                     VerticalLayout {
@@ -223,7 +248,7 @@ export component Calculo inherits Rectangle {
                         spacing: 16px;
                         padding-right: 14px;
 
-                        Panel {
+                        mercancia := Panel {
                             titulo: "Mercancía";
                             if Op.aviso-factura != "": Text { text: Op.aviso-factura; color: Tema.aviso; font-size: 13px * Tema.letra; wrap: word-wrap; }
                             campo-fraccion := Campo {
@@ -424,6 +449,7 @@ export component Calculo inherits Rectangle {
 
             // Liquidación
             Rectangle {
+                Senal { paso: 4; }
                 width: (root.compacto ? 320px : 408px) * Tema.letra;
                 background: Tema.superficie;
                 border-radius: 12px;

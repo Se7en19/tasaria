@@ -1,5 +1,6 @@
 // Piezas del tablero: iconos, botones, cifras, tablas.
 import { Tema, Foco } from "controles.slint";
+import { Tour } from "estado.slint";
 
 export component Icono inherits Image {
     in property <color> tono: Tema.tenue;
@@ -25,17 +26,19 @@ export component Boton inherits Rectangle {
     public function enfocar() { foco.focus(); }
     out property <bool> enfocado: foco.has-focus;
 
-    property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
+    // El tipo 4 va sobre un aviso: quien lo usa le da este color.
+    in property <color> frente: tipo == 1 ? Tema.sobre-acento : tipo == 3 ? Tema.error : Tema.texto;
 
     min-width: fila.preferred-width;
     height: 36px * Tema.letra;
     horizontal-stretch: 0;
     border-radius: 8px;
     background: tipo == 1 ? (toque.has-hover ? Tema.acento-encima : Tema.acento)
-        : toque.has-hover ? Tema.seleccion
-        : tipo == 2 ? transparent : Tema.superficie;
-    border-width: foco.has-focus || root.marcado ? 2px : tipo == 0 || tipo == 3 ? 1px : 0px;
-    border-color: foco.has-focus || root.marcado ? (tipo == 1 ? Tema.texto : Tema.acento) : tipo == 3 ? Tema.error : Tema.linea;
+        : toque.has-hover ? (tipo == 4 ? root.frente.with-alpha(0.14) : Tema.seleccion)
+        : tipo == 2 || tipo == 4 ? transparent : Tema.superficie;
+    border-width: foco.has-focus || root.marcado ? 2px : tipo == 0 || tipo == 3 || (tipo == 4 && root.texto != "") ? 1px : 0px;
+    border-color: foco.has-focus || root.marcado ? (tipo == 1 ? Tema.texto : Tema.acento)
+        : tipo == 3 ? Tema.error : tipo == 4 ? root.frente.with-alpha(0.35) : Tema.linea;
     // Responde al presionar, sin mover lo que está alrededor.
     opacity: toque.pressed ? 0.7 : 1;
     animate background { duration: Tema.breve; }
@@ -371,6 +374,73 @@ export component Titulo inherits VerticalLayout {
     spacing: 2px;
     Text { text: root.texto; color: Tema.texto; font-size: 24px * Tema.letra; font-weight: 600; letter-spacing: -0.4px; overflow: elide; }
     if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px * Tema.letra; overflow: elide; }
+}
+
+// Dice dónde está, en la ventana, lo que señala un paso del tour.
+export component Senal inherits Rectangle {
+    in property <int> paso;
+    property <bool> activa: Tour.paso == root.paso;
+    property <length> px: self.absolute-position.x;
+    property <length> py: self.absolute-position.y;
+    property <length> pw: self.width;
+    property <length> ph: self.height;
+    function decir() {
+        if (self.activa) {
+            Tour.x = self.absolute-position.x;
+            Tour.y = self.absolute-position.y;
+            Tour.ancho = self.width;
+            Tour.alto = self.height;
+        }
+    }
+    init => { self.decir(); }
+    changed activa => { self.decir(); }
+    changed px => { self.decir(); }
+    changed py => { self.decir(); }
+    changed pw => { self.decir(); }
+    changed ph => { self.decir(); }
+}
+
+// El nombre de la operación se edita donde está, como el título de una hoja de cálculo.
+export component Nombre inherits Rectangle {
+    in property <string> marcador;
+    in property <string> accesible;
+    in-out property <string> texto <=> entrada.text;
+    callback aceptado();
+
+    height: 34px * Tema.letra;
+    Senal { paso: 2; }
+    border-radius: 6px;
+    border-width: entrada.has-focus ? 2px : zona.has-hover ? 1px : 0px;
+    border-color: entrada.has-focus ? Tema.acento : Tema.borde;
+    background: entrada.has-focus ? Tema.superficie : transparent;
+
+    zona := TouchArea {
+        mouse-cursor: MouseCursor.text;
+        if entrada.text == "": Text {
+            x: 8px;
+            width: parent.width - 16px;
+            text: root.marcador;
+            color: Tema.tenue;
+            font-size: 20px * Tema.letra;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        entrada := TextInput {
+            x: 8px;
+            width: parent.width - 16px;
+            height: parent.height;
+            color: Tema.texto;
+            font-size: 20px * Tema.letra;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            single-line: true;
+            vertical-alignment: center;
+            accessible-label: root.accesible;
+            accepted => { root.aceptado(); }
+        }
+    }
 }
 
 export component Vacio inherits VerticalLayout {

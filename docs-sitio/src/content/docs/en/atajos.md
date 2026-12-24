@@ -7,7 +7,8 @@ description: Reference of Tasaria keyboard shortcuts.
 |---|---|
 | <kbd>Ctrl</kbd> <kbd>K</kbd> | Search the tariff |
 | <kbd>Ctrl</kbd> <kbd>N</kbd> | New operation |
-| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the open operation |
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save now and keep a version in the history |
+| <kbd>Ctrl</kbd> <kbd>O</kbd> | Open the folder of what you just exported, while its notice is shown |
 | <kbd>Ctrl</kbd> <kbd>B</kbd> | Collapse or open the sidebar |
 | <kbd>Ctrl</kbd> <kbd>1</kbd> | Home |
 | <kbd>Ctrl</kbd> <kbd>2</kbd> | Operations |

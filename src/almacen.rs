@@ -128,6 +128,10 @@ pub struct Datos {
     /// Tamaño del texto: 0 normal, 1 grande, 2 muy grande.
     pub letra: i32,
     pub iniciales: Iniciales,
+    /// Ya se vio o se omitió el tour.
+    pub tour_visto: bool,
+    /// Al abrir, preguntar a GitHub si hay una versión nueva. Apagado hasta que la persona lo encienda.
+    pub avisar_versiones: bool,
     /// Datos del importador para el pedimento, por clave de campo.
     pub importador: BTreeMap<String, String>,
     /// Dónde se guarda lo que se exporta. `None`: la carpeta de descargas.
@@ -154,6 +158,8 @@ impl Default for Datos {
             paleta: 0,
             letra: 0,
             iniciales: Iniciales::default(),
+            tour_visto: false,
+            avisar_versiones: false,
             importador: BTreeMap::new(),
             carpeta: None,
         }
@@ -476,6 +482,9 @@ impl Almacen {
             quieto: a.quieto,
             paleta: a.paleta,
             letra: a.letra,
+            tour_visto: a.tour_visto,
+            // Un respaldo de otro equipo no enciende la conexión.
+            avisar_versiones: a.avisar_versiones,
             carpeta: a.carpeta,
             ..respaldo
         };
@@ -485,7 +494,8 @@ impl Almacen {
     }
 
     /// Guarda una operación. Sin `id`, o si ya no existe, la agrega. Devuelve su id.
-    pub fn guardar(&mut self, mut op: Operacion, id: Option<i32>) -> Result<i32, String> {
+    /// `conservar` deja la versión reemplazada en la bitácora.
+    pub fn guardar(&mut self, mut op: Operacion, id: Option<i32>, conservar: bool) -> Result<i32, String> {
         self.cambiar(|d| {
             let lugar = id.and_then(|id| d.operaciones.iter().position(|o| o.id == id));
             op.id = match lugar {
@@ -501,7 +511,7 @@ impl Almacen {
                     if (&vieja.captura, vieja.renglones, vieja.total) == (&nueva.captura, nueva.renglones, nueva.total) {
                         // Sin cambios: la fecha sigue siendo la del último cambio.
                         nueva.guardada = vieja.guardada;
-                    } else {
+                    } else if conservar {
                         nueva.anteriores.push(vieja);
                     }
                 }
@@ -579,10 +589,10 @@ pub mod pruebas {
         assert!(error.is_none());
         let mut op = Operacion { total: Some(5.into()), ..Default::default() };
         op.captura.nombre = "Uno".into();
-        let id = a.guardar(op.clone(), None).unwrap();
+        let id = a.guardar(op.clone(), None, true).unwrap();
         op.captura.nombre = "Dos".into();
-        assert_eq!(a.guardar(op.clone(), Some(id)).unwrap(), id);
-        assert_eq!(a.guardar(op, None).unwrap(), id + 1);
+        assert_eq!(a.guardar(op.clone(), Some(id), true).unwrap(), id);
+        assert_eq!(a.guardar(op, None, true).unwrap(), id + 1);
 
         let (b, error) = abrir(ruta.clone());
         assert!(error.is_none());
@@ -603,14 +613,14 @@ pub mod pruebas {
         let (mut a, _) = abrir(ruta.clone());
         let mut op = Operacion { guardada: 10, ..Default::default() };
         op.captura.cantidad = "1".into();
-        let id = a.guardar(op.clone(), None).unwrap();
+        let id = a.guardar(op.clone(), None, true).unwrap();
         op.guardada = 20;
-        a.guardar(op.clone(), Some(id)).unwrap();
+        a.guardar(op.clone(), Some(id), true).unwrap();
         assert!(a.datos.operaciones[0].anteriores.is_empty());
         assert_eq!(a.datos.operaciones[0].guardada, 10);
         for (cantidad, cuando) in [("2", 30), ("3", 40)] {
             (op.captura.cantidad, op.guardada) = (cantidad.into(), cuando);
-            a.guardar(op.clone(), Some(id)).unwrap();
+            a.guardar(op.clone(), Some(id), true).unwrap();
         }
         let (a, _) = abrir(ruta);
         let guardada = &a.datos.operaciones[0];
@@ -627,7 +637,7 @@ pub mod pruebas {
             fs::write(&ruta, texto).unwrap();
             let (mut a, error) = abrir(ruta.clone());
             assert!(error.is_some());
-            assert!(a.guardar(Operacion::default(), None).is_err());
+            assert!(a.guardar(Operacion::default(), None, true).is_err());
             assert_eq!(fs::read_to_string(&ruta).unwrap(), texto);
         }
     }
@@ -637,7 +647,7 @@ pub mod pruebas {
         let c = Carpeta::nueva("respaldo");
         let (ruta, copia) = (c.0.join("datos.json"), c.0.join("copia.json"));
         let (mut a, _) = abrir(ruta.clone());
-        a.guardar(Operacion::default(), None).unwrap();
+        a.guardar(Operacion::default(), None, true).unwrap();
         fs::write(&copia, a.respaldo().unwrap()).unwrap();
         a.cambiar(|d| {
             d.operaciones.clear();
@@ -684,7 +694,7 @@ pub mod pruebas {
         // Sin llavero ni contraseña no avanza, y el archivo queda como estaba.
         let (mut a, _) = Almacen::abrir(ruta.clone(), Memoria::nueva(false));
         assert_eq!((a.estado(), a.datos.paleta), (Estado::PorCrear, 3));
-        assert!(a.guardar(Operacion::default(), None).is_err());
+        assert!(a.guardar(Operacion::default(), None, true).is_err());
         assert!(a.crear(CODIGO, None).is_err());
         assert_eq!(fs::read(&ruta).unwrap(), claro);
 
@@ -709,13 +719,13 @@ pub mod pruebas {
     fn sin_la_llave_pide_el_codigo_y_no_crea_otra() {
         let c = Carpeta::nueva("codigo");
         let ruta = c.0.join("datos.json");
-        abrir(ruta.clone()).0.guardar(Operacion::default(), None).unwrap();
+        abrir(ruta.clone()).0.guardar(Operacion::default(), None, true).unwrap();
         let antes = fs::read(&ruta).unwrap();
 
         let llavero = Memoria::nueva(true);
         let (mut a, _) = Almacen::abrir(ruta.clone(), llavero.clone());
         assert_eq!(a.estado(), Estado::Cerrado);
-        assert!(a.crear(CODIGO, None).is_err() && a.guardar(Operacion::default(), None).is_err());
+        assert!(a.crear(CODIGO, None).is_err() && a.guardar(Operacion::default(), None, true).is_err());
         assert!(a.desbloquear("ABCDE").is_err());
         assert_eq!(fs::read(&ruta).unwrap(), antes);
         assert!(a.desbloquear(&CODIGO.to_lowercase()).unwrap());
@@ -726,7 +736,7 @@ pub mod pruebas {
         let (mut vieja, _) = Almacen::abrir(ruta.clone(), llavero.clone());
         let nuevo = crate::boveda::codigo_nuevo().unwrap();
         a.cambiar_codigo(&nuevo, "").unwrap();
-        assert!(vieja.guardar(Operacion::default(), None).is_err());
+        assert!(vieja.guardar(Operacion::default(), None, true).is_err());
         assert_eq!(llavero.1.borrow().len(), 1, "la llave anterior se borra");
         let (mut b, _) = Almacen::abrir(ruta, Memoria::nueva(true));
         assert!(b.desbloquear(CODIGO).is_err());
@@ -746,7 +756,7 @@ pub mod pruebas {
         a.cambiar_contrasena("", Some("una frase larga")).unwrap();
         assert!(llavero.1.borrow().is_empty());
         // Otra ventana que guarda no quita la contraseña.
-        otra.guardar(Operacion::default(), None).unwrap();
+        otra.guardar(Operacion::default(), None, true).unwrap();
 
         let (mut b, _) = Almacen::abrir(ruta.clone(), llavero.clone());
         assert_eq!(b.estado(), Estado::Cerrado);
@@ -787,8 +797,8 @@ pub mod pruebas {
         let ruta = c.0.join("datos.json");
         let (mut a, _) = abrir(ruta.clone());
         let (mut b, _) = abrir(ruta);
-        a.guardar(Operacion::default(), None).unwrap();
-        b.guardar(Operacion::default(), None).unwrap();
+        a.guardar(Operacion::default(), None, true).unwrap();
+        b.guardar(Operacion::default(), None, true).unwrap();
         assert_eq!(b.datos.operaciones.len(), 2);
     }
 

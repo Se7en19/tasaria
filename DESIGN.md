@@ -256,6 +256,10 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 
 ## Components
 
+- **Nombre de la operación.** En la cabecera del cálculo, en lugar del título: texto de 20px sin caja. La caja aparece al pasar el puntero y al escribir. Vacío dice «Operación sin nombre». Debajo, en 12px, el estado: «Guardando…», «Guardado en tu equipo» o «No se pudo guardar». No hay botón «Guardar», salvo en la simulación.
+- **Aviso.** Una línea abajo, al centro: tinta, o frambuesa si es un error. Lleva una X. Si nombra algo recién guardado, lleva **Abrir**. Dura 4 s; 6 s si es error o tiene **Abrir**; con el puntero encima, espera. Se desvanece en 450 ms.
+- **Tour.** Sale una vez y se repite en Ajustes. Atenúa la ventana, deja clara una parte con un contorno de 2px en `accent` y la explica en una tarjeta de 360px: paso, título, dos o tres frases, **Omitir tour**, **Anterior** y **Siguiente**. La tarjeta va a un lado de lo alto y debajo o encima de lo bajo. No escribe datos.
+- **Versión nueva.** Un botón en la barra superior, junto al tema: «Versión x.y.z disponible». Se queda hasta actualizar. Sin ventanas ni avisos que interrumpan.
 - **Panel.** Título corto y campos. Sin subtítulo.
 - **Campo.** Etiqueta arriba, siempre visible. Unidad o moneda dentro del campo. El ancho sigue al contenido y los números van a la derecha. El error aparece debajo, solo cuando ocurre.
 - **Importe con moneda.** Flete, seguro y otros incrementables llevan su lista de moneda (USD, EUR, CAD, JPY, MXN). Vacía, dice "Moneda". Si la moneda no es MXN ni la de la factura, aparece un campo para su tipo de cambio. La app no supone ningún tipo de cambio.
