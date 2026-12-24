@@ -1,17 +1,18 @@
 // Ventana principal: barra lateral, barra superior, páginas, avisos y diálogo.
 import { Tema, Foco, Linea, Nota } from "controles.slint";
 import { Icono, Boton, Marca, Divisor } from "piezas.slint";
-import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado } from "estado.slint";
+import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
 import { Tarifa, Cuotas, Referencias, Favoritas } from "paginas/consulta.slint";
 import { Datos, Ajustes } from "paginas/sistema.slint";
 import { Seguridad } from "paginas/seguridad.slint";
+import { Diferencias, Partidas } from "paginas/diferencias.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado }
+export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -246,14 +247,15 @@ export component Ventana inherits Window {
             Rectangle {
                 vertical-stretch: 1;
                 clip: true;
-                if Nav.pagina == 0: Inicio { }
-                if Nav.pagina == 1: Operaciones { }
-                if Nav.pagina == 2: Calculo { }
-                if Nav.pagina == 3: Tarifa { }
-                if Nav.pagina == 4: Cuotas { }
-                if Nav.pagina == 5: Referencias { }
-                if Nav.pagina == 6: Favoritas { }
-                if Nav.pagina == 7: Datos { }
+                if !Tablero.ver-dif && Nav.pagina == 0: Inicio { }
+                if !Tablero.ver-dif && Nav.pagina == 1: Operaciones { }
+                if !Tablero.ver-dif && Nav.pagina == 2: Calculo { }
+                if !Tablero.ver-dif && Nav.pagina == 3: Tarifa { }
+                if !Tablero.ver-dif && Nav.pagina == 4: Cuotas { }
+                if !Tablero.ver-dif && Nav.pagina == 5: Referencias { }
+                if !Tablero.ver-dif && Nav.pagina == 6: Favoritas { }
+                if !Tablero.ver-dif && Nav.pagina == 7: Datos { }
+                if Tablero.ver-dif: Diferencias { cerrar => { Tablero.ver-dif = false; atajos.focus(); } }
             }
 
             // Barra de estado
@@ -331,6 +333,8 @@ export component Ventana inherits Window {
         running: Aviso.texto != "";
         triggered => { Aviso.texto = ""; }
     }
+
+    if Op.ver-partidas: Partidas { cerrar => { Op.ver-partidas = false; atajos.focus(); } }
 
     if Aviso.abierto: Dialogo { }
 }

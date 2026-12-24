@@ -23,6 +23,26 @@ export struct FilaOp {
     estado: int,
     // Elegida para comparar.
     marcada: bool,
+    // Cambios en la bitácora.
+    cambios: int,
+}
+
+// Una fila de las diferencias. Con `seccion`, abre un grupo.
+export struct LineaDif {
+    seccion: string,
+    concepto: string,
+    antes: string,
+    despues: string,
+    nota: string,
+    cambio: bool,
+    // 1 sube, -1 baja, 0 ninguno.
+    signo: int,
+}
+
+// Una línea de la factura leída.
+export struct Partida {
+    descripcion: string,
+    detalle: string,
 }
 
 // Un permiso, aviso o NOM de una fracción.
@@ -35,6 +55,7 @@ export struct ValorComparado {
     texto: string,
     // Contra la primera operación.
     diferencia: string,
+    signo: int,
     falta: bool,
 }
 
@@ -245,6 +266,22 @@ export global Op {
     callback guardar();
     callback exportar();
     callback marcar-favorita();
+
+    // Bitácora de la operación en pantalla.
+    in property <int> cambios;
+    callback ver-cambios();
+    // Simulación: lo que se cambie se compara contra la base.
+    in property <bool> simulando;
+    in property <string> sim-resumen;
+    callback simular();
+    callback ver-simulacion();
+    callback salir-simulacion();
+    // Factura
+    in property <string> aviso-factura;
+    in property <[Partida]> partidas;
+    in-out property <bool> ver-partidas;
+    callback leer-factura();
+    callback usar-partida(int);
 }
 
 // Listas y cifras del tablero.
@@ -302,6 +339,23 @@ export global Tablero {
     in property <[FilaComparada]> comparacion;
     callback marcar-comparar(int);
     callback comparar();
+
+    // Diferencias: las usan las rectificaciones, la bitácora y la simulación.
+    in-out property <bool> ver-dif;
+    in-out property <bool> dif-todo;
+    in property <[LineaDif]> dif-lineas;
+    in property <string> dif-titulo;
+    in property <string> dif-antes;
+    in property <string> dif-despues;
+    in property <string> dif-resumen;
+    in property <string> dif-total;
+    in property <int> dif-signo;
+    // En la bitácora, el cambio que se ve y cuántos hay. Con 0 no es la bitácora.
+    in property <int> dif-paso;
+    in property <int> dif-pasos;
+    callback dif-filtrar();
+    callback dif-mover(int);
+    callback historial(int);
 
     // Tarifa
     in property <[Fila]> tarifa;

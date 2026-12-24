@@ -2,9 +2,13 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
-## Sin publicar
+## [1.3.0] - 2026-12-24
 
 ### Nuevo
+- Comparar dos operaciones muestra una tabla de antes y después, que dice en palabras y con color qué sube, qué baja y qué cambió. Sirve para preparar una rectificación.
+- Historial de cambios de cada operación, dentro del archivo cifrado.
+- **Simular**: prueba otro tratado, tipo de cambio o Incoterm sin tocar la operación guardada.
+- **Factura**: toma cantidad, unidad, precio y moneda de una línea de un CFDI, un Excel (.xlsx) o un CSV.
 - La cantidad lleva la unidad de la factura. Al elegir la fracción aparece la de la tarifa, y puedes cambiarla. Si no hay equivalencia exacta, la app pide la cantidad para la tarifa.
 - Una «i» junto a los campos explica qué va en cada uno. Con teclado, F1.
 - Incoterms y aduanas: dos vistas con detalle. El Incoterm y la aduana se usan en la operación con un botón.
@@ -15,7 +19,7 @@ Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z`
 - La liquidación, las tablas y los archivos exportados dicen que los importes están en pesos (MXN). El tipo de cambio dice MXN por la moneda de la factura.
 - El domicilio del importador se captura por partes. Lo que ya tenías queda completo en la calle: repártelo en los campos nuevos.
 - El CSV de operaciones agrega dos columnas al final: Unidad y Moneda de los importes.
-- La versión 1.2.0 no lee la unidad de la factura. Si guardas con esta versión, no regreses a la anterior.
+- La versión 1.2.0 no lee la unidad de la factura y borra el historial de cambios al guardar. Si guardas con esta versión, no regreses a la anterior.
 
 ## [1.2.0] - 2026-12-23
 

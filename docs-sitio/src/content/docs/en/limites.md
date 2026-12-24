@@ -16,6 +16,8 @@ No customs broker has validated the calculation. Use the result as a reference a
 - It does not apply the border region VAT incentive.
 - It does not calculate anti-dumping duties that are not a percentage of the value.
 - It does not look up the exchange rate. You enter it.
+- It compares two operations for a correction, but it does not calculate adjustments or surcharges, and it does not produce the R1 pedimento.
+- From an invoice it takes one line per operation. It does not read PDF. It does not choose the tariff item.
 - It prepares a [draft pedimento](/documentacion/en/pedimento/), for definitive imports with one line item only. It does not validate, sign or submit it.
 
 ## Still to be validated

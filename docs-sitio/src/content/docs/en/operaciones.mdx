@@ -31,9 +31,33 @@ If you close the app or switch operations with unsaved changes, the app asks bef
 1. Check two or three operations. With the keyboard, use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>C</kbd>.
 2. Select **Comparar** (Compare).
 
+With **two** operations, the app shows a before and after table. At the top it says whether the total goes up or down, and by how much. Each value that changed takes one row, with the columns **Dato** (value), **Antes** (before), **Después** (after) and **Qué pasó** (what happened). Rows come in two groups: what you type and what is calculated. "Antes" is the operation created first. The **Antes** column has a purple background and the **Después** column a blue one. What goes up is green and what goes down is red, always with the word. **Ver todo** (Show all) also shows what did not change. <kbd>Esc</kbd> goes back.
+
+With **three**, each operation takes a column and under each amount you see the difference from the first one:
+
 <Captura pagina="comparar" alt="Three operations compared line by line" />
 
-Each operation takes a column. Under each amount you see the difference from the first one. If a line is missing a value, it shows "Falta" and no difference is calculated. <kbd>Esc</kbd> returns to the list.
+If a line is missing a value, it shows "Falta" and no difference is calculated.
+
+## Prepare a correction
+
+1. Duplicate the operation of the original pedimento.
+2. Correct the data in the copy and save it.
+3. Check both operations and select **Comparar** (Compare).
+
+The app compares what you entered, the pedimento fields and the tax breakdown. It does not calculate inflation adjustments or surcharges, and it does not produce the R1 pedimento.
+
+## Saved changes
+
+Every time you save an operation with changes, the previous version is kept in its history, inside the encrypted file. The clock button, in the list or in the open operation, shows each change with its date. Move with <kbd>←</kbd> <kbd>→</kbd>. Deleting the operation deletes its history.
+
+## Simulate changes
+
+1. Open or enter an operation and select **Simular** (Simulate).
+2. Change the trade agreement, exchange rate, Incoterm or any other value.
+3. Select **Ver diferencias** (Show differences) to compare with the base.
+
+**Salir** (Exit) restores the operation. **Guardar** (Save) creates a new operation and leaves the original as it was. You cannot export during a simulation.
 
 ## Home
 

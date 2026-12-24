@@ -23,7 +23,9 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 - **Cuotas compensatorias**, Incoterms, aduanas y fracciones favoritas.
 - **Tasas preferenciales** del T-MEC, el TLCUEM y el TIPAT, con su efecto en el DTA.
 - **Permisos, avisos y NOM** de la Secretaría de Economía por fracción.
-- **Operaciones** guardadas, con filtros, comparación, respaldo y exportación a CSV.
+- **Operaciones** guardadas, con filtros, respaldo, exportación a CSV e historial de cambios.
+- **Comparación** de antes y después para preparar una rectificación, y **simulación** de cambios sin tocar lo guardado.
+- **Lectura de facturas** CFDI, Excel y CSV, línea por línea.
 - **Liquidación imprimible** en HTML.
 - **Borrador del pedimento** en PDF y CSV, con los campos del Anexo 22, y borrador del archivo M3 sin firma. No tiene validez ante la aduana.
 - Tema claro y oscuro, cinco colores, tres tamaños de texto y uso completo con teclado.

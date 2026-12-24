@@ -1,5 +1,5 @@
 //! Catálogos incluidos en el programa y búsqueda de fracciones.
-use crate::Fila;
+use crate::{Fila, unidades};
 use crate::calculo::{Bien, CuotaPais, Igi, Mercancia, Preferencia, Trato};
 use rust_decimal::Decimal;
 use serde::{Deserialize, de::DeserializeOwned};
@@ -433,6 +433,15 @@ impl Catalogo {
     }
 
     /// Posición de una fracción guardada por su clave.
+    /// En qué unidad está la cantidad de una operación guardada, en plural.
+    pub fn unidad_de(&self, c: &crate::almacen::Captura) -> &'static str {
+        if !c.unidad.is_empty() {
+            return unidades::plural(&c.unidad);
+        }
+        let i = self.posicion(&c.fraccion, &c.nico);
+        i.and_then(|i| unidades::clave(&self.registros[i].fila.unidad)).map_or("", unidades::plural)
+    }
+
     pub fn posicion(&self, fraccion: &str, nico: &str) -> Option<usize> {
         self.registros
             .iter()

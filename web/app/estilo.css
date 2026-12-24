@@ -209,6 +209,8 @@ details p, .fila p { padding: 0 10px 12px 42px; font-size: 0.875rem; line-height
 .pasos li::before { content: counter(paso); display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--linea); border-radius: 10px; color: var(--texto); font-size: 0.875rem; }
 
 .pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.pestanas.de-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.explica { max-width: 68ch; min-height: 2lh; margin: 0 auto 24px; text-align: center; text-wrap: pretty; }
 .pestanas button { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--linea); border-radius: 16px; font-weight: 500; color: var(--texto-2); transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms var(--curva); }
 .pestanas button span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--linea); border-radius: 12px; }
 .pestanas button:hover { color: var(--texto); border-color: var(--control); }
@@ -317,7 +319,9 @@ footer { border-top: 1px solid var(--linea); }
   .muelle button { flex: 1; min-width: 0; padding-inline: 4px; font-size: 0.75rem; }
   .pantalla { padding: 8px; border-radius: 18px; }
   .liquidacion, .pareja, .plano, .rejilla, .pestanas { grid-template-columns: minmax(0, 1fr); }
-  .rejilla { gap: 32px; } .pestanas { gap: 8px; }
+  .rejilla { gap: 32px; } .pestanas, .pestanas.de-4 { gap: 8px; }
+  .pestanas.de-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .explica { min-height: 5lh; text-align: start; }
   .pestanas button { padding: 10px 14px; }
   .dice { padding: 16px 22px 24px; } .linea, .rastro { padding: 24px 22px; } .rastro { font-size: 0.8125rem; }
   .archivos li { padding: 16px; }

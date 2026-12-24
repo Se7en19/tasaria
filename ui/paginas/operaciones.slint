@@ -116,7 +116,7 @@ component Listado inherits Rectangle {
                     Encabezado { text: "Fecha"; width: 84px * Tema.letra; }
                     if !root.compacto: Encabezado { text: "En aduana, MXN"; width: 130px * Tema.letra; horizontal-alignment: right; }
                     Encabezado { text: "Total, MXN"; width: 120px * Tema.letra; horizontal-alignment: right; }
-                    Rectangle { width: 68px * Tema.letra; }
+                    Rectangle { width: 102px * Tema.letra; }
                 }
                 Divisor { }
                 Tabla {
@@ -133,6 +133,7 @@ component Listado inherits Rectangle {
                         if (root.sel >= 0 && root.sel < Tablero.operaciones.length) {
                             if (e.text == Key.Delete) { Tablero.borrar(Tablero.operaciones[root.sel].id); return accept; }
                             if (e.text == "d") { Tablero.duplicar(Tablero.operaciones[root.sel].id); return accept; }
+                            if (e.text == "h" && Tablero.operaciones[root.sel].cambios > 0) { Tablero.historial(Tablero.operaciones[root.sel].id); return accept; }
                             if (e.text == "c") { Tablero.marcar-comparar(Tablero.operaciones[root.sel].id); return accept; }
                         }
                         reject
@@ -168,7 +169,16 @@ component Listado inherits Rectangle {
                                 VerticalLayout {
                                     alignment: center;
                                     HorizontalLayout {
-                                        width: 68px * Tema.letra;
+                                        width: 102px * Tema.letra;
+                                        alignment: end;
+                                        if fila.cambios > 0: Boton {
+                                            tipo: 2;
+                                            tabulable: false;
+                                            con-icono: true;
+                                            icono: @image-url("../iconos/history.svg");
+                                            nombre: "Ver cambios de " + fila.nombre;
+                                            pulsado => { Tablero.historial(fila.id); }
+                                        }
                                         Boton {
                                             tipo: 2;
                                             tabulable: false;
@@ -268,7 +278,7 @@ component Comparacion inherits FocusScope {
                                                 font-weight: fila.suma || valor.falta ? 500 : 400;
                                                 horizontal-alignment: right;
                                             }
-                                            if valor.diferencia != "": Celda { text: valor.diferencia; color: Tema.tenue; font-size: 12px * Tema.letra; horizontal-alignment: right; }
+                                            if valor.diferencia != "": Celda { text: valor.diferencia; color: valor.signo > 0 ? Tema.sube : valor.signo < 0 ? Tema.baja : Tema.tenue; font-size: 12px * Tema.letra; horizontal-alignment: right; }
                                         }
                                     }
                                 }

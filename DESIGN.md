@@ -199,6 +199,17 @@ Superficies, líneas y textos son los grises neutros de la página (`web/app/ton
 
 **Temas de color.** Ajustes ofrece Menta, que es el inicial, y Olivo, Petróleo, Ciruela y Grafito. Un tema cambia solo el acento, en claro y en oscuro. Fondos, textos, avisos y errores son iguales en todos. El archivo del usuario guarda la posición: no cambies el orden. Los valores están en `Tema`, en `ui/controles.slint`. Todo texto conserva un contraste de 4.5 a 1 o más sobre cada fondo: mídelo si cambias un valor.
 
+**Colores de las diferencias.** Solo en la comparación, iguales en todos los temas y tomados de la paleta de la app:
+
+| Uso | Claro | Oscuro | De dónde sale |
+|---|---|---|---|
+| Sube | `#0F6B50` | `#8EDCC0` | Menta |
+| Baja | `#B0123F` | `#FF7B93` | Frambuesa |
+| Antes, título y fondo | `#6D3585` sobre `#F5EFF8` | `#D3AEE6` sobre `#1C1521` | Ciruela |
+| Después, título y fondo | `#0D6172` sobre `#EAF4F6` | `#86CBDB` sobre `#101D21` | Petróleo |
+
+Verde y frambuesa dicen la dirección, no si es bueno o malo, y siempre van junto a la palabra «Sube» o «Baja» o al signo. Los valores de las celdas van en grises.
+
 No hay más colores. El color nunca es la única señal. El tema oscuro usa el grupo `dark` y sigue el tema del sistema.
 
 ## Typography
@@ -258,7 +269,8 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Resultado de fracción.** Bajo la descripción, en 12px y `text-muted`, los niveles superiores de la ley, del más cercano a la partida.
 - **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Cinco secciones a la izquierda (Apariencia, Valores iniciales, Importador, Archivos y Acerca de), en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
 - **Muestras de color.** Círculos de 20px en una fila, con el nombre del elegido debajo. El elegido lleva un aro separado. Un solo punto de Tab; las flechas cambian el color.
-- **Comparar.** Una columna por operación, de dos a tres. Bajo cada importe, en 12px y `text-muted`, la diferencia contra la primera. Sin verde ni rojo: pagar más o menos no es un error.
+- **Diferencias.** Para quien no sabe leer un `git diff`: una fila por dato, con las columnas **Dato**, **Antes**, **Después** y **Qué pasó**, en palabras («Sube», «Baja», «Cambió», «Se agregó»). Sin signos ni flechas. Arriba, la frase del total: «El total baja $X: de $A a $B». Dos grupos: **Datos capturados** e **Importes calculados**. Colores: ver «Colores de las diferencias». Lo que sube o baja lo dice en las cantidades y los importes; una clave o un número de factura solo «Cambió». Lo que no cambió queda oculto. La usan la comparación de dos operaciones, el historial y la simulación.
+- **Comparar.** Con tres operaciones, una columna por operación. Bajo cada importe, en 12px, la diferencia contra la primera: `sube` si es mayor y `baja` si es menor, con su signo.
 - **Permisos y NOM.** Bajo la mercancía, una línea por regulación con el icono de aviso, y siempre la nota de qué dependencias faltan.
 - **Vista vacía.** Una frase y una acción. Sin ilustraciones.
 - **Estados.** Todo control: normal, puntero encima, presionado, foco, desactivado y error. Toda vista con datos: cargando, vacía, error y llena.
@@ -287,5 +299,6 @@ La página (`web/`) va en escala de grises; solo las capturas y los videos de la
 - La firma de la página son las rayas diagonales de la portada, en pares de una fina y una gruesa como el travesaño de la T. Son el único fondo animado y se quedan quietas con movimiento reducido. El desvanecido solo recorta la orilla de las rayas. En la documentación, los nueve renglones son el índice.
 - La barra lateral de la documentación copia la de la app: grupos en gris y fila elegida en blanco.
 - Los videos van en bucle, sin controles encima. Se detienen al mantenerlos presionados. Un botón discreto abajo a la derecha los pausa: es obligatorio por accesibilidad. El recorrido lleva cuatro botones debajo que saltan a cada parte.
+- Las pantallas de la app van en pestañas con la captura debajo (`web/componentes/Pestanas.jsx`). La sección «Revisa cada cambio» agrega una frase y su vínculo a la documentación. Morado, azul, verde y frambuesa solo aparecen dentro de la captura.
 - Movimiento: entradas de 700 a 1000 ms una sola vez, respuesta al presionar de 160 ms y nada en las páginas de consulta. Con movimiento reducido, los videos no arrancan solos.
 - Las imágenes y los videos salen de la app. Sin fotos de archivo, logotipos de clientes, cifras de uso ni testimonios inventados.

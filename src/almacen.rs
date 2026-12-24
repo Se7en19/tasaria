@@ -85,6 +85,10 @@ pub struct Operacion {
     pub total: Option<rust_decimal::Decimal>,
     pub completa: bool,
     pub falta: String,
+    /// La bitácora: las versiones que esta reemplazó, de la más antigua a la más reciente, sin las suyas.
+    // ponytail: crece con cada cambio guardado; recortar si el archivo llega a pesar varios MB.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub anteriores: Vec<Operacion>,
 }
 
 impl Operacion {
@@ -490,7 +494,17 @@ impl Almacen {
             };
             let id = op.id;
             match lugar {
-                Some(i) => d.operaciones[i] = op,
+                Some(i) => {
+                    let mut vieja = std::mem::replace(&mut d.operaciones[i], op);
+                    let nueva = &mut d.operaciones[i];
+                    nueva.anteriores = std::mem::take(&mut vieja.anteriores);
+                    if (&vieja.captura, vieja.renglones, vieja.total) == (&nueva.captura, nueva.renglones, nueva.total) {
+                        // Sin cambios: la fecha sigue siendo la del último cambio.
+                        nueva.guardada = vieja.guardada;
+                    } else {
+                        nueva.anteriores.push(vieja);
+                    }
+                }
                 None => d.operaciones.push(op),
             }
             id
@@ -580,6 +594,29 @@ pub mod pruebas {
             use std::os::unix::fs::PermissionsExt;
             assert_eq!(fs::metadata(&ruta).unwrap().permissions().mode() & 0o777, 0o600);
         }
+    }
+
+    #[test]
+    fn la_bitacora_guarda_solo_los_cambios() {
+        let c = Carpeta::nueva("bitacora");
+        let ruta = c.0.join("datos.json");
+        let (mut a, _) = abrir(ruta.clone());
+        let mut op = Operacion { guardada: 10, ..Default::default() };
+        op.captura.cantidad = "1".into();
+        let id = a.guardar(op.clone(), None).unwrap();
+        op.guardada = 20;
+        a.guardar(op.clone(), Some(id)).unwrap();
+        assert!(a.datos.operaciones[0].anteriores.is_empty());
+        assert_eq!(a.datos.operaciones[0].guardada, 10);
+        for (cantidad, cuando) in [("2", 30), ("3", 40)] {
+            (op.captura.cantidad, op.guardada) = (cantidad.into(), cuando);
+            a.guardar(op.clone(), Some(id)).unwrap();
+        }
+        let (a, _) = abrir(ruta);
+        let guardada = &a.datos.operaciones[0];
+        let antes: Vec<_> = guardada.anteriores.iter().map(|o| (o.captura.cantidad.as_str(), o.guardada)).collect();
+        assert_eq!((antes, guardada.captura.cantidad.as_str()), (vec![("1", 10), ("2", 30)], "3"));
+        assert!(guardada.anteriores.iter().all(|o| o.anteriores.is_empty() && o.id == id));
     }
 
     #[test]

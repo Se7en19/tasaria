@@ -16,6 +16,8 @@ Ningún agente aduanal ha validado el cálculo. Utiliza el resultado como refere
 - No aplica el estímulo de IVA de la región fronteriza.
 - No calcula cuotas compensatorias que no sean un porcentaje del valor.
 - No consulta el tipo de cambio. Es de captura manual.
+- Compara dos operaciones para una rectificación, pero no calcula actualizaciones ni recargos ni genera el pedimento R1.
+- De una factura toma una línea por operación. No lee PDF. No elige la fracción.
 - Prepara un [borrador del pedimento](/documentacion/pedimento/), solo para importación definitiva con una partida. No lo valida, firma ni transmite.
 
 ## Pendientes de validación

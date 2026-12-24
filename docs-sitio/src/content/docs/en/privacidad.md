@@ -12,7 +12,7 @@ The app does not connect to the internet, does not send your operations and has 
 | Linux | `~/.local/share/tasaria/operaciones.json` |
 | Windows | `%APPDATA%\tasaria\operaciones.json` |
 
-**Ajustes > Archivos** (Settings > Files) shows the exact path and opens the folder. The file holds your operations, favorites and settings. If you fill in the [pedimento](/documentacion/en/pedimento/) or importer details, it also stores the RFC, CURP and addresses you type.
+**Ajustes > Archivos** (Settings > Files) shows the exact path and opens the folder. The file holds your operations, favorites and settings. If you fill in the [pedimento](/documentacion/en/pedimento/) or importer details, it also stores the RFC, CURP and addresses you type. Each operation also keeps its [previous versions](/documentacion/en/operaciones/#saved-changes), which can include that data; they are deleted with the operation. [Invoices](/documentacion/en/factura/) are read on your computer and no copy is kept.
 
 ## Encryption
 

@@ -58,6 +58,14 @@ export global Tema {
     out property <color> aviso-fondo: oscuro ? #2E1B16 : #FCEDE7;
     out property <color> error: oscuro ? #FF7B93 : #B0123F;
     out property <color> error-fondo: oscuro ? #31161D : #FBE9EE;
+    // Solo en las diferencias, iguales en todos los temas. Sube en Menta y baja en frambuesa;
+    // Antes en Ciruela y Después en Petróleo, con fondos apenas teñidos.
+    out property <color> sube: oscuro ? oscuros[0].acento : claros[0].acento;
+    out property <color> baja: error;
+    out property <color> antes: oscuro ? oscuros[3].acento : claros[3].acento;
+    out property <color> antes-fondo: oscuro ? #1C1521 : #F5EFF8;
+    out property <color> despues: oscuro ? oscuros[2].acento : claros[2].acento;
+    out property <color> despues-fondo: oscuro ? #101D21 : #EAF4F6;
 
     // Con "Reducir movimiento" nada se desplaza.
     in-out property <bool> quieto;

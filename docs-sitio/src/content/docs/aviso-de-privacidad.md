@@ -3,7 +3,7 @@ title: Aviso de privacidad
 description: Qué datos trata el sitio de Tasaria, para qué los usa y cómo ejercer tus derechos ARCO.
 ---
 
-Versión 2.1, del 23 de diciembre de 2026.
+Versión 2.2, del 24 de diciembre de 2026.
 
 La app Tasaria **no recaba datos personales**. No tiene cuentas, telemetría, publicidad ni conexión con un servidor propio. Este aviso cubre lo que ocurre cuando visitas el sitio o nos escribes.
 
@@ -17,7 +17,7 @@ Tasaria es un proyecto personal y gratuito, sin oficinas. Este aviso no publica 
 
 ## Lo que se queda en tu equipo
 
-Operaciones, importes, notas, pedimentos, respaldos y datos del importador se guardan en tu equipo. No los recibimos y no podemos verlos.
+Operaciones y sus versiones anteriores, importes, notas, pedimentos, respaldos y datos del importador se guardan en tu equipo. Las facturas que leas se procesan ahí mismo. No los recibimos y no podemos verlos.
 
 Desde la versión 1.1.0, la app cifra el archivo de operaciones y los respaldos. La llave, el código de recuperación y la contraseña tampoco nos llegan, así que no podemos abrir tus archivos ni recuperarlos. Los documentos que exportas no van cifrados. Los límites del cifrado están en los [términos de uso](/documentacion/terminos/#cifrado-y-código-de-recuperación).
 

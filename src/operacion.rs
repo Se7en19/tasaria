@@ -1,7 +1,8 @@
 //! La operación que se está capturando: lectura del formulario, cálculo, guardar y abrir.
 use crate::almacen::{Captura, Operacion};
-use crate::app::{Accion, App};
+use crate::app::{Accion, App, total_entre};
 use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
+use crate::factura;
 use crate::pedimento::{self, Tipo};
 use crate::unidades;
 use crate::{CampoPedimento, Fila, FilaRegla, GrupoPedimento, Linea, Op, Ventana, exportar};
@@ -11,6 +12,8 @@ use std::{
     collections::BTreeMap,
     time::{SystemTime, UNIX_EPOCH},
 };
+
+const SIMULANDO: &str = "Guarda la simulación o sal de ella antes de exportar.";
 
 /// Lee un número del formulario. `positivo` rechaza el cero.
 fn leer(texto: SharedString, positivo: bool) -> (Option<Decimal>, SharedString) {
@@ -242,6 +245,9 @@ impl App {
         op.set_total_importe(l.total.importe.map_or("—".into(), |n| pesos(n).into()));
         op.set_total_nota(l.total.nota.as_str().into());
         *self.liquidacion.borrow_mut() = Some(l);
+        if let Some(s) = &*self.simulacion.borrow() {
+            op.set_sim_resumen(total_entre(&s.foto, &self.foto(Captura::default())).into());
+        }
     }
 
     fn mostrar_fraccion(&self, v: &Ventana, i: Option<usize>) {
@@ -372,8 +378,69 @@ impl App {
         self.fijar_pais(v);
     }
 
+    /// Llena la operación con una línea de la factura. Lo que el archivo no dice se avisa.
+    pub fn poner_partida(&self, v: &Ventana, i: usize) {
+        let op = v.global::<Op>();
+        let factura = self.factura.borrow();
+        let Some(l) = factura.lineas.get(i) else { return };
+        let mut avisos: Vec<String> = Vec::new();
+        op.set_cantidad(l.cantidad.as_str().into());
+        op.set_precio(l.precio.as_str().into());
+        op.set_cantidad_tarifa(SharedString::new());
+        if l.cantidad.is_empty() || l.precio.is_empty() {
+            avisos.push("Falta la cantidad o el precio.".into());
+        }
+        match factura::unidad(&l.unidad) {
+            Some(clave) => self.poner_unidad(&op, clave),
+            None if l.unidad.is_empty() => avisos.push("El archivo no dice la unidad.".into()),
+            None => {
+                op.set_unidad_factura(0);
+                avisos.push(format!("La unidad «{}» no se reconoce: elígela.", l.unidad));
+            }
+        }
+        if l.moneda.is_empty() {
+            avisos.push("El archivo no dice la moneda: revisa la elegida.".into());
+        } else {
+            let moneda = indice(op.get_monedas(), &l.moneda);
+            if moneda != op.get_moneda() {
+                op.set_tipo_cambio(SharedString::new());
+                op.set_moneda(moneda);
+            }
+            if moneda == 0 {
+                avisos.push(format!("La moneda «{}» no está en la lista.", l.moneda));
+            }
+        }
+        let incoterm = indice(op.get_incoterms(), &factura.incoterm);
+        if incoterm > 0 {
+            op.set_incoterm(incoterm);
+        }
+        if l.descuento {
+            avisos.push("La línea trae un descuento que no se restó del precio.".into());
+        }
+        if factura.dudosas > 0 {
+            avisos.push(format!("Filas del archivo sin leer completas: {}.", factura.dudosas));
+        }
+        for (clave, valor) in [("descripcion", &l.descripcion), ("factura", &factura.numero), ("factura_fecha", &factura.fecha)] {
+            let mut escritos = self.pedimento.borrow_mut();
+            if valor.is_empty() {
+                escritos.remove(clave);
+            } else {
+                escritos.insert(clave.into(), valor.clone());
+            }
+        }
+        if op.get_nombre().is_empty() {
+            let nombre = format!("{} {}", factura.numero, l.descripcion);
+            op.set_nombre(nombre.trim().chars().take(40).collect::<String>().into());
+        }
+        op.set_aviso_factura(format!("Datos de la factura: revisa cada uno. {}", avisos.join(" ")).trim().into());
+        drop(factura);
+        self.mostrar_pedimento(v);
+        self.calcular(v);
+        self.ir(v, 2);
+    }
+
     /// Lo que hay escrito en el formulario.
-    fn captura(&self, v: &Ventana) -> Captura {
+    pub fn captura(&self, v: &Ventana) -> Captura {
         let op = v.global::<Op>();
         let fila = self.seleccion.borrow().fraccion.map(|i| &self.catalogo.registros[i].fila);
         let gasto = |importe: SharedString, moneda, tc: SharedString| {
@@ -485,6 +552,9 @@ impl App {
 
     /// Guarda los cinco archivos del pedimento en una carpeta nueva.
     pub fn exportar_pedimento(&self, v: &Ventana) {
+        if self.simulacion.borrow().is_some() {
+            return self.avisar(v, SIMULANDO, true);
+        }
         let captura = self.captura(v);
         let r = {
             let l = self.liquidacion.borrow();
@@ -515,8 +585,11 @@ impl App {
     }
 
     /// Pone una captura en el formulario y calcula. `false` si la fracción ya no está en la tarifa.
-    fn poner(&self, v: &Ventana, c: &Captura) -> bool {
+    pub fn poner(&self, v: &Ventana, c: &Captura) -> bool {
         let op = v.global::<Op>();
+        self.simulacion.take();
+        op.set_simulando(false);
+        op.set_aviso_factura(SharedString::new());
         let fraccion = self.catalogo.posicion(&c.fraccion, &c.nico);
         op.set_nombre(c.nombre.as_str().into());
         op.set_consulta(c.fraccion.as_str().into());
@@ -590,6 +663,7 @@ impl App {
         self.poner(v, &c);
         *self.base.borrow_mut() = c;
         self.editando.set(None);
+        self.mostrar_cambios(v);
     }
 
     pub fn nueva(&self, v: &Ventana) {
@@ -611,6 +685,7 @@ impl App {
         *self.base.borrow_mut() = if copia { Captura::default() } else { c.clone() };
         self.editando.set((!copia).then_some(id));
         v.global::<Op>().set_guardada(!copia);
+        self.mostrar_cambios(v);
         self.ir(v, 2);
         let total = self.liquidacion.borrow().as_ref().and_then(|l| l.total.importe);
         if !esta {
@@ -618,6 +693,21 @@ impl App {
         } else if total != guardada.total {
             self.avisar(v, "El total cambió desde que guardaste esta operación. Revísalo.", true);
         }
+    }
+
+    /// La captura con lo que hay calculado en pantalla, como se guarda.
+    pub fn foto(&self, captura: Captura) -> Operacion {
+        let (renglones, total, completa, falta) = match &*self.liquidacion.borrow() {
+            Some(l) => (
+                l.renglones.each_ref().map(|r| r.importe),
+                l.total.importe,
+                l.total.titulo == "Total",
+                l.total.nota.clone(),
+            ),
+            None => Default::default(),
+        };
+        let guardada = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        Operacion { id: 0, guardada, captura, renglones, total, completa, falta, anteriores: Vec::new() }
     }
 
     pub fn guardar(&self, v: &Ventana) {
@@ -633,29 +723,21 @@ impl App {
                 (f, p) => format!("{f}, {p}"),
             };
         }
-        let (renglones, total, completa, falta) = match &*self.liquidacion.borrow() {
-            Some(l) => (
-                l.renglones.each_ref().map(|r| r.importe),
-                l.total.importe,
-                l.total.titulo == "Total",
-                l.total.nota.clone(),
-            ),
-            None => Default::default(),
-        };
-        let guardada = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        let nueva = Operacion {
-            id: 0,
-            guardada,
-            captura: captura.clone(),
-            renglones,
-            total,
-            completa,
-            falta,
-        };
-        let r = self.almacen.borrow_mut().guardar(nueva, self.editando.get());
+        // Lo simulado se guarda aparte: la operación de la que partió no cambia.
+        let mut editando = self.editando.get();
+        if let Some(s) = &*self.simulacion.borrow() {
+            editando = None;
+            if captura.nombre == s.base.nombre || captura.nombre == s.foto.captura.nombre {
+                captura.nombre += " (simulación)";
+            }
+        }
+        let nueva = self.foto(captura.clone());
+        let r = self.almacen.borrow_mut().guardar(nueva, editando);
         match r {
             Ok(id) => {
                 self.editando.set(Some(id));
+                self.simulacion.take();
+                op.set_simulando(false);
                 op.set_nombre(captura.nombre.as_str().into());
                 op.set_guardada(true);
                 *self.base.borrow_mut() = captura;
@@ -668,6 +750,9 @@ impl App {
 
     /// Guarda la liquidación como página para imprimir.
     pub fn exportar_liquidacion(&self, v: &Ventana) {
+        if self.simulacion.borrow().is_some() {
+            return self.avisar(v, SIMULANDO, true);
+        }
         let c = self.captura(v);
         let r = {
             let l = self.liquidacion.borrow();

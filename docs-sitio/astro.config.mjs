@@ -37,7 +37,7 @@ export default defineConfig({
 			},
 			sidebar: [
 				{ label: 'Empezar', translations: { en: 'Get started' }, items: [{ slug: 'index', label: 'Inicio', translations: { en: 'Home' } }, 'instalar', 'primera-operacion'] },
-				{ label: 'Guías de uso', translations: { en: 'Guides' }, items: ['resolver-faltantes', 'monedas', 'incoterms', 'tarifa', 'operaciones', 'exportar', 'pedimento', 'ajustes', 'atajos', 'problemas'] },
+				{ label: 'Guías de uso', translations: { en: 'Guides' }, items: ['resolver-faltantes', 'monedas', 'incoterms', 'factura', 'tarifa', 'operaciones', 'exportar', 'pedimento', 'ajustes', 'atajos', 'problemas'] },
 				{ label: 'Referencia', translations: { en: 'Reference' }, items: ['calculo', 'glosario', 'datos', 'privacidad', 'limites', 'desarrollo'] },
 				{ label: 'Legal', translations: { en: 'Legal' }, items: ['terminos', 'aviso-de-privacidad'] },
 			],

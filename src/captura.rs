@@ -132,6 +132,64 @@ impl Estudio {
     }
 }
 
+/// Rectificación, bitácora, simulación y factura, sobre operaciones de ejemplo que luego se borran.
+fn cambios(e: &mut Estudio, carpeta: &str, sufijo: &str) {
+    e.v.global::<Op>().invoke_nueva();
+    captura_regresion(&e.v, || ());
+    e.v.global::<Op>().set_nombre("Tubería, original".into());
+    e.v.global::<Op>().invoke_guardar();
+    let id = e.v.global::<Tablero>().get_recientes().row_data(0).unwrap().id;
+    e.v.global::<Op>().set_cantidad("900".into());
+    e.v.global::<Op>().set_precio("29.00".into());
+    e.v.global::<Op>().invoke_calcular();
+    e.v.global::<Op>().invoke_guardar();
+    e.guarda(carpeta, &format!("con-bitacora-{sufijo}"));
+    e.v.global::<Op>().invoke_ver_cambios();
+    e.guarda(carpeta, &format!("bitacora-{sufijo}"));
+    e.v.global::<Tablero>().set_ver_dif(false);
+    e.v.global::<Op>().invoke_simular();
+    e.v.global::<Op>().set_cantidad("1500".into());
+    e.v.global::<Op>().invoke_calcular();
+    e.guarda(carpeta, &format!("simulacion-{sufijo}"));
+    e.v.global::<Op>().invoke_salir_simulacion();
+    e.v.global::<Op>().set_partidas(slint::ModelRc::new(slint::VecModel::from(vec![
+        crate::Partida { descripcion: "Tubo de acero sin costura".into(), detalle: "1000 KGM × 28.5 USD".into() },
+        crate::Partida { descripcion: "Brida de acero para tubo".into(), detalle: "200 H87 × 4.75 USD".into() },
+        crate::Partida { descripcion: "Codo de acero, 90 grados".into(), detalle: "150 H87 × 3.2 USD".into() },
+        crate::Partida { descripcion: "Válvula de bola".into(), detalle: "40 H87 × 18.75 USD".into() },
+        crate::Partida { descripcion: "Servicio de empaque".into(), detalle: "5 E48 × 10 USD".into() },
+    ])));
+    e.v.global::<Op>().set_aviso_factura("Datos de la factura: revisa cada uno. La unidad «E48» no se reconoce: elígela.".into());
+    e.v.global::<Op>().set_ver_partidas(true);
+    e.guarda(carpeta, &format!("partidas-{sufijo}"));
+    e.v.global::<Op>().set_ver_partidas(false);
+    e.guarda(carpeta, &format!("factura-{sufijo}"));
+    // Una copia corregida contra la original.
+    e.v.global::<Tablero>().invoke_duplicar(id);
+    e.v.global::<Op>().set_nombre("Tubería, corregida".into());
+    e.v.global::<Op>().set_cantidad("1100".into());
+    e.v.global::<Op>().set_precio("28.00".into());
+    e.v.global::<Op>().invoke_calcular();
+    e.v.global::<Op>().invoke_guardar();
+    let copia = e.v.global::<Tablero>().get_operaciones().iter().map(|o| o.id).max().unwrap();
+    assert_ne!(copia, id);
+    for x in [id, copia] {
+        e.v.global::<Tablero>().invoke_marcar_comparar(x);
+    }
+    e.v.global::<Nav>().invoke_ir(1);
+    e.v.global::<Tablero>().invoke_comparar();
+    assert!(e.v.global::<Tablero>().get_ver_dif());
+    e.guarda(carpeta, &format!("rectificacion-{sufijo}"));
+    e.v.global::<Tablero>().set_ver_dif(false);
+    for x in [id, copia] {
+        e.v.global::<Tablero>().invoke_borrar(x);
+        e.v.global::<Aviso>().invoke_confirmar();
+    }
+    // La borrada sigue en pantalla: "Nueva" pregunta antes de descartarla.
+    e.v.global::<Op>().invoke_nueva();
+    e.v.global::<Aviso>().invoke_confirmar();
+}
+
 #[test]
 fn captura() {
     let Ok(carpeta) = std::env::var("TASARIA_CAPTURA") else {
@@ -216,6 +274,7 @@ fn captura() {
             e.guarda(&carpeta, &format!("color{color}-{sufijo}"));
         }
         e.v.global::<Tema>().set_paleta(0);
+        cambios(&mut e, &carpeta, sufijo);
     }
     for (ancho, alto, sufijo) in [(1280, 800, "oscuro"), (900, 600, "angosta")] {
         e.medir(real(ancho), real(alto));
@@ -249,6 +308,8 @@ fn captura() {
     e.v.global::<Op>().set_ver_pedimento(false);
     // El texto más grande, en la ventana mínima y en la normal.
     e.v.global::<Tema>().set_talla(2);
+    e.medir(real(1125), real(600));
+    cambios(&mut e, &carpeta, "mayor-angosta");
     for (ancho, alto, sufijo) in [(1125, 600, "mayor-angosta"), (1280, 800, "mayor")] {
         e.medir(real(ancho), real(alto));
         for (i, pagina) in paginas.iter().enumerate() {
@@ -401,10 +462,10 @@ fn video() {
     c.graba(75);
     c.clic(1190.0, 142.0);
     // Nombre y guardar.
-    c.clic(620.0, 78.0);
+    c.clic(450.0, 78.0);
     c.teclea("Tubería, diciembre");
     c.clic(1205.0, 78.0);
-    c.graba(40);
+    c.graba(34);
     // Operaciones y filtro.
     c.clic(30.0, 139.0);
     c.graba(40);
@@ -451,7 +512,7 @@ fn video() {
     c.clic(1065.0, 457.0);
     c.teclea("27056.03");
     c.graba(20);
-    c.clic(1000.0, 502.0);
+    c.clic(1000.0, 523.0);
     c.graba(25);
     for _ in 0..2 {
         pulsa(&c.e.v, Key::Tab);
@@ -459,8 +520,9 @@ fn video() {
     }
     c.teclea("0");
     c.graba(20);
-    c.mover(1000.0, 690.0);
+    c.mover(1000.0, 703.0);
     c.graba(70);
+    assert_eq!(c.e.v.global::<Op>().get_total_titulo(), "Total", "el dato faltante no se completó");
     c.marca("fin de faltante");
 
     // Pedimento: captura con datos inventados, archivos y aviso.
@@ -469,7 +531,7 @@ fn video() {
     c.e.esperar(20);
     c.marca("pedimento");
     c.graba(30);
-    c.clic(870.0, 78.0);
+    c.clic(764.0, 78.0);
     c.graba(20);
     c.clic(311.0, 209.0);
     c.visible = false;

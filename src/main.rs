@@ -7,7 +7,9 @@ mod calculo;
 #[cfg(test)]
 mod captura;
 mod catalogo;
+mod diferencias;
 mod exportar;
+mod factura;
 mod m3;
 mod operacion;
 mod pdf;
@@ -65,6 +67,16 @@ pub mod pruebas {
         v.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Control.into() });
         pulsa(v, tecla);
         v.window().dispatch_event(WindowEvent::KeyReleased { text: Key::Control.into() });
+    }
+
+    /// Las filas de las diferencias de un concepto: antes, después y qué pasó.
+    fn lineas(v: &Ventana, concepto: &str) -> Vec<(String, String, String)> {
+        let lineas = v.global::<Tablero>().get_dif_lineas();
+        lineas.iter().filter(|l| l.concepto == concepto).map(|l| (l.antes.into(), l.despues.into(), l.nota.into())).collect()
+    }
+
+    fn fila(antes: &str, despues: &str, nota: &str) -> Vec<(String, String, String)> {
+        vec![(antes.into(), despues.into(), nota.into())]
     }
 
     fn linea(v: &Ventana, i: usize) -> String {
@@ -577,16 +589,40 @@ pub mod pruebas {
         t.invoke_marcar_comparar(copia);
         v.global::<Nav>().invoke_ir(1);
         t.invoke_comparar();
-        assert!(t.get_comparando());
-        let fila = |concepto: &str| {
-            let f = t.get_comparacion().iter().find(|f| f.concepto == concepto).unwrap();
-            f.valores.iter().map(|v| (v.texto.to_string(), v.diferencia.to_string(), v.falta)).collect::<Vec<_>>()
-        };
-        assert_eq!(fila("Cuota compensatoria"), [("Falta".into(), "".into(), true), ("$10.00".into(), "".into(), false)]);
-        assert_eq!(fila("PRV y CNT")[1].1, "Igual");
-        assert!(fila("Total")[1].1.starts_with('+'));
+        assert!(t.get_ver_dif() && !t.get_comparando(), "dos se ven como diferencias");
+        // La marcada primero no importa: la anterior es la que se creó primero.
+        assert_eq!(lineas(&v, "Cantidad"), fila("1000 kilos", "2000 kilos", "Sube 1000 kilos"));
+        assert_eq!(lineas(&v, "Cuota compensatoria"), fila("Falta", "$10.00", "Se agregó"));
+        assert!(lineas(&v, "PRV y CNT").is_empty(), "lo que no cambió no se ve");
+        assert!(lineas(&v, "Total")[0].2.starts_with("Sube $"));
+        assert!(t.get_dif_total().starts_with("El total sube $"), "{}", t.get_dif_total());
+        assert_eq!(t.get_dif_signo(), 1);
+        assert!(t.get_dif_total().contains("de $301,293.00 a $"), "{}", t.get_dif_total());
+        let secciones: Vec<String> = t.get_dif_lineas().iter().filter(|l| !l.seccion.is_empty()).map(|l| l.seccion.into()).collect();
+        assert_eq!(secciones, ["Datos capturados", "Importes calculados"]);
+        t.set_dif_todo(true);
+        t.invoke_dif_filtrar();
+        assert_eq!(lineas(&v, "PRV y CNT"), fila("$696.00", "$696.00", "Igual"));
+        pulsa(&v, Key::Escape);
+        assert!(!t.get_ver_dif());
+
+        // Con tres, la tabla por columnas.
+        t.invoke_duplicar(id);
+        op.invoke_guardar();
+        let tercera = t.get_operaciones().iter().map(|o| o.id).max().unwrap();
+        t.invoke_marcar_comparar(tercera);
+        v.global::<Nav>().invoke_ir(1);
+        t.invoke_comparar();
+        assert!(t.get_comparando() && !t.get_ver_dif());
+        let total = t.get_comparacion().iter().find(|f| f.concepto == "Total").unwrap();
+        assert!(total.valores.iter().any(|v| v.diferencia.starts_with('+')));
         pulsa(&v, Key::Escape);
         assert!(!t.get_comparando());
+        t.invoke_borrar(tercera);
+        aviso.invoke_confirmar();
+        // La borrada seguía en pantalla: abrir otra pregunta antes.
+        t.invoke_abrir(copia);
+        aviso.invoke_confirmar();
 
         t.invoke_respaldar();
         assert!(!aviso.get_es_error(), "{}", aviso.get_texto());
@@ -618,6 +654,109 @@ pub mod pruebas {
         aviso.invoke_confirmar();
         assert_eq!(t.get_todas(), "2");
         assert!(c.0.join("Antes de restaurar.json").exists());
+    }
+
+    #[test]
+    fn bitacora_y_simulacion() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("bitacora-ui");
+        let v = ventana(&c);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+        control(&v, 'n');
+        captura_regresion(&v, || ());
+        control(&v, 's');
+        assert_eq!(op.get_cambios(), 0);
+        let cambiar = |cantidad: &str| {
+            op.set_cantidad(cantidad.into());
+            op.invoke_calcular();
+        };
+
+        // Guardar otra cosa deja la versión anterior en la bitácora.
+        cambiar("900");
+        control(&v, 's');
+        cambiar("800");
+        control(&v, 's');
+        assert_eq!((op.get_cambios(), t.get_operaciones().row_count()), (2, 1));
+        op.invoke_ver_cambios();
+        assert!(t.get_ver_dif());
+        assert_eq!((t.get_dif_paso(), t.get_dif_pasos()), (2, 2));
+        assert_eq!(lineas(&v, "Cantidad"), fila("900 kilos", "800 kilos", "Baja 100 kilos"));
+        pulsa(&v, Key::LeftArrow);
+        assert_eq!((t.get_dif_paso(), lineas(&v, "Cantidad")[0].0.as_str()), (1, "1000 kilos"));
+        pulsa(&v, Key::LeftArrow);
+        assert_eq!(t.get_dif_paso(), 1);
+        pulsa(&v, Key::Escape);
+        assert!(!t.get_ver_dif());
+
+        // Simular no toca lo guardado, ni deja exportar.
+        let total = op.get_total_importe();
+        op.invoke_simular();
+        cambiar("2000");
+        assert!(op.get_simulando() && op.get_sim_resumen().starts_with("El total sube"), "{}", op.get_sim_resumen());
+        op.invoke_exportar();
+        assert!(v.global::<Aviso>().get_es_error());
+        op.invoke_ver_simulacion();
+        assert_eq!(lineas(&v, "Cantidad")[0].1, "2000 kilos");
+        assert_eq!(t.get_dif_pasos(), 0);
+        pulsa(&v, Key::Escape);
+        op.invoke_salir_simulacion();
+        assert_eq!((op.get_cantidad(), op.get_total_importe(), op.get_guardada()), ("800".into(), total.clone(), true));
+        assert!(!op.get_simulando() && !v.global::<Aviso>().get_abierto());
+        control(&v, 'n');
+        assert!(!v.global::<Aviso>().get_abierto(), "salir deja la operación sin cambios");
+        t.invoke_abrir(1);
+
+        // Guardar durante la simulación crea otra; la base sigue igual.
+        op.invoke_simular();
+        cambiar("2000");
+        control(&v, 's');
+        assert_eq!((t.get_operaciones().row_count(), op.get_simulando()), (2, false));
+        assert!(op.get_nombre().ends_with(" (simulación)"));
+        let original = t.get_operaciones().iter().find(|o| o.id == 1).unwrap();
+        assert_eq!((original.total, original.cambios), (total, 2));
+        // Abrir otra operación termina la simulación.
+        op.invoke_simular();
+        t.invoke_abrir(1);
+        assert!(!op.get_simulando());
+    }
+
+    #[test]
+    fn factura_llena_la_operacion() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("factura-ui");
+        let v = Ventana::new().unwrap();
+        let app = app::conectar(&v, Catalogo::cargar(), abrir(c.0.join("datos.json")), c.0.clone());
+        v.show().unwrap();
+        let (op, t, aviso) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Aviso>());
+        let ruta = c.0.join("factura.xml");
+        std::fs::write(&ruta, factura::pruebas::CFDI).unwrap();
+
+        control(&v, 'n');
+        app.cargar_factura(&v, &ruta);
+        assert!(op.get_ver_partidas());
+        assert_eq!(op.get_partidas().row_count(), 2);
+        // Con teclado, como lo haría la persona.
+        pulsa(&v, Key::Return);
+        assert!(!op.get_ver_partidas());
+        assert_eq!((op.get_cantidad(), op.get_precio(), op.get_moneda()), ("1000".into(), "28.5".into(), 1));
+        assert_eq!(op.get_incoterms().row_data(op.get_incoterm() as usize).unwrap(), "FOB");
+        assert_eq!((op.get_consulta(), op.get_pais()), ("".into(), "".into()), "no se adivinan");
+        assert!(op.get_aviso_factura().starts_with("Datos de la factura"));
+        control(&v, 's');
+        assert_eq!(t.get_todas(), "1");
+
+        // La otra línea no pisa la guardada. La unidad desconocida y el descuento se avisan.
+        app.cargar_factura(&v, &ruta);
+        op.invoke_usar_partida(1);
+        assert_eq!((op.get_cantidad(), op.get_unidad_factura(), op.get_guardada()), ("5".into(), 0, false));
+        let avisos = op.get_aviso_factura();
+        assert!(avisos.contains("«E48»") && avisos.contains("descuento"), "{avisos}");
+        control(&v, 's');
+        assert_eq!(t.get_todas(), "2");
+        assert!(op.get_aviso_factura().contains("Datos"));
+
+        app.cargar_factura(&v, &c.0.join("no-existe.xml"));
+        assert!(aviso.get_es_error() && !op.get_ver_partidas());
     }
 
     #[test]

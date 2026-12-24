@@ -11,17 +11,23 @@ trap 'rm -rf "$tmp"' EXIT
 bucle() {
     fin=$(awk "BEGIN { print $3 - $2 + $5 }")
     corte=$(awk "BEGIN { print $fin - 1.2 }")
-    ffmpeg -loglevel error -y -ss "$2" -to "$3" -i "$tmp/todo.mp4" -filter_complex \
+    ffmpeg -loglevel error -y -ss "$2" -to "$3" -i "$tmp/$tema.mp4" -filter_complex \
         "[0:v]crop=$4,tpad=stop_mode=clone:stop_duration=$5,fps=30,settb=1/30,split[a][b];[a]trim=0.6:$fin,setpts=PTS-STARTPTS[x];[b]trim=0:0.6,setpts=PTS-STARTPTS[y];[x][y]xfade=duration=0.6:offset=$corte" \
         -an -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -movflags +faststart "landing/video/$1$sufijo.mp4"
     ffmpeg -loglevel error -y -i "landing/video/$1$sufijo.mp4" -frames:v 1 -c:v libwebp -quality 90 "landing/video/$1$sufijo.webp"
 }
 
+# Los dos temas se graban a la vez.
+# Las marcas que imprime (faltante, pedimento, generar) son los segundos de sus recortes.
+cargo test --release --no-run
+TASARIA_TEMA=oscuro TASARIA_VIDEO="$tmp/oscuro.mp4" cargo test --release captura::video -- --nocapture &
+oscuro=$!
+TASARIA_TEMA=claro TASARIA_VIDEO="$tmp/claro.mp4" cargo test --release captura::video -- --nocapture
+wait "$oscuro"
+
 for tema in oscuro claro; do
 sufijo=""
 [ "$tema" = claro ] && sufijo="-claro"
-# Las marcas que imprime (faltante, pedimento, generar) son los segundos de sus recortes.
-TASARIA_TEMA="$tema" TASARIA_VIDEO="$tmp/todo.mp4" cargo test --release captura::video -- --nocapture
 bucle recorrido 0 39 "3840:2400:0:0,scale=2196:1372:flags=lanczos" 0
 bucle liquidacion 8.6 18.6 "1224:1944:2544:336,scale=836:1328:flags=lanczos" 0
 bucle tarifa 32.4 35.6 "2848:1780:0:0,scale=1424:890:flags=lanczos" 1.6
@@ -42,7 +48,7 @@ done
 
 # Primera hoja del borrador que generó el recorrido. El PDF de la app siempre es blanco, para imprimirlo.
 # La versión oscura es solo para la página: se invierte, y el aviso cambia antes para quedar en coral.
-python3 -I - "$tmp/todo.mp4.pdf" "$tmp/oscura.pdf" <<'PY'
+python3 -I - "$tmp/claro.mp4.pdf" "$tmp/oscura.pdf" <<'PY'
 import sys
 pdf = open(sys.argv[1], "rb").read()
 aviso = b"0.66 0.22 0.06 rg"
@@ -56,6 +62,6 @@ hoja() {
         ffmpeg -loglevel error -y -i "$tmp/hoja.png" -vf "$3" -c:v libwebp -quality 92 "landing/capturas/${ancho#*:}.webp"
     done
 }
-hoja claro todo.mp4.pdf null
+hoja claro claro.mp4.pdf null
 c='242-224*val/255'
 hoja oscuro oscura.pdf "format=gbrp,lutrgb=r=$c:g=$c:b=$c"

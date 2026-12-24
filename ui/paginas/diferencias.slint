@@ -1,0 +1,233 @@
+// Diferencias entre dos versiones, en una tabla de antes y después, y las líneas de una factura por elegir.
+import { ScrollView, ListView } from "std-widgets.slint";
+import { Tema } from "../controles.slint";
+import { Boton, Titulo, Caja, Divisor, Vacio } from "../piezas.slint";
+import { Tablero, Op, LineaDif } from "../estado.slint";
+
+// Una celda de Antes o de Después: su fondo dice de qué columna es.
+component Celda inherits Rectangle {
+    in property <string> texto;
+    in property <string> pie;
+    in property <color> letra;
+    in property <int> peso: 400;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
+    VerticalLayout {
+        padding: 8px;
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        spacing: 2px;
+        Text { text: root.texto; min-width: 0px; color: root.letra; font-weight: root.peso; wrap: word-wrap; }
+        // De dónde sale la columna.
+        if root.pie != "": Text { text: root.pie; min-width: 0px; color: Tema.tenue; font-size: 12px * Tema.letra; overflow: elide; }
+    }
+}
+
+// Las cuatro columnas, iguales en el encabezado y en las filas.
+component Columnas inherits HorizontalLayout {
+    in property <string> dato;
+    in property <string> antes;
+    in property <string> despues;
+    in property <string> nota;
+    in property <string> pie-antes;
+    in property <string> pie-despues;
+    in property <color> color-dato: Tema.texto-2;
+    in property <color> color-antes: Tema.texto-2;
+    in property <color> color-despues: Tema.texto;
+    in property <color> color-nota: Tema.texto;
+    in property <int> peso-antes: 400;
+    in property <int> peso: 500;
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 4px;
+    Text { text: root.dato; width: 210px * Tema.letra; color: root.color-dato; wrap: word-wrap; vertical-alignment: center; }
+    Celda { texto: root.antes; pie: root.pie-antes; letra: root.color-antes; peso: root.peso-antes; background: Tema.antes-fondo; }
+    Celda { texto: root.despues; pie: root.pie-despues; letra: root.color-despues; peso: root.peso; background: Tema.despues-fondo; }
+    Text { text: root.nota; width: 170px * Tema.letra; color: root.color-nota; font-weight: root.peso; horizontal-alignment: right; wrap: word-wrap; vertical-alignment: center; }
+}
+
+component Renglon inherits VerticalLayout {
+    in property <LineaDif> dato;
+    if dato.seccion != "": Rectangle {
+        background: Tema.seleccion;
+        height: 28px * Tema.letra;
+        Text { x: 16px; text: dato.seccion; color: Tema.texto; font-size: 12px * Tema.letra; font-weight: 600; vertical-alignment: center; height: parent.height; }
+    }
+    Rectangle {
+        accessible-role: text;
+        accessible-label: dato.concepto + ": antes " + dato.antes + ", después " + dato.despues + ". " + dato.nota;
+        Columnas {
+            dato: dato.concepto;
+            antes: dato.antes;
+            despues: dato.despues;
+            nota: dato.nota;
+            color-antes: dato.antes == "Falta" ? Tema.aviso : dato.cambio ? Tema.texto-2 : Tema.tenue;
+            color-despues: dato.despues == "Falta" ? Tema.aviso : dato.cambio ? Tema.texto : Tema.tenue;
+            // El color acompaña a la palabra, nunca la reemplaza.
+            color-nota: dato.signo > 0 ? Tema.sube : dato.signo < 0 ? Tema.baja : dato.cambio ? Tema.texto : Tema.tenue;
+            peso: dato.cambio ? 500 : 400;
+        }
+    }
+    Divisor { }
+}
+
+export component Diferencias inherits FocusScope {
+    callback cerrar();
+    focus-on-tab-navigation: false;
+    function desplazar(d: length) {
+        lista.content-y = max(min(0px, lista.content-y + d), min(0px, lista.visible-height - lista.content-height));
+    }
+    capture-key-pressed(e) => {
+        if (e.text == Key.Escape) { root.cerrar(); return accept; }
+        if (e.text == Key.UpArrow) { root.desplazar(40px); return accept; }
+        if (e.text == Key.DownArrow) { root.desplazar(-40px); return accept; }
+        if (e.text == Key.PageUp) { root.desplazar(lista.visible-height); return accept; }
+        if (e.text == Key.PageDown) { root.desplazar(-lista.visible-height); return accept; }
+        if (e.text == Key.LeftArrow && Tablero.dif-pasos > 1) { Tablero.dif-mover(-1); return accept; }
+        if (e.text == Key.RightArrow && Tablero.dif-pasos > 1) { Tablero.dif-mover(1); return accept; }
+        reject
+    }
+    VerticalLayout {
+        width: root.width;
+        height: root.height;
+        padding: 24px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        HorizontalLayout {
+            height: 48px * Tema.letra;
+            spacing: 8px;
+            Titulo { texto: Tablero.dif-titulo; }
+            if Tablero.dif-paso > 1: VerticalLayout {
+                alignment: center;
+                Boton { texto: "Anterior"; pulsado => { Tablero.dif-mover(-1); } }
+            }
+            if Tablero.dif-paso > 0 && Tablero.dif-paso < Tablero.dif-pasos: VerticalLayout {
+                alignment: center;
+                Boton { texto: "Siguiente"; pulsado => { Tablero.dif-mover(1); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: Tablero.dif-todo ? "Solo cambios" : "Ver todo";
+                    pulsado => { Tablero.dif-todo = !Tablero.dif-todo; Tablero.dif-filtrar(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: "Volver";
+                    init => { self.enfocar(); }
+                    pulsado => { root.cerrar(); }
+                }
+            }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            // Primero la respuesta: cuánto cambia lo que se paga.
+            Text {
+                text: Tablero.dif-total;
+                color: Tablero.dif-signo > 0 ? Tema.sube : Tablero.dif-signo < 0 ? Tema.baja : Tema.texto;
+                font-size: 17px * Tema.letra;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text { text: Tablero.dif-resumen; color: Tema.texto-2; wrap: word-wrap; }
+        }
+        Caja {
+            vertical-stretch: 1;
+            VerticalLayout {
+                Columnas {
+                    dato: "Dato";
+                    antes: "Antes";
+                    despues: "Después";
+                    nota: "Qué pasó";
+                    pie-antes: Tablero.dif-antes;
+                    pie-despues: Tablero.dif-despues;
+                    color-dato: Tema.texto;
+                    color-antes: Tema.antes;
+                    color-despues: Tema.despues;
+                    peso-antes: 600;
+                    peso: 600;
+                }
+                Divisor { }
+                lista := ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        for linea in Tablero.dif-lineas: Renglon { dato: linea; }
+                        if Tablero.dif-lineas.length == 0: Vacio { texto: "No hay datos que cambien"; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Las líneas de la factura. Se elige una: cada operación lleva una partida.
+export component Partidas inherits Rectangle {
+    callback cerrar();
+    property <int> sel: 0;
+    background: #00000073;
+    TouchArea { }
+    Rectangle {
+        width: min(640px * Tema.letra, root.width - 48px);
+        height: min(520px, root.height - 48px);
+        border-radius: 16px;
+        background: Tema.superficie;
+        border-width: 1px;
+        border-color: Tema.linea;
+        clip: true;
+        teclas := FocusScope {
+            width: parent.width;
+            height: parent.height;
+            init => { self.focus(); }
+            key-pressed(e) => {
+                if (e.text == Key.Escape) { root.cerrar(); }
+                if (e.text == Key.DownArrow) { root.sel = min(root.sel + 1, Op.partidas.length - 1); }
+                if (e.text == Key.UpArrow) { root.sel = max(root.sel - 1, 0); }
+                if (e.text == Key.Return) { Op.usar-partida(root.sel); }
+                accept
+            }
+            VerticalLayout {
+                VerticalLayout {
+                    padding: 24px;
+                    padding-bottom: 12px;
+                    spacing: 4px;
+                    Text { text: "Elige una línea de la factura"; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 600; }
+                    Text { text: "Cada operación lleva una sola mercancía."; color: Tema.tenue; font-size: 12px * Tema.letra; }
+                }
+                Divisor { }
+                ListView {
+                    property <int> objetivo: root.sel;
+                    changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                    for partida[i] in Op.partidas: Rectangle {
+                        height: 52px * Tema.letra;
+                        background: i == root.sel ? Tema.seleccion : Tema.superficie;
+                        accessible-role: list-item;
+                        accessible-label: partida.descripcion + " " + partida.detalle;
+                        accessible-action-default => { Op.usar-partida(i); }
+                        TouchArea { mouse-cursor: pointer; clicked => { Op.usar-partida(i); } }
+                        VerticalLayout {
+                            padding-left: 24px;
+                            padding-right: 24px;
+                            alignment: center;
+                            Text { text: partida.descripcion; color: Tema.texto; overflow: elide; }
+                            Text { text: partida.detalle; color: Tema.tenue; font-size: 12px * Tema.letra; overflow: elide; }
+                        }
+                    }
+                }
+                Divisor { }
+                HorizontalLayout {
+                    padding: 12px;
+                    padding-left: 24px;
+                    spacing: 8px;
+                    Text { text: "Flechas para mover, Enter para usar, Esc para cerrar"; color: Tema.tenue; font-size: 12px * Tema.letra; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                    Boton { texto: "Cancelar"; tabulable: false; pulsado => { root.cerrar(); } }
+                }
+            }
+        }
+    }
+}

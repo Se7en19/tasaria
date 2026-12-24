@@ -12,7 +12,7 @@ La aplicación no se conecta a internet, no envía tus operaciones y no incluye 
 | Linux | `~/.local/share/tasaria/operaciones.json` |
 | Windows | `%APPDATA%\tasaria\operaciones.json` |
 
-**Ajustes > Archivos** muestra la ruta exacta y abre la carpeta. El archivo contiene tus operaciones, tus favoritas y tus ajustes. Si llenas el [pedimento](/documentacion/pedimento/) o los datos del importador, también guarda el RFC, la CURP y los domicilios que escribas.
+**Ajustes > Archivos** muestra la ruta exacta y abre la carpeta. El archivo contiene tus operaciones, tus favoritas y tus ajustes. Si llenas el [pedimento](/documentacion/pedimento/) o los datos del importador, también guarda el RFC, la CURP y los domicilios que escribas. Cada operación conserva además sus [versiones anteriores](/documentacion/operaciones/#cambios-guardados), que pueden incluir esos datos; se borran con la operación. Las [facturas](/documentacion/factura/) se leen en tu equipo y no se guarda una copia.
 
 ## Cifrado
 

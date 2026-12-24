@@ -1,10 +1,12 @@
 //! Une la interfaz con los datos: navegación, avisos, diálogo y listas del tablero.
 use crate::almacen::{Almacen, Captura, Datos, Falla, Iniciales, Operacion};
 use crate::calculo::{Liquidacion, pesos};
+use crate::diferencias::{self, Cambio, diferencia, importe};
+use crate::factura::{self, Factura};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
 use crate::{
-    Aviso, Barra, Fila, FilaAduana, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Seguro, Tablero, Tema, ValorComparado, Ventana,
-    exportar, pedimento, seguridad::modo, unidades,
+    Aviso, Barra, Fila, FilaAduana, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, LineaDif, Nav, Op, Partida, Seguro, Tablero, Tema, ValorComparado,
+    Ventana, exportar, pedimento, seguridad::modo,
 };
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -44,10 +46,20 @@ pub enum Accion {
     Abrir(i32),
     Duplicar(i32),
     Borrar(i32),
+    /// Poner en la operación una línea de la factura leída.
+    Partida(usize),
     BorrarTodo,
     Restaurar,
     Empezar,
     Salir,
+}
+
+/// La operación fijada como base mientras se prueban cambios.
+pub struct Simulacion {
+    pub foto: Operacion,
+    /// Lo que se estaba editando, para volver a ello al salir.
+    pub editando: Option<i32>,
+    pub base: Captura,
 }
 
 pub struct App {
@@ -72,6 +84,12 @@ pub struct App {
     pub codigo: RefCell<zeroize::Zeroizing<String>>,
     /// La ventana para guardar el PDF del código está abierta.
     pub guardando: Cell<bool>,
+    pub simulacion: RefCell<Option<Simulacion>>,
+    /// La factura leída, mientras se elige una línea.
+    pub factura: RefCell<Factura>,
+    /// Las diferencias en pantalla, y la operación cuya bitácora se ve.
+    diferencias: RefCell<Vec<Cambio>>,
+    bitacora: Cell<i32>,
     /// Operaciones por comparar, en el orden en que se marcaron.
     marcadas: RefCell<Vec<i32>>,
     tarifa: Rc<VecModel<Fila>>,
@@ -95,6 +113,36 @@ fn barras(datos: Vec<(String, Decimal, String)>) -> ModelRc<Barra> {
         valor: valor.into(),
         proporcion: n.checked_div(mayor).and_then(|p| p.to_f32()).unwrap_or(0.0),
     }))
+}
+
+/// Segundos desde 1970 a fecha y hora de este equipo.
+fn fecha_hora(segundos: u64) -> String {
+    let utc = i64::try_from(segundos).ok().and_then(|s| chrono::DateTime::from_timestamp(s, 0));
+    utc.map_or_else(String::new, |d| d.with_timezone(&chrono::Local).format("%d/%m/%Y %H:%M").to_string())
+}
+
+/// 1 si sube, -1 si baja: para el color. Lee "+$1", "−$1", "Sube $1" y "Baja $1".
+fn signo(texto: &str) -> i32 {
+    match texto.chars().next() {
+        Some('+' | 'S') if !texto.starts_with("Se ") => 1,
+        Some('−' | 'B') => -1,
+        _ => 0,
+    }
+}
+
+/// Qué pasó con el total, en una frase.
+pub fn total_entre(antes: &Operacion, despues: &Operacion) -> String {
+    let texto = |o: &Operacion| Some(importe(o, o.total)).filter(|t| !t.is_empty()).unwrap_or("sin total".into());
+    let (a, d) = (texto(antes), texto(despues));
+    if a == d {
+        return format!("El total no cambia: {a}");
+    }
+    let dif = diferencia(antes.total, despues.total);
+    match (dif.strip_prefix('+'), dif.strip_prefix('−')) {
+        (Some(x), _) => format!("El total sube {x}: de {a} a {d}"),
+        (_, Some(x)) => format!("El total baja {x}: de {a} a {d}"),
+        _ => format!("Total antes: {a}. Total ahora: {d}"),
+    }
 }
 
 /// dd/mm/aaaa como número que se puede ordenar. Lo ilegible va al final.
@@ -135,6 +183,13 @@ impl App {
             Accion::Abrir(id) => self.abrir(v, id, false),
             Accion::Duplicar(id) => self.abrir(v, id, true),
             Accion::Borrar(id) => self.borrar(v, id),
+            Accion::Partida(i) => {
+                // Una operación guardada no se pisa con la factura: se empieza otra.
+                if self.editando.get().is_some() && self.simulacion.borrow().is_none() {
+                    self.nueva(v);
+                }
+                self.poner_partida(v, i);
+            }
             Accion::BorrarTodo => self.borrar_todo(v),
             Accion::Restaurar => self.restaurar(v),
             Accion::Empezar => self.empezar_de_nuevo(v),
@@ -150,6 +205,7 @@ impl App {
         if pagina != 8 {
             v.global::<Tablero>().set_comparando(false);
         }
+        v.global::<Tablero>().set_ver_dif(false);
         let op = v.global::<Op>();
         op.set_abierto_fraccion(false);
         op.set_abierto_pais(false);
@@ -186,6 +242,9 @@ impl App {
         if self.editando.take().is_some() {
             *self.base.borrow_mut() = Captura::default();
             v.global::<Op>().set_guardada(false);
+            if let Some(s) = self.simulacion.borrow_mut().as_mut() {
+                (s.editando, s.base) = (None, Captura::default());
+            }
         }
     }
 
@@ -335,6 +394,11 @@ impl App {
         if ops.len() < 2 {
             return self.avisar(v, "Marca 2 o 3 operaciones para compararlas", false);
         }
+        // Dos se ven como diferencias: la creada primero es la anterior, como un pedimento y su rectificación.
+        if let [a, b] = &ops[..] {
+            let (a, b) = if a.id < b.id { (a, b) } else { (b, a) };
+            return self.ver_diferencias(v, "Rectificación", (a, &a.captura.nombre), (b, &b.captura.nombre));
+        }
         let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}").trim_end().to_string() };
         let fila_texto = |concepto: &str, dato: &dyn Fn(&Captura) -> String| FilaComparada {
             concepto: concepto.into(),
@@ -349,7 +413,7 @@ impl App {
             fila_texto("País de origen", &|c| c.pais.clone()),
             fila_texto("Fecha", &|c| c.fecha.clone()),
             fila_texto("Trato preferencial", &|c| exportar::nombre_tratado(&c.tratado).to_string()),
-            fila_texto("Cantidad", &|c| junto(&c.cantidad, self.unidad_de(c))),
+            fila_texto("Cantidad", &|c| junto(&c.cantidad, self.catalogo.unidad_de(c))),
             fila_texto("Precio unitario", &|c| junto(&c.precio, &c.moneda)),
             fila_texto("Tipo de cambio", &|c| junto(&c.tipo_cambio, &format!("MXN/{}", c.moneda))),
             fila_texto("Incoterm", &|c| c.incoterm.clone()),
@@ -376,6 +440,7 @@ impl App {
                             None if o.total.is_some() => "Falta".into(),
                             None => "—".into(),
                         },
+                        signo: signo(&diferencia),
                         diferencia: diferencia.into(),
                         falta: n.is_none() && o.total.is_some(),
                     }
@@ -391,6 +456,145 @@ impl App {
         t.set_comparadas(modelo(ops.iter().map(|o| self.fila_op(o))));
         t.set_comparacion(modelo(filas));
         t.set_comparando(true);
+    }
+
+    fn ver_diferencias(&self, v: &Ventana, titulo: &str, (antes, nombre_antes): (&Operacion, &str), (despues, nombre_despues): (&Operacion, &str)) {
+        let t = v.global::<Tablero>();
+        let filas = diferencias::comparar(&self.catalogo, antes, despues);
+        t.set_dif_titulo(titulo.into());
+        t.set_dif_antes(nombre_antes.into());
+        t.set_dif_despues(nombre_despues.into());
+        let cuantos = |calculado: bool| filas.iter().filter(|f| f.cambio && f.calculado == calculado).count();
+        let uno = |n: usize, uno: &str, varios: &str| if n == 1 { format!("1 {uno}") } else { format!("{n} {varios}") };
+        let (datos, importes) = (cuantos(false), cuantos(true));
+        t.set_dif_resumen(
+            match datos + importes {
+                0 => "No hay cambios".into(),
+                _ => format!("Diferencias: {} y {}", uno(datos, "dato capturado", "datos capturados"), uno(importes, "importe", "importes")),
+            }
+            .into(),
+        );
+        t.set_dif_total(total_entre(antes, despues).into());
+        t.set_dif_signo(signo(&diferencia(antes.total, despues.total)));
+        t.set_dif_paso(0);
+        t.set_dif_pasos(0);
+        *self.diferencias.borrow_mut() = filas;
+        self.filtrar_diferencias(v);
+        t.set_ver_dif(true);
+    }
+
+    fn filtrar_diferencias(&self, v: &Ventana) {
+        let t = v.global::<Tablero>();
+        let todo = t.get_dif_todo();
+        let mut lineas: Vec<LineaDif> = Vec::new();
+        let mut grupo = None;
+        for f in self.diferencias.borrow().iter().filter(|f| todo || f.cambio) {
+            let seccion = if grupo == Some(f.calculado) {
+                ""
+            } else if f.calculado {
+                "Importes calculados"
+            } else {
+                "Datos capturados"
+            };
+            grupo = Some(f.calculado);
+            lineas.push(LineaDif {
+                seccion: seccion.into(),
+                concepto: f.concepto.as_str().into(),
+                antes: f.antes.as_str().into(),
+                despues: f.despues.as_str().into(),
+                nota: f.nota.as_str().into(),
+                cambio: f.cambio,
+                signo: signo(&f.nota),
+            });
+        }
+        t.set_dif_lineas(modelo(lineas));
+    }
+
+    /// Abre la bitácora de una operación guardada en su último cambio.
+    fn historial(&self, v: &Ventana, id: i32) {
+        let Some(o) = self.operacion(id).filter(|o| !o.anteriores.is_empty()) else {
+            return self.avisar(v, "Esta operación no tiene cambios guardados", false);
+        };
+        self.bitacora.set(id);
+        self.mostrar_cambio(v, &o, o.anteriores.len());
+    }
+
+    /// El cambio número `paso`, desde 1: lo que había antes de él y lo que dejó.
+    fn mostrar_cambio(&self, v: &Ventana, o: &Operacion, paso: usize) {
+        let n = o.anteriores.len();
+        let paso = paso.clamp(1, n);
+        let (a, b) = (&o.anteriores[paso - 1], o.anteriores.get(paso).unwrap_or(o));
+        let nombre = |o: &Operacion| format!("Guardada el {}", fecha_hora(o.guardada));
+        self.ver_diferencias(v, "Cambios guardados", (a, &nombre(a)), (b, &nombre(b)));
+        let t = v.global::<Tablero>();
+        t.set_dif_resumen(format!("Cambio {paso} de {n}. {}", t.get_dif_resumen()).into());
+        t.set_dif_paso(paso as i32);
+        t.set_dif_pasos(n as i32);
+    }
+
+    fn mover_cambio(&self, v: &Ventana, pasos: i32) {
+        let paso = v.global::<Tablero>().get_dif_paso() + pasos;
+        if let Some(o) = self.operacion(self.bitacora.get()).filter(|o| !o.anteriores.is_empty()) {
+            self.mostrar_cambio(v, &o, paso.max(1) as usize);
+        }
+    }
+
+    /// Cuántos cambios tiene la operación en pantalla.
+    pub fn mostrar_cambios(&self, v: &Ventana) {
+        let n = self.editando.get().and_then(|id| self.operacion(id)).map_or(0, |o| o.anteriores.len());
+        v.global::<Op>().set_cambios(n as i32);
+    }
+
+    fn simular(&self, v: &Ventana) {
+        if self.liquidacion.borrow().as_ref().is_none_or(|l| l.renglones[2].importe.is_none()) {
+            return self.avisar(v, "Captura la cantidad, el precio y el tipo de cambio antes de simular", false);
+        }
+        let foto = self.foto(self.captura(v));
+        let base = self.base.borrow().clone();
+        v.global::<Op>().set_sim_resumen(total_entre(&foto, &foto).into());
+        *self.simulacion.borrow_mut() = Some(Simulacion { foto, editando: self.editando.get(), base });
+        v.global::<Op>().set_simulando(true);
+    }
+
+    fn ver_simulacion(&self, v: &Ventana) {
+        let Some(base) = self.simulacion.borrow().as_ref().map(|s| s.foto.clone()) else { return };
+        let ahora = self.foto(self.captura(v));
+        self.ver_diferencias(v, "Simulación", (&base, "Como estaba"), (&ahora, "Con tus cambios"));
+    }
+
+    fn salir_simulacion(&self, v: &Ventana) {
+        let Some(s) = self.simulacion.take() else { return };
+        self.poner(v, &s.foto.captura);
+        self.editando.set(s.editando);
+        *self.base.borrow_mut() = s.base;
+        v.global::<Op>().set_guardada(s.editando.is_some());
+        self.mostrar_cambios(v);
+    }
+
+    pub fn cargar_factura(&self, v: &Ventana, ruta: &Path) {
+        let factura = match factura::leer(ruta) {
+            Ok(f) => f,
+            Err(e) => return self.avisar(v, &e, true),
+        };
+        let op = v.global::<Op>();
+        let o = |t: &str, si_no: &str| if t.is_empty() { si_no.to_string() } else { t.to_string() };
+        op.set_partidas(modelo(factura.lineas.iter().map(|l| Partida {
+            descripcion: o(&l.descripcion, "Sin descripción").into(),
+            detalle: format!("{} {} × {} {}", o(&l.cantidad, "sin cantidad"), l.unidad, o(&l.precio, "sin precio"), l.moneda).into(),
+        })));
+        *self.factura.borrow_mut() = factura;
+        op.set_ver_partidas(true);
+    }
+
+    fn usar_partida(&self, v: &Ventana, i: i32) {
+        v.global::<Op>().set_ver_partidas(false);
+        v.invoke_enfocar();
+        let accion = Accion::Partida(i.max(0) as usize);
+        if self.editando.get().is_some() && self.simulacion.borrow().is_none() {
+            self.con_permiso(v, accion);
+        } else {
+            self.hacer(v, accion);
+        }
     }
 
     pub fn es_favorita(&self, fraccion: &str, nico: &str) -> bool {
@@ -429,8 +633,10 @@ impl App {
     /// Cifras y listas que dependen de lo guardado.
     pub fn refrescar(&self, v: &Ventana) {
         let t = v.global::<Tablero>();
-        // La comparación es una foto: con otras operaciones ya no vale.
+        // Las comparaciones son una foto: con otras operaciones ya no valen.
         t.set_comparando(false);
+        t.set_ver_dif(false);
+        self.mostrar_cambios(v);
         let almacen = self.almacen.borrow();
         let ops = &almacen.datos.operaciones;
 
@@ -499,15 +705,6 @@ impl App {
         self.filtrar(v);
     }
 
-    /// En qué unidad está la cantidad de una operación guardada, en plural.
-    fn unidad_de(&self, c: &Captura) -> &'static str {
-        if !c.unidad.is_empty() {
-            return unidades::plural(&c.unidad);
-        }
-        let i = self.catalogo.posicion(&c.fraccion, &c.nico);
-        i.and_then(|i| unidades::clave(&self.catalogo.registros[i].fila.unidad)).map_or("", unidades::plural)
-    }
-
     fn fila_op(&self, o: &Operacion) -> FilaOp {
         let c = &o.captura;
         let descripcion = self
@@ -527,6 +724,7 @@ impl App {
             total: o.total.map_or("—".into(), |n| pesos(n).into()),
             estado: o.estado(),
             marcada: self.marcadas.borrow().contains(&o.id),
+            cambios: o.anteriores.len() as i32,
         }
     }
 
@@ -672,7 +870,7 @@ impl App {
             if almacen.datos.operaciones.is_empty() {
                 return self.avisar(v, "Aún no hay operaciones que exportar", false);
             }
-            exportar::csv(&almacen.datos.operaciones, |o| self.unidad_de(&o.captura))
+            exportar::csv(&almacen.datos.operaciones, |o| self.catalogo.unidad_de(&o.captura))
         };
         self.avisar_exportado(v, exportar::escribir(&self.carpeta(), "Operaciones de Tasaria", "csv", &texto));
     }
@@ -787,6 +985,10 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         respaldo_cerrado: RefCell::default(),
         codigo: RefCell::default(),
         guardando: Cell::default(),
+        simulacion: RefCell::default(),
+        factura: RefCell::default(),
+        diferencias: RefCell::default(),
+        bitacora: Cell::default(),
         marcadas: RefCell::default(),
         tarifa: Rc::default(),
     });
@@ -817,6 +1019,29 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Op, on_exportar, |app, v| app.exportar_liquidacion(&v));
     al!(Op, on_exportar_pedimento, |app, v| app.exportar_pedimento(&v));
     al!(Op, on_editar_pedimento, |app, v, grupo, i, texto, indice| app.editar_pedimento(&v, (grupo, i), &texto, indice));
+    al!(Op, on_ver_cambios, |app, v| {
+        if let Some(id) = app.editando.get() {
+            app.historial(&v, id)
+        }
+    });
+    al!(Op, on_simular, |app, v| app.simular(&v));
+    al!(Op, on_ver_simulacion, |app, v| app.ver_simulacion(&v));
+    al!(Op, on_salir_simulacion, |app, v| app.salir_simulacion(&v));
+    al!(Op, on_usar_partida, |app, v, i| app.usar_partida(&v, i));
+    al!(Op, on_leer_factura, |app, v| {
+        let (app, debil) = (app.clone(), v.as_weak());
+        let _ = slint::spawn_local(async move {
+            let dialogo = rfd::AsyncFileDialog::new()
+                .set_title("Leer una factura")
+                .add_filter("Factura: CFDI, Excel o CSV", &["xml", "xlsx", "csv"]);
+            if let (Some(archivo), Some(v)) = (dialogo.pick_file().await, debil.upgrade()) {
+                app.cargar_factura(&v, archivo.path());
+            }
+        });
+    });
+    al!(Tablero, on_historial, |app, v, id| app.historial(&v, id));
+    al!(Tablero, on_dif_mover, |app, v, pasos| app.mover_cambio(&v, pasos));
+    al!(Tablero, on_dif_filtrar, |app, v| app.filtrar_diferencias(&v));
     al!(Op, on_marcar_favorita, |app, v| {
         let fila = app.seleccion.borrow().fraccion.map(|i| app.catalogo.registros[i].fila.clone()).unwrap_or_default();
         app.marcar(&v, &fila.fraccion, &fila.nico)

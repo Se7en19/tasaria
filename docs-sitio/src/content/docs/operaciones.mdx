@@ -31,9 +31,33 @@ Si cierras la aplicación o cambias de operación con cambios sin guardar, la ap
 1. Marca dos o tres operaciones con su casilla. Con el teclado, usa <kbd>↑</kbd> <kbd>↓</kbd> y <kbd>C</kbd>.
 2. Selecciona **Comparar**.
 
+Con **dos** operaciones, la aplicación muestra una tabla de antes y después. Arriba dice si el total sube o baja, y cuánto. Cada dato que cambió ocupa una fila, con las columnas **Dato**, **Antes**, **Después** y **Qué pasó**. Las filas van en dos grupos: los datos que se capturan y los importes que se calculan. «Antes» es la operación que se creó primero. La columna **Antes** tiene fondo morado y la columna **Después**, azul. Lo que sube va en verde y lo que baja en rojo, siempre con la palabra. **Ver todo** muestra también lo que no cambió. <kbd>Esc</kbd> regresa.
+
+Con **tres**, cada operación ocupa una columna y bajo cada importe aparece la diferencia contra la primera:
+
 <Captura pagina="comparar" alt="Tres operaciones comparadas renglón por renglón" />
 
-Cada operación ocupa una columna. Bajo cada importe aparece la diferencia contra la primera. Si a un renglón le falta un dato, muestra «Falta» y no se calcula la diferencia. <kbd>Esc</kbd> regresa a la lista.
+Si a un renglón le falta un dato, muestra «Falta» y no se calcula la diferencia.
+
+## Preparar una rectificación
+
+1. Duplica la operación del pedimento original.
+2. Corrige los datos en la copia y guárdala.
+3. Marca las dos operaciones y selecciona **Comparar**.
+
+La aplicación compara lo capturado, los datos del pedimento y la liquidación. No calcula actualizaciones ni recargos, y no genera el pedimento R1.
+
+## Cambios guardados
+
+Cada vez que guardas una operación con cambios, la versión anterior se conserva en su historial, dentro del archivo cifrado. El botón del reloj, en la lista o en la operación abierta, muestra cada cambio con su fecha. Muévete con <kbd>←</kbd> <kbd>→</kbd>. Al borrar la operación se borra su historial.
+
+## Simular cambios
+
+1. Abre o captura una operación y selecciona **Simular**.
+2. Cambia el tratado, el tipo de cambio, el Incoterm o cualquier otro dato.
+3. Selecciona **Ver diferencias** para compararlo con la base.
+
+**Salir** restaura la operación. **Guardar** crea una operación nueva y deja la original como estaba. Durante la simulación no se puede exportar.
 
 ## Inicio
 
