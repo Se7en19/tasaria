@@ -3,34 +3,29 @@ import { Palette, ComboBox } from "std-widgets.slint";
 
 // Lo que cambia entre temas de color. Textos, avisos y errores son iguales en todos.
 struct Colores {
-    lienzo: color,
-    lateral: color,
-    seleccion: color,
-    aqui: color,
-    linea: color,
     acento: color,
     acento-encima: color,
     sobre-acento: color,
-    tinta: color,
 }
 
 export global Tema {
-    // Con otro tema, mide el contraste: todo texto pide 4.5 a 1 o más.
-    out property <[string]> nombres: ["Añil", "Bosque", "Petróleo", "Ciruela", "Grafito"];
+    // Con otro color, mide el contraste: todo texto pide 4.5 a 1 o más.
+    // Superficies y texto son los de la página (web/app/tonos.css); el color solo marca acciones y estados.
+    out property <[string]> nombres: ["Menta", "Olivo", "Petróleo", "Ciruela", "Grafito"];
     in-out property <int> paleta;
     property <[Colores]> claros: [
-        { lienzo: #F5F5F4, lateral: #ECECEB, seleccion: #EEF0F6, aqui: #FFFFFF, linea: #E4E4E3, acento: #1E3FA8, acento-encima: #17327F, sobre-acento: #FFFFFF, tinta: #111728 },
-        { lienzo: #F4F5F2, lateral: #EAECE7, seleccion: #EAF2EC, aqui: #FFFFFF, linea: #E1E5DF, acento: #1F6A45, acento-encima: #174F33, sobre-acento: #FFFFFF, tinta: #10231A },
-        { lienzo: #F3F5F5, lateral: #E8ECED, seleccion: #E7F1F3, aqui: #FFFFFF, linea: #DFE4E5, acento: #0D6172, acento-encima: #094A57, sobre-acento: #FFFFFF, tinta: #0D2229 },
-        { lienzo: #F5F4F5, lateral: #ECEAED, seleccion: #F3EDF5, aqui: #FFFFFF, linea: #E5E2E6, acento: #6D3585, acento-encima: #532766, sobre-acento: #FFFFFF, tinta: #211429 },
-        { lienzo: #F5F5F5, lateral: #EBEBEB, seleccion: #EEEEEF, aqui: #FFFFFF, linea: #E3E3E3, acento: #3A3E46, acento-encima: #23262B, sobre-acento: #FFFFFF, tinta: #1A1C20 },
+        { acento: #0F6B50, acento-encima: #0A503B, sobre-acento: #FFFFFF },
+        { acento: #55651A, acento-encima: #3F4B12, sobre-acento: #FFFFFF },
+        { acento: #0D6172, acento-encima: #094A57, sobre-acento: #FFFFFF },
+        { acento: #6D3585, acento-encima: #532766, sobre-acento: #FFFFFF },
+        { acento: #1C1C1C, acento-encima: #383838, sobre-acento: #FFFFFF },
     ];
     property <[Colores]> oscuros: [
-        { lienzo: #0F1012, lateral: #15161A, seleccion: #232838, aqui: #2B3042, linea: #2A2C32, acento: #9DB4FF, acento-encima: #B7C8FF, sobre-acento: #0B1230, tinta: #1C2338 },
-        { lienzo: #0E110F, lateral: #141816, seleccion: #1F2D25, aqui: #25352B, linea: #29302C, acento: #8FD0A9, acento-encima: #AEE0C2, sobre-acento: #08200F, tinta: #17281F },
-        { lienzo: #0E1112, lateral: #14181A, seleccion: #1D2C31, aqui: #213339, linea: #282F32, acento: #86CBDB, acento-encima: #A8DDE9, sobre-acento: #062027, tinta: #152930 },
-        { lienzo: #110F12, lateral: #18151A, seleccion: #2C2433, aqui: #382E41, linea: #302B34, acento: #D3AEE6, acento-encima: #E2C7F0, sobre-acento: #210F2B, tinta: #2A1C33 },
-        { lienzo: #101011, lateral: #171719, seleccion: #26272A, aqui: #2F3034, linea: #2D2E31, acento: #C9CCD3, acento-encima: #E0E2E7, sobre-acento: #17181B, tinta: #24262A },
+        { acento: #8EDCC0, acento-encima: #B0E8D4, sobre-acento: #06231A },
+        { acento: #C5D68A, acento-encima: #D9E6AC, sobre-acento: #1A2006 },
+        { acento: #86CBDB, acento-encima: #A8DDE9, sobre-acento: #062027 },
+        { acento: #D3AEE6, acento-encima: #E2C7F0, sobre-acento: #210F2B },
+        { acento: #F2F2F2, acento-encima: #FFFFFF, sobre-acento: #161616 },
     ];
     property <Colores> c: oscuro ? oscuros[paleta] : claros[paleta];
     // El acento de cada tema, para la muestra de Ajustes.
@@ -42,27 +37,27 @@ export global Tema {
 
     // El fondo de los controles estándar solo es oscuro en el tema oscuro.
     out property <bool> oscuro: Palette.background.red < 128;
-    out property <color> lienzo: c.lienzo;
-    out property <color> lateral: c.lateral;
-    out property <color> encima: oscuro ? #FFFFFF0F : #1117280D;
-    out property <color> superficie: oscuro ? #17181C : #FFFFFF;
-    out property <color> seleccion: c.seleccion;
-    out property <color> texto: oscuro ? #ECEDEF : #14161A;
-    out property <color> texto-2: oscuro ? #B4B7BE : #4B4F57;
-    out property <color> tenue: oscuro ? #989CA5 : #63676F;
-    out property <color> aqui: c.aqui;
-    out property <color> linea: c.linea;
-    out property <color> borde: oscuro ? #747881 : #858890;
+    out property <color> lienzo: oscuro ? #0A0A0A : #F5F5F5;
+    out property <color> lateral: oscuro ? #0E0E0E : #EEEEEE;
+    out property <color> encima: oscuro ? #FFFFFF0F : #0000000D;
+    out property <color> superficie: oscuro ? #121212 : #FFFFFF;
+    out property <color> seleccion: oscuro ? #1C1C1C : #EEEEEE;
+    out property <color> texto: oscuro ? #F2F2F2 : #161616;
+    out property <color> texto-2: oscuro ? #ADADAD : #4F4F4F;
+    out property <color> tenue: oscuro ? #8F8F8F : #646464;
+    out property <color> aqui: oscuro ? #262626 : #FFFFFF;
+    out property <color> linea: oscuro ? #262626 : #DEDEDE;
+    out property <color> borde: oscuro ? #717171 : #888888;
     out property <color> acento: c.acento;
     out property <color> acento-encima: c.acento-encima;
     out property <color> sobre-acento: c.sobre-acento;
-    out property <color> tinta: c.tinta;
-    out property <color> sobre-tinta: oscuro ? #F4F5F8 : #F4F5F8;
-    out property <color> sobre-tinta-tenue: oscuro ? #A9B0C3 : #A9B0C3;
-    out property <color> aviso: oscuro ? #E5B062 : #8A4B00;
-    out property <color> aviso-fondo: oscuro ? #33291A : #FBF1E1;
-    out property <color> error: oscuro ? #F08D82 : #A8261C;
-    out property <color> error-fondo: oscuro ? #3A2220 : #FBEAE8;
+    out property <color> tinta: #232323;
+    out property <color> sobre-tinta: #F5F5F5;
+    out property <color> sobre-tinta-tenue: #BABABA;
+    out property <color> aviso: oscuro ? #FF9E80 : #A8380F;
+    out property <color> aviso-fondo: oscuro ? #2E1B16 : #FCEDE7;
+    out property <color> error: oscuro ? #FF7B93 : #B0123F;
+    out property <color> error-fondo: oscuro ? #31161D : #FBE9EE;
 
     // Con "Reducir movimiento" nada se desplaza.
     in-out property <bool> quieto;

@@ -1,12 +1,12 @@
 ---
 title: Fuentes y fechas
-description: De dónde viene cada catálogo, qué fecha de corte tiene y qué falta revisar.
+description: Origen de cada catálogo, fecha de corte y pendientes de revisión.
 head:
   - tag: title
     content: "Fuentes de la LIGIE y las cuotas compensatorias | Tasaria"
 ---
 
-La pantalla **Datos** muestra esta misma información dentro de la app.
+La pantalla **Datos** muestra esta misma información dentro de la aplicación.
 
 | Catálogo | Registros | Corte | Situación |
 |---|---:|---|---|
@@ -23,16 +23,16 @@ La pantalla **Datos** muestra esta misma información dentro de la app.
 
 ## Tasas preferenciales
 
-Las tasas salen de los decretos y acuerdos publicados en el DOF: T-MEC (05/09/2022), Unión Europea (31/08/2022) y TIPAT (05/09/2022), con sus modificaciones hasta el 22/06/2026. Una fracción creada después de esos decretos no tiene tasa segura y la app dice «Falta».
+Las tasas provienen de los decretos y acuerdos publicados en el DOF: T-MEC (05/09/2022), Unión Europea (31/08/2022) y TIPAT (05/09/2022), con sus modificaciones hasta el 22/06/2026. Una fracción creada después de esos decretos no tiene una tasa confiable y la aplicación muestra «Falta».
 
 ## Permisos y NOM
 
-Salen del Acuerdo de Reglas de la Secretaría de Economía (DOF 09/05/2022) y sus modificaciones hasta el 24/11/2026. Que una fracción no aparezca no significa que no tenga otra regulación.
+Provienen del Acuerdo de Reglas de la Secretaría de Economía (DOF 09/05/2022) y sus modificaciones hasta el 24/11/2026. La ausencia de una fracción no implica que carezca de otras regulaciones.
 
 ## Diferencias conocidas
 
-El listado de la Secretaría de Economía y el detalle de cuotas de la app no coinciden: 22 fracciones están solo en el listado y 10 solo en el detalle. La app pide revisión si la fracción aparece en cualquiera de los dos.
+El listado de la Secretaría de Economía y el detalle de cuotas de la aplicación no coinciden: 22 fracciones están solo en el listado y 10 solo en el detalle. La aplicación solicita revisión si la fracción aparece en cualquiera de ellos.
 
 ## Actualizaciones
 
-Los datos vienen dentro de la app. No se actualizan solos: cambian cuando instalas una versión nueva. Revisa la fecha de corte en la barra inferior.
+Los datos se distribuyen con la aplicación y no se actualizan automáticamente: cambian al instalar una versión nueva. Revisa la fecha de corte en la barra inferior.

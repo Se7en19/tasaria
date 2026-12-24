@@ -1,0 +1,38 @@
+name: Instalador de Windows
+
+# Compila desde el código publicado. Es requisito para firmar con SignPath Foundation
+# (docs/firma-windows.md). Todavía no firma. Se inicia a mano en la pestaña Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends llvm clang nsis librsvg2-bin imagemagick binutils-mingw-w64-x86-64
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-pc-windows-gnu
+          python3 -m venv "$HOME/zig"
+          "$HOME/zig/bin/pip" install cargo-zigbuild==0.20.1 ziglang==0.14.1
+          echo "$HOME/zig/bin" >> "$GITHUB_PATH"
+          # Ubuntu deja llvm-windres fuera del PATH.
+          llvm-config --bindir >> "$GITHUB_PATH"
+      - name: Compilar
+        run: herramientas/instalador_windows.sh
+      - name: Suma
+        run: cd dist/windows && sha256sum Tasaria-Setup-*.exe | tee SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: instalador-windows
+          path: |
+            dist/windows/Tasaria-Setup-*.exe
+            dist/windows/SHA256SUMS
+          if-no-files-found: error

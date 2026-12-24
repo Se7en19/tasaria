@@ -268,13 +268,15 @@ fn trato(e: &Estudio, pais: &str, tratado: i32) {
 const SECCIONES: [&str; 6] = ["apariencia", "iniciales", "importador", "archivos", "seguridad", "acerca"];
 
 /// Graba un recorrido: TASARIA_VIDEO=archivo.mp4 cargo test --release video (necesita ffmpeg)
+/// Con TASARIA_TEMA=claro lo graba en el tema claro.
 #[test]
 fn video() {
     use crate::pruebas::{abajo, pulsa};
     use slint::platform::{Key, PointerEventButton, WindowEvent};
     use std::process::{Child, Command, Stdio};
 
-    const ESCALA: f32 = 1.5;
+    // El dibujante coloca cada letra en píxeles enteros: se graba al triple y se reduce en videos_sitio.sh.
+    const ESCALA: f32 = 3.0;
     let Ok(salida) = std::env::var("TASARIA_VIDEO") else {
         return;
     };
@@ -284,10 +286,16 @@ fn video() {
         ffmpeg: Child,
         puntero: (f32, f32),
         visible: bool,
+        cuadros: usize,
     }
     impl Camara {
+        /// Dice en qué segundo empieza cada parte, para los recortes de herramientas/videos_sitio.sh.
+        fn marca(&self, parte: &str) {
+            println!("{parte}: {:.2}", self.cuadros as f32 / 30.0);
+        }
         /// Graba `n` cuadros a 30 por segundo.
         fn graba(&mut self, n: usize) {
+            self.cuadros += n;
             for _ in 0..n {
                 let mut cuadro = self.e.cuadro();
                 if self.visible {
@@ -332,20 +340,22 @@ fn video() {
         }
     }
 
-    let mut e = Estudio::nuevo(1920, 1200, ESCALA);
-    e.v.global::<Tablero>().invoke_elegir_tema(2);
+    let mut e = Estudio::nuevo(3840, 2400, ESCALA);
+    let claro = std::env::var("TASARIA_TEMA").is_ok_and(|t| t == "claro");
+    e.v.global::<Tablero>().invoke_elegir_tema(if claro { 1 } else { 2 });
     e.ejemplos();
     e.v.global::<Nav>().invoke_ir(0);
     e.v.global::<Aviso>().set_texto("".into());
     e.esperar(30);
     let ffmpeg = Command::new("ffmpeg")
-        .args(["-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1200", "-r", "30", "-i", "-"])
-        .args(["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+        .args(["-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "3840x2400", "-r", "30", "-i", "-"])
+        // Intermedio casi sin pérdida y con todo el color.
+        .args(["-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv444p"])
         .arg(&salida)
         .stdin(Stdio::piped())
         .spawn()
         .unwrap();
-    let mut c = Camara { e, ffmpeg, puntero: (760.0, 430.0), visible: true };
+    let mut c = Camara { e, ffmpeg, puntero: (760.0, 430.0), visible: true, cuadros: 0 };
 
     // Inicio, y una operación nueva.
     c.graba(45);
@@ -406,6 +416,84 @@ fn video() {
     c.evento(WindowEvent::PointerExited);
     c.evento(WindowEvent::PointerMoved { position });
     c.graba(60);
+    c.evento(WindowEvent::PointerReleased { position: slint::LogicalPosition::new(0.0, 0.0), button: PointerEventButton::Left });
+
+    // Datos faltantes: la operación guardada pasa de «Total parcial» a «Total».
+    c.e.v.global::<Nav>().set_ajustes(false);
+    c.e.v.global::<Nav>().invoke_ir(2);
+    c.e.v.global::<Op>().set_activo(-1);
+    c.puntero = (700.0, 520.0);
+    c.e.esperar(20);
+    c.marca("faltante");
+    c.graba(45);
+    c.clic(1000.0, 331.0);
+    c.graba(30);
+    c.clic(1065.0, 457.0);
+    c.teclea("27056.03");
+    c.graba(20);
+    c.clic(1000.0, 502.0);
+    c.graba(25);
+    for _ in 0..2 {
+        pulsa(&c.e.v, Key::Tab);
+        c.graba(4);
+    }
+    c.teclea("0");
+    c.graba(20);
+    c.mover(1000.0, 690.0);
+    c.graba(70);
+    c.marca("fin de faltante");
+
+    // Pedimento: captura con datos inventados, archivos y aviso.
+    c.e.v.global::<Op>().set_activo(-1);
+    c.puntero = (700.0, 300.0);
+    c.e.esperar(20);
+    c.marca("pedimento");
+    c.graba(30);
+    c.clic(870.0, 78.0);
+    c.graba(20);
+    c.clic(311.0, 209.0);
+    c.visible = false;
+    for (i, campo) in [
+        "Importadora Ejemplo, S.A. de C.V.", "XAXX010101000", "", "Calle Ejemplo 1, Ciudad de México",
+        "Example Steel Co., Ltd.", "EJEMPLO-001", "Example Road 1, Tianjin", "F-001", "20/12/2026", "EJEMPLO-001",
+    ].iter().enumerate() {
+        if i > 0 {
+            pulsa(&c.e.v, Key::Tab);
+            c.graba(3);
+        }
+        for letra in campo.chars() {
+            pulsa(&c.e.v, letra);
+            c.graba(1);
+        }
+    }
+    // Lo demás se llena fuera de cámara.
+    let op = c.e.v.global::<Op>();
+    let paises = op.get_pedimento().row_data(0).unwrap().campos.row_data(11).unwrap().opciones;
+    let china = paises.iter().position(|p| p.starts_with("CHN")).unwrap() as i32;
+    for (g, i, texto, indice) in [
+        (0, 10, "", 1), (0, 11, "", china), (1, 0, "Tubos de acero sin costura", 0), (1, 1, "", 1), (2, 0, "", 1), (2, 1, "", 1), (2, 2, "", 1),
+        (2, 3, "", 1), (2, 4, "", 1), (2, 5, "", 1), (2, 8, "EJEMPLO-001", 0), (2, 9, "", 1), (2, 11, "Sin marcas, 10 bultos", 0),
+        (2, 12, "1050", 0), (3, 0, "22/12/2026", 0), (3, 1, "23/12/2026", 0), (3, 3, "500000", 0), (3, 4, "", 1),
+    ] {
+        op.invoke_editar_pedimento(g, i, texto.into(), indice);
+    }
+    c.graba(15);
+    c.mover(500.0, 520.0);
+    for _ in 0..75 {
+        let position = slint::LogicalPosition::new(500.0, 520.0);
+        c.evento(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -22.0 });
+        c.graba(1);
+    }
+    c.graba(25);
+    c.marca("generar");
+    c.clic(200.0, 700.0);
+    // La carpeta temporal se muestra como la de descargas.
+    let texto = c.e.v.global::<Aviso>().get_texto().to_string();
+    let ruta = std::path::PathBuf::from(texto.strip_prefix("4 archivos en ").unwrap().split(". Falta").next().unwrap());
+    std::fs::copy(ruta.join("1 Pedimento borrador.pdf"), format!("{salida}.pdf")).unwrap();
+    c.e.v.global::<Aviso>().set_texto(texto.replace(ruta.parent().unwrap().to_str().unwrap(), "~/Descargas").into());
+    c.graba(90);
+    c.marca("fin");
 
     drop(c.ffmpeg.stdin.take());
     assert!(c.ffmpeg.wait().unwrap().success());

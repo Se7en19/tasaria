@@ -1,0 +1,106 @@
+---
+title: How it is calculated
+description: Rule, base and source of every line in the assessment, with a full example.
+head:
+  - tag: title
+    content: "How import duty, DTA and VAT are calculated in Mexico | Tasaria"
+---
+import Captura from '../../../components/Captura.astro';
+import Renglon from '../../../components/Renglon.astro';
+
+Numbers in parentheses are lines of the assessment. The example uses made-up data: 1000 kg of item `7304.19.01`, from China, FOB. It is not a case validated by a customs broker.
+
+## 1. Commercial value
+
+<Renglon n={1} />
+
+Invoices in pesos need no exchange rate. In another currency, you enter it by hand.
+
+## 2. Additions to value
+
+<Renglon n={2} />
+
+The Incoterm defines which expenses are added. Under FOB, freight, insurance and other are added. Under CIF they are already in the price: even if you enter them, the app does not add them and says so in the math.
+
+If an expense is in a currency other than the invoice's, the app asks for its exchange rate and never assumes one.
+
+## 3. Customs value
+
+<Renglon n={3} />
+
+It is the base for import duty, anti-dumping duty and DTA. If an addition to value is missing a value, this line stays partial.
+
+## 4. IGI
+
+<Renglon n={4} />
+
+This is the general import duty. The app applies the general rate.
+
+If the country of origin has USMCA (T-MEC), the EU-Mexico agreement (TLCUEM) or CPTPP (TIPAT), the line offers **preferential treatment**. The app never applies it on its own, because you must hold a valid certificate of origin.
+
+1. Open line 4.
+2. Choose the agreement.
+
+<Captura pagina="trato" alt="The import duty line with USMCA preferential treatment and a 0 % rate" />
+
+If the preferential rate is higher than the general one, it uses the general one. If the item has a quota or a rate the app cannot read, it shows "Falta" and you enter the amount.
+
+When the duty is not a simple percentage, the line shows "Falta" with the tariff text. If the import is prohibited, there is no total.
+
+## 5. Anti-dumping duty
+
+<Renglon n={5} />
+
+The app checks whether the item is on the list and whether the duty applies to the country of origin. When the duty is a percentage, it calculates the amount. When it uses another base, or the app lacks the detail, you enter the amount.
+
+The duty depends on the exact goods. Check it in the Official Gazette (DOF).
+
+## 6. IEPS
+
+<Renglon n={6} />
+
+This is the special tax on production and services. It depends on the product, not only on its tariff item: for example on the alcohol content or whether it has added sugar. So you must choose the taxed good.
+
+1. Open line 6.
+2. Choose the **bien gravado** (taxed good).
+3. If the app asks for a quantity, enter it in the unit shown.
+
+The app applies the rate, the per-unit fee or both, with 2026 and 2027 values. The base of the rate adds customs value, import duty, anti-dumping duty and DTA.
+
+If the goods do not cause IEPS or are exempt, enter `0`. For gasoline and diesel, enter the amount: the app does not calculate them.
+
+## 7. DTA
+
+<Renglon n={7} />
+
+This is the customs processing fee. It is 0.8 % of the customs value, with a minimum. The amount is rounded to pesos: up to 50 cents rounds down, above 50 rounds up.
+
+The app knows the 2026 minimum. With a 2027 date, it calculates the line only if 0.8 % reaches $924, twice the 2026 minimum. Otherwise it asks for the amount. If the operation is exempt, enter `0`.
+
+Preferential treatment also changes this line. Under USMCA, DTA is zero (rule 5.1.4 of the foreign trade rules). Under TLCUEM or CPTPP, it is the fixed fee of $462 in 2026 (art. 49, section IV, Federal Duties Law, and rule 5.1.5).
+
+## 8. VAT
+
+<Renglon n={8} />
+
+The base adds customs value, import duty, anti-dumping duty, IEPS and DTA. If any is missing, VAT stays partial. The app does not apply the border region incentive.
+
+## 9. PRV and CNT
+
+<Renglon n={9} />
+
+These are the pre-validation and service fees, with their VAT.
+
+## Total
+
+The total adds lines 4 to 9 and is rounded to pesos. In the example it is **$301,293.00** and reads "Total parcial", because the anti-dumping duty and IEPS are missing.
+
+## Amounts entered by hand
+
+You can enter import duty, anti-dumping duty, IEPS and DTA. Your amount replaces the calculated one, and the math marks it as yours.
+
+## Partial and missing
+
+- **Falta (missing):** the app needs a value it does not have.
+- **Parcial (partial):** there is an amount, but it depends on a line that is missing something.
+- **—:** nothing entered yet.

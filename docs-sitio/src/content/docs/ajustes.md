@@ -1,36 +1,36 @@
 ---
 title: Ajustes
-description: Cambia el tema, el color y el tamaño del texto, guarda valores iniciales y respalda tus operaciones.
+description: Personalización de la interfaz, valores predeterminados y respaldo de operaciones.
 ---
 
-Abre **Ajustes** al final de la barra lateral. Aparece una ventana con seis secciones. Se cierra con <kbd>Esc</kbd>, con la X o con un clic afuera.
+Abre **Ajustes** al final de la barra lateral. Se muestra una ventana con seis secciones, que puedes cerrar con <kbd>Esc</kbd>, con la X o con un clic fuera de ella.
 
 ## Apariencia
 
 - **Tema:** claro, oscuro o el de tu sistema. El botón de la barra superior también lo cambia.
-- **Color:** Añil, Bosque, Petróleo, Ciruela o Grafito. Todos cumplen el contraste mínimo de lectura.
+- **Color:** Menta, Olivo, Petróleo, Ciruela o Grafito. Todos cumplen el contraste mínimo de lectura.
 - **Tamaño del texto:** normal, grande o mayor.
-- **Reducir movimiento:** quita las animaciones.
+- **Reducir movimiento:** desactiva las animaciones.
 
 ## Valores iniciales
 
-Elige la página que aparece al abrir la app. También puedes elegir la moneda de la factura, el Incoterm y el país de origen de cada operación nueva. Las operaciones guardadas no cambian.
+Define la página de inicio, así como la moneda de la factura, el Incoterm y el país de origen predeterminados para las operaciones nuevas. Las operaciones guardadas no se modifican.
 
 ## Importador
 
-Escribe una vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La app los pone en el [pedimento](/documentacion/pedimento/) de cada operación nueva. Se guardan cifrados en tu equipo.
+Captura una sola vez el nombre, el RFC, la CURP, el domicilio y las aduanas. La aplicación los incorpora en el [pedimento](/documentacion/pedimento/) de cada operación nueva. Se guardan cifrados en tu equipo.
 
 ## Archivos
 
-- **Abrir carpeta** muestra dónde están tus operaciones.
-- **Carpeta para exportar** cambia el destino de los archivos. De inicio es tu carpeta de descargas.
+- **Abrir carpeta** muestra la ubicación de tus operaciones.
+- **Carpeta para exportar** cambia el destino de los archivos. De forma predeterminada es tu carpeta de descargas.
 - **Exportar CSV** crea [una hoja de cálculo](/documentacion/exportar/#hoja-de-cálculo) con todas las operaciones.
 - **Respaldar** y **Restaurar** guardan y recuperan [tus datos](/documentacion/privacidad/#respaldar).
-- **Borrar todo** elimina las operaciones guardadas. Pide confirmación.
+- **Borrar todo** elimina las operaciones guardadas. Requiere confirmación.
 
 ## Seguridad
 
-- **Código de recuperación:** crea otro si lo perdiste o si alguien lo vio.
+- **Código de recuperación:** genera uno nuevo si lo perdiste o si quedó expuesto.
 - **Contraseña al abrir:** es opcional. Puedes crearla, cambiarla o quitarla.
 
 Consulta [cómo se cifran tus datos](/documentacion/privacidad/#cifrado).
@@ -41,4 +41,4 @@ Muestra la versión, los términos de uso, el aviso de privacidad y las licencia
 
 ## Barra lateral
 
-<kbd>Ctrl</kbd> <kbd>B</kbd> contrae la barra lateral y deja solo los iconos. Sirve en pantallas angostas.
+<kbd>Ctrl</kbd> <kbd>B</kbd> contrae la barra lateral para mostrar solo los iconos, útil en pantallas angostas.

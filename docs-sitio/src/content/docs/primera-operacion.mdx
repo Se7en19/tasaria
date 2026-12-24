@@ -1,6 +1,6 @@
 ---
 title: Tu primera operación
-description: Captura una importación completa y lee su liquidación, renglón por renglón.
+description: Registra una importación completa y revisa su liquidación renglón por renglón.
 head:
   - tag: title
     content: "Calcula tu primera importación paso a paso | Tasaria"
@@ -8,11 +8,11 @@ head:
 import { Steps } from '@astrojs/starlight/components';
 import Captura from '../../components/Captura.astro';
 
-Este ejemplo usa datos inventados para mostrar el recorrido completo. No es un caso validado por un agente aduanal.
+Este ejemplo recorre el proceso completo con datos ficticios. No es un caso validado por un agente aduanal.
 
 <Steps>
 
-1. Abre **Nueva operación** en la barra lateral, o presiona <kbd>Ctrl</kbd> <kbd>N</kbd>.
+1. Abre **Nueva operación** en la barra lateral, o usa el atajo <kbd>Ctrl</kbd> <kbd>N</kbd>.
 
 2. En **Fracción o descripción**, escribe `7304.19.01` y presiona <kbd>Enter</kbd>. También puedes escribir palabras, como «tubos acero».
 
@@ -28,24 +28,24 @@ Este ejemplo usa datos inventados para mostrar el recorrido completo. No es un c
 
 4. Elige el Incoterm **FOB** y captura los gastos en USD: flete `1500`, seguro `220` y otros `80`.
 
-5. Lee la liquidación. Dice **Total parcial** y $301,293.00, porque faltan la cuota compensatoria y el IEPS.
+5. Revisa la liquidación. Muestra **Total parcial** y $301,293.00, porque faltan la cuota compensatoria y el IEPS.
 
-6. Selecciona cada renglón que dice **Falta** y escribe el importe. Si la contribución no aplica, escribe `0`.
+6. Selecciona cada renglón marcado como **Falta** y captura el importe. Si la contribución no aplica, captura `0`.
 
-7. Ponle un nombre a la operación y guárdala con <kbd>Ctrl</kbd> <kbd>S</kbd>.
+7. Asigna un nombre a la operación y guárdala con <kbd>Ctrl</kbd> <kbd>S</kbd>.
 
 </Steps>
 
 <Captura pagina="calculo" alt="La operación del ejemplo con total parcial de 301,293.00 pesos" />
 
-## Lee la cuenta
+## Revisión de la liquidación
 
-Selecciona un renglón para ver su operación y su fuente. La app marca los renglones que usa. Con **Ver cuenta** abres todos.
+Selecciona un renglón para consultar su operación y su fuente. La aplicación resalta los renglones que intervienen. **Ver cuenta** despliega todos.
 
-## Vacío no es cero
+## Datos vacíos y cero
 
-Un campo vacío significa que el dato se desconoce. Un `0` significa que confirmaste que no hay importe. La app nunca cambia uno por otro: si dejas vacío el seguro de una operación FOB, la liquidación queda parcial.
+Un campo vacío significa que el dato se desconoce. Un `0` significa que confirmaste que no hay importe. La aplicación nunca cambia uno por otro: si dejas vacío el seguro de una operación FOB, la liquidación queda parcial.
 
-## Escribe los números
+## Formato de números
 
-Usa punto para los decimales. La coma solo separa miles: `1,500.25` es válido y `28,50` marca un error.
+Usa punto como separador decimal. La coma solo separa miles: `1,500.25` es válido y `28,50` marca un error.

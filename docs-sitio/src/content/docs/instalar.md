@@ -1,6 +1,6 @@
 ---
 title: Instalar
-description: Instala Tasaria en Windows o en Linux con el paquete de cada sistema.
+description: Instala Tasaria en Windows o en Linux con el paquete correspondiente a tu sistema.
 head:
   - tag: title
     content: "Instalar Tasaria en Linux y Windows | Tasaria"
@@ -10,7 +10,7 @@ La versión actual está en la [página de descargas](/#descargar).
 
 ## Linux
 
-Necesitas Ubuntu 22.04, Debian 12 o una distribución más reciente (glibc 2.35 o posterior).
+Requiere Ubuntu 22.04, Debian 12 o una distribución más reciente (glibc 2.35 o posterior).
 
 1. Descarga `tasaria-x.y.z-linux-x86_64.tar.gz` desde la [página de Tasaria](/#descargar).
 2. Descomprímelo y ejecuta su instalador:
@@ -20,7 +20,7 @@ tar -xzf tasaria-x.y.z-linux-x86_64.tar.gz
 tasaria-x.y.z/instalar.sh
 ```
 
-El instalador agrega la app a tu menú de aplicaciones. No pide `sudo` y solo escribe en tu carpeta personal:
+El instalador agrega la aplicación a tu menú de aplicaciones. No requiere `sudo` y solo escribe en tu carpeta personal:
 
 | Archivo | Ubicación |
 |---|---|
@@ -28,21 +28,21 @@ El instalador agrega la app a tu menú de aplicaciones. No pide `sudo` y solo es
 | Acceso del menú | `~/.local/share/applications/tasaria.desktop` |
 | Icono | `~/.local/share/icons/hicolor/scalable/apps/tasaria.svg` |
 
-Para actualizar, repite los pasos con la versión nueva. Para desinstalarla, borra esos tres archivos. Tus operaciones están en [otra carpeta](/documentacion/privacidad/) y no se borran.
+Para actualizar, repite los pasos con la versión nueva. Para desinstalar, elimina esos tres archivos. Tus operaciones se guardan en [otra carpeta](/documentacion/privacidad/) y se conservan.
 
 ## Windows
 
 1. Descarga `Tasaria-Setup-x.y.z.exe` desde la [página de Tasaria](/#descargar).
-2. Ábrelo y sigue los pasos. Puedes elegir la carpeta y agregar un acceso directo al escritorio.
+2. Ejecútalo y sigue el asistente. Puedes elegir la carpeta de instalación y crear un acceso directo en el escritorio.
 
-El instalador trabaja solo para tu usuario y no pide permisos de administrador. Para actualizar, abre el instalador de la versión nueva.
+La instalación es individual por usuario y no requiere permisos de administrador. Para actualizar, abre el instalador de la versión nueva.
 
-Para desinstalar, busca Tasaria en **Configuración > Aplicaciones**. Tus operaciones se conservan.
+Para desinstalar, localiza Tasaria en **Configuración > Aplicaciones**. Tus operaciones se conservan.
 
 :::note
-El instalador no tiene firma digital. Windows puede mostrar un aviso de SmartScreen la primera vez. Esta versión se compiló desde Linux y falta probarla en un equipo con Windows.
+El instalador no tiene firma digital. Windows puede mostrar una advertencia de SmartScreen en la primera ejecución. Esta versión se compiló desde Linux y aún no se ha validado en un equipo con Windows.
 :::
 
 ## macOS
 
-No hay una versión preparada para macOS. El código no depende de Linux ni de Windows, pero nadie lo ha compilado ni probado ahí.
+Por ahora no hay una versión para macOS. El código no depende de Linux ni de Windows, pero no se ha compilado ni probado en esa plataforma.

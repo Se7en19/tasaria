@@ -1,0 +1,40 @@
+---
+title: Saved operations
+description: Search, edit, duplicate and delete the operations saved on your computer.
+---
+import Captura from '../../../components/Captura.astro';
+
+<Captura pagina="operaciones" alt="List of operations with filters by status and country" />
+
+Each operation has a status:
+
+| Status | Meaning |
+|---|---|
+| Completa (Complete) | No value the app asks for is missing. |
+| Parcial (Partial) | There is a total, but a value is missing. |
+| Sin total (No total) | The goods or the value is missing. |
+
+"Complete" refers to what was entered. It does not guarantee the result is correct to file.
+
+## Search and sort
+
+Search by name, tariff item or country. You can combine the search with status, country of origin and sort order.
+
+## Edit, duplicate and delete
+
+Open a row to edit the operation. The copy button creates a new operation with the same data; save it to keep it. Deleting needs confirmation and is permanent.
+
+If you close the app or switch operations with unsaved changes, the app asks before discarding them.
+
+## Compare
+
+1. Check two or three operations. With the keyboard, use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>C</kbd>.
+2. Select **Comparar** (Compare).
+
+<Captura pagina="comparar" alt="Three operations compared line by line" />
+
+Each operation takes a column. Under each amount you see the difference from the first one. If a line is missing a value, it shows "Falta" and no difference is calculated. <kbd>Esc</kbd> returns to the list.
+
+## Home
+
+The Home dashboard summarizes the operations saved on your computer: total of the complete ones, taxes by type, countries of origin and items to review. The breakdown by type includes partial operations.

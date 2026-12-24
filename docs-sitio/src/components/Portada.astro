@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Hero.astro';
+import { idioma } from '../idioma';
 // El inicio trae su propia portada en Inicio.astro. La página 404 usa la de Starlight.
 ---
 
-{Astro.locals.starlightRoute.id !== '' && <Default />}
+{!idioma(Astro.locals.starlightRoute).inicio && <Default />}

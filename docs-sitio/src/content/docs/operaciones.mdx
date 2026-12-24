@@ -1,6 +1,6 @@
 ---
 title: Operaciones guardadas
-description: Encuentra, edita, duplica y borra las operaciones guardadas en tu equipo.
+description: Búsqueda, edición, duplicado y eliminación de las operaciones guardadas en tu equipo.
 ---
 import Captura from '../../components/Captura.astro';
 
@@ -10,31 +10,31 @@ Cada operación tiene un estado:
 
 | Estado | Significa |
 |---|---|
-| Completa | No falta ningún dato que la app pida. |
+| Completa | No falta ningún dato que la aplicación pida. |
 | Parcial | Hay un total, pero falta algún dato. |
 | Sin total | Falta la mercancía o el valor. |
 
-«Completa» describe la captura. No significa que el resultado sea correcto para declarar.
+«Completa» se refiere a la captura. No garantiza que el resultado sea correcto para declarar.
 
 ## Buscar y ordenar
 
-Escribe un nombre, una fracción o un país. Combina la búsqueda con el estado, el país de origen y el orden de la lista.
+Busca por nombre, fracción o país. Puedes combinar la búsqueda con el estado, el país de origen y el orden de la lista.
 
 ## Editar, duplicar y borrar
 
-Abre un renglón para editar la operación. El botón de copiar abre una operación nueva con los mismos datos. Guárdala para conservarla. El botón de borrar pide confirmación, y una operación borrada no se puede recuperar.
+Abre un renglón para editar la operación. El botón de copiar crea una operación nueva con los mismos datos; guárdala para conservarla. La eliminación requiere confirmación y es definitiva.
 
-Si cierras la app o cambias de operación con cambios sin guardar, la app pregunta antes de descartarlos.
+Si cierras la aplicación o cambias de operación con cambios sin guardar, la aplicación solicita confirmación antes de descartarlos.
 
 ## Comparar
 
 1. Marca dos o tres operaciones con su casilla. Con el teclado, usa <kbd>↑</kbd> <kbd>↓</kbd> y <kbd>C</kbd>.
-2. Pulsa **Comparar**.
+2. Selecciona **Comparar**.
 
 <Captura pagina="comparar" alt="Tres operaciones comparadas renglón por renglón" />
 
-Cada operación ocupa una columna. Bajo cada importe aparece la diferencia contra la primera. Si a un renglón le falta un dato, dice «Falta» y no se calcula diferencia. <kbd>Esc</kbd> regresa a la lista.
+Cada operación ocupa una columna. Bajo cada importe aparece la diferencia contra la primera. Si a un renglón le falta un dato, muestra «Falta» y no se calcula la diferencia. <kbd>Esc</kbd> regresa a la lista.
 
 ## Inicio
 
-Inicio suma las operaciones guardadas en tu equipo: total de las completas, contribuciones por concepto, países de origen y los puntos que falta revisar en los datos. El desglose por concepto incluye las parciales.
+El tablero de Inicio consolida las operaciones guardadas en tu equipo: total de las completas, contribuciones por concepto, países de origen y los pendientes de revisión. El desglose por concepto incluye las parciales.

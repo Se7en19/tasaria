@@ -6,11 +6,11 @@ head:
     content: "Glosario de comercio exterior: IGI, DTA, NICO y más | Tasaria"
 ---
 
-Son explicaciones cortas para leer la app. No sustituyen la definición de la ley.
+Definiciones breves para interpretar la aplicación. No sustituyen las definiciones legales.
 
 | Término | Significado |
 |---|---|
-| CNT | Contraprestación. En la app va junto con la prevalidación, en el renglón 9. |
+| CNT | Contraprestación. En la aplicación va junto con la prevalidación, en el renglón 9. |
 | Cuota compensatoria | Importe adicional para ciertas mercancías de ciertos países, contra prácticas desleales de comercio. |
 | DOF | Diario Oficial de la Federación. |
 | DTA | Derecho de trámite aduanero. |

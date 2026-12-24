@@ -1,6 +1,6 @@
 ---
 title: Atajos de teclado
-description: Todas las combinaciones de teclas de Tasaria.
+description: Referencia de atajos de teclado de Tasaria.
 ---
 
 | Teclas | Acción |
@@ -20,4 +20,4 @@ description: Todas las combinaciones de teclas de Tasaria.
 
 ## Reducir movimiento
 
-En **Ajustes** puedes quitar las animaciones. Ahí mismo eliges el tema, el color y el tamaño del texto.
+En **Ajustes** puedes desactivar las animaciones y elegir el tema, el color y el tamaño del texto.

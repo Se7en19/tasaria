@@ -6,7 +6,7 @@ head:
     content: "Qué gastos se suman con cada Incoterm | Tasaria"
 ---
 
-El Incoterm define qué gastos ya van en el precio. La app suma los demás como incrementables, en el renglón 2.
+El Incoterm determina qué gastos están incluidos en el precio. La aplicación suma los restantes como incrementables en el renglón 2.
 
 | Incoterm | Flete | Seguro | Otros |
 |---|---|---|---|
@@ -23,13 +23,13 @@ El Incoterm define qué gastos ya van en el precio. La app suma los demás como 
 | DDP | Va en el precio | Va en el precio | Va en el precio |
 
 :::caution
-Esta tabla es una regla general y ningún experto la ha validado. Revisa qué incluye tu factura antes de usar el resultado.
+Esta tabla es una regla general que ningún especialista ha validado. Verifica qué incluye tu factura antes de usar el resultado.
 :::
 
-## Si capturas un gasto que ya va en el precio
+## Gastos incluidos en el precio
 
-La app no lo suma. Debajo del campo aparece un aviso, por ejemplo: «No se suma: con CIF ya va en el precio».
+Si capturas uno, la aplicación no lo suma y muestra un aviso debajo del campo, por ejemplo: «No se suma: con CIF ya va en el precio».
 
-## Lo que la app no resta
+## Conceptos que no se restan
 
-Con DAP, DPU y DDP el precio puede incluir gastos dentro de México. La app no los resta del valor en aduana. Si tu caso lo necesita, consulta a tu agente aduanal.
+Con DAP, DPU y DDP el precio puede incluir gastos dentro de México. La aplicación no los resta del valor en aduana. Si tu caso lo requiere, consulta a tu agente aduanal.

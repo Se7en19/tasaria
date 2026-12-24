@@ -1,4 +1,9 @@
-<p><a href="/">Página de la app</a><a href="/#descargar">Descargar</a></p>
+---
+import { idioma } from '../idioma';
+const { t, sitio, otro } = idioma(Astro.locals.starlightRoute);
+---
+
+<p><a href={sitio}>{t('Sitio de Tasaria', 'Tasaria site')}</a><a href={`${sitio}#descargar`}>{t('Descargar', 'Download')}</a><a href={otro}>{t('English', 'Español')}</a></p>
 
 <style>
 	p { display: flex; gap: 1.5rem; padding-block: 0.5rem; border-top: 1px solid var(--sl-color-hairline-light); }

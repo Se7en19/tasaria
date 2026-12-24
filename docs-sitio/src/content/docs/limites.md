@@ -1,26 +1,26 @@
 ---
 title: Límites
-description: Lo que Tasaria todavía no hace y lo que falta validar antes de confiar en un resultado.
+description: Alcance actual de Tasaria y pendientes de validación antes de confiar en un resultado.
 ---
 
-Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia y compáralo con tu fuente.
+Ningún agente aduanal ha validado el cálculo. Utiliza el resultado como referencia y contrástalo con tu fuente.
 
-## Lo que no hace
+## Fuera de alcance
 
 - Solo tiene tasas preferenciales del T-MEC, del TLCUEM y del TIPAT. Con otro tratado, captura el IGI.
-- No comprueba el origen ni la certificación. Tú decides si tu mercancía cumple.
+- No comprueba el origen ni la certificación. Determinar si tu mercancía cumple es responsabilidad tuya.
 - No calcula cupos ni tasas preferenciales mixtas o específicas. En esos casos dice «Falta».
 - Solo incluye los permisos, avisos y NOM de la Secretaría de Economía. Faltan Salud, SADER, SEMARNAT, SEDENA y las demás dependencias.
-- No decide si tu mercancía causa IEPS. Tú eliges el bien gravado y la app lo calcula.
+- No decide si tu mercancía causa IEPS. Tú seleccionas el bien gravado y la aplicación calcula el importe.
 - No calcula el IEPS de gasolinas y diésel.
 - No aplica el estímulo de IVA de la región fronteriza.
 - No calcula cuotas compensatorias que no sean un porcentaje del valor.
-- No consulta el tipo de cambio. Lo capturas tú.
+- No consulta el tipo de cambio. Es de captura manual.
 - Prepara un [borrador del pedimento](/documentacion/pedimento/), solo para importación definitiva con una partida. No lo valida, firma ni transmite.
 
-## Lo que falta validar
+## Pendientes de validación
 
-- La cuota mínima del DTA de 2027. La app solo tiene la de 2026.
+- La cuota mínima del DTA de 2027. La aplicación solo tiene la de 2026.
 - Las tasas y cuotas de IEPS, tomadas de la ley y del acuerdo del 22/12/2026.
 - Las tasas preferenciales y las NOM, extraídas por programa de los textos del DOF.
 - Los importes de prevalidación y contraprestación, que no tienen fuente citada.
@@ -28,7 +28,7 @@ Ningún agente aduanal ha validado el cálculo. Usa el resultado como referencia
 - Los catálogos de Incoterms y países.
 - El borrador del pedimento, que ningún agente aduanal ha revisado.
 - Los textos de partida y subpartida extraídos de la ley.
-- El [cifrado](/documentacion/privacidad/#cifrado) de la app, que ningún especialista independiente ha auditado.
+- El [cifrado](/documentacion/privacidad/#cifrado) de la aplicación, que ningún especialista independiente ha auditado.
 
 ## Responsabilidad
 

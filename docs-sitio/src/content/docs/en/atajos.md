@@ -1,0 +1,23 @@
+---
+title: Keyboard shortcuts
+description: Reference of Tasaria keyboard shortcuts.
+---
+
+| Keys | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>K</kbd> | Search the tariff |
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | New operation |
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the open operation |
+| <kbd>Ctrl</kbd> <kbd>B</kbd> | Collapse or open the sidebar |
+| <kbd>Ctrl</kbd> <kbd>1</kbd> | Home |
+| <kbd>Ctrl</kbd> <kbd>2</kbd> | Operations |
+| <kbd>Ctrl</kbd> <kbd>3</kbd> | Current operation |
+| <kbd>Tab</kbd> | Next field or control |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through a list |
+| <kbd>Enter</kbd> | Choose |
+| <kbd>C</kbd> | In Operations, mark to compare |
+| <kbd>Esc</kbd> | Cancel a dialog or close Settings |
+
+## Reduce motion
+
+Under **Ajustes** (Settings) you can turn off animations and choose theme, color and text size.

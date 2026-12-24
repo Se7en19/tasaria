@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>Tasaria: calcula IGI, DTA e IVA de importación en México</title>
 <meta name="description" content="App de escritorio para calcular las contribuciones de una importación a México: IGI, cuota compensatoria, DTA e IVA, con la cuenta de cada renglón.">
-<meta name="theme-color" content="#0f1012">
+<meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <!-- herramientas/ver_sitio.sh cambia __SITIO__ por la dirección del sitio -->
 <link rel="canonical" href="__SITIO__/">
 <meta property="og:type" content="website">
@@ -24,7 +25,7 @@
 <link rel="preload" href="fuentes/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="video/liquidacion.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="estilo.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('starlight-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,7 +56,11 @@
       <a href="#privacidad">Privacidad</a>
       <a href="documentacion/">Documentación</a>
     </nav>
-    <a class="boton chico" href="#descargar">Descargar</a>
+    <div class="accesos">
+      <a class="github" aria-label="GitHub" href="https://github.com/Se7en19/tasaria"><svg viewBox="0 0 1024 1024" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M512 0C229.12 0 0 229.12 0 512c0 226.56 146.56 417.92 350.08 485.76 25.6 4.48 35.2-10.88 35.2-24.32 0-12.16-.64-52.48-.64-95.36-128.64 23.68-161.92-31.36-172.16-60.16-5.76-14.72-30.72-60.16-52.48-72.32-17.92-9.6-43.52-33.28-.64-33.92 40.32-.64 69.12 37.12 78.72 52.48 46.08 77.44 119.68 55.68 149.12 42.24 4.48-33.28 17.92-55.68 32.64-68.48-113.92-12.8-232.96-56.96-232.96-252.8 0-55.68 19.84-101.76 52.48-137.6-5.12-12.8-23.04-65.28 5.12-135.68 0 0 42.88-13.44 140.8 52.48 40.96-11.52 84.48-17.28 128-17.28s87.04 5.76 128 17.28c97.92-66.56 140.8-52.48 140.8-52.48 28.16 70.4 10.24 122.88 5.12 135.68 32.64 35.84 52.48 81.28 52.48 137.6 0 196.48-119.68 240-233.6 252.8 18.56 16 34.56 46.72 34.56 94.72 0 68.48-.64 123.52-.64 140.8 0 13.44 9.6 29.44 35.2 24.32C877.44 929.92 1024 737.92 1024 512 1024 229.12 794.88 0 512 0"/></svg><span>GitHub</span></a>
+      <button class="tema" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="i-luna" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i-sol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <a class="boton chico" href="#descargar">Descargar</a>
+    </div>
     <button class="abrir" type="button" popovertarget="menu" aria-label="Menú"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     <nav id="menu" popover aria-label="Menú">
       <a href="#video">Demostración</a>
@@ -63,6 +68,7 @@
       <a href="#tarifa">Tarifa</a>
       <a href="#privacidad">Privacidad</a>
       <a href="documentacion/">Documentación</a>
+      <a href="https://github.com/Se7en19/tasaria">Código en GitHub</a>
     </nav>
   </div>
 </header>
@@ -94,7 +100,7 @@
     </figure>
 </section>
 
-<section id="cuenta" class="ancho">
+<section id="cuenta" class="ancho banda">
   <div class="centro" data-entra>
     <h2>Cambia un dato y mira la cuenta</h2>
     <p>Este ejemplo calcula en tu navegador con las mismas reglas que la app. Abre un renglón para ver de dónde sale.</p>
@@ -130,7 +136,7 @@
   <div class="tarjetas">
     <article data-entra>
       <figure class="video ">
-      <div class="marco"><video controls muted loop playsinline preload="none" width="1030" height="640" poster="video/tarifa.webp" src="video/tarifa.mp4" aria-label="Búsqueda de café tostado en la tarifa"></video></div>
+      <div class="marco"><video controls muted loop playsinline preload="none" width="1424" height="890" poster="video/tarifa.webp" src="video/tarifa.mp4" aria-label="Búsqueda de café tostado en la tarifa"></video></div>
       <button class="pausa" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-seguir" d="M8 5v14l11-7z"/></svg></button>
     </figure>
       <h3>Tarifa con los textos de la ley</h3>
@@ -139,7 +145,7 @@
     </article>
     <article data-entra>
       <figure class="video ">
-      <div class="marco"><video controls muted loop playsinline preload="none" width="810" height="504" poster="video/operaciones.webp" src="video/operaciones.mp4" aria-label="Lista de operaciones filtrada por completas"></video></div>
+      <div class="marco"><video controls muted loop playsinline preload="none" width="1380" height="908" poster="video/operaciones.webp" src="video/operaciones.mp4" aria-label="Lista de operaciones filtrada por completas"></video></div>
       <button class="pausa" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-seguir" d="M8 5v14l11-7z"/></svg></button>
     </figure>
       <h3>Operaciones con su estado</h3>
@@ -161,7 +167,7 @@
   <p class="mas"><a href="documentacion/datos/">Ver todos los catálogos y su situación</a></p>
 </section>
 
-<section id="estados" class="ancho doble">
+<section id="estados" class="ancho doble banda">
   <div class="texto" data-entra>
     <h2>Si falta un dato, la app lo dice</h2>
     <p>Vacío y cero son cosas distintas. La app nunca rellena un hueco con cero, y el total queda parcial hasta que lo resuelves.</p>
@@ -187,7 +193,7 @@
   </div>
 </section>
 
-<section id="privacidad" class="ancho privacidad">
+<section id="privacidad" class="ancho privacidad banda">
   <div class="centro" data-entra>
     <h2>Tus operaciones viven en un archivo de tu equipo</h2>
     <p>No hay cuentas, telemetría ni conexión con un servidor. La app funciona completa sin internet.</p>
@@ -222,33 +228,41 @@
 <section id="descargar" class="ancho">
   <div class="descargar" data-entra>
     <h2>Descarga la versión __VERSION__</h2>
-    <div class="opcion">
-      <a class="boton" href="descargas/tasaria-__VERSION__-linux-x86_64.tar.gz" download>Descargar para Linux</a>
+    <div class="opcion" data-so="linux">
+      <a class="boton" href="descargas/tasaria-__VERSION__-linux-x86_64.tar.gz" download><img src="tux.svg" alt="" width="22" height="26" loading="lazy">Descargar para Linux</a>
       <p>Paquete de 64 bits. Descomprímelo y abre <code>instalar.sh</code> para agregarla a tu menú. No usa <code>sudo</code>.</p>
     </div>
-    <div class="opcion">
-      <a class="boton" href="descargas/Tasaria-Setup-__VERSION__.exe" download>Instalar para Windows</a>
+    <div class="opcion" data-so="windows">
+      <a class="boton" href="descargas/Tasaria-Setup-__VERSION__.exe" download><svg viewBox="0 0 88 88" width="20" height="20" aria-hidden="true"><path fill="#0078d4" d="M0 0h42v42H0zM46 0h42v42H46zM0 46h42v42H0zM46 46h42v42H46z"/></svg>Instalar para Windows</a>
       <p>Instalador en español, sin permisos de administrador. No tiene firma digital: Windows puede mostrar un aviso. Falta probarlo en un equipo con Windows.</p>
     </div>
+    <button class="otro" type="button" hidden></button>
   </div>
 </section>
 </main>
 
-<footer>
+<footer class="banda">
   <div class="ancho pie">
     <div class="aviso">
       <p class="marca" translate="no"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M0 0h20v2H0zM0 4h20v4H0zM8 8h4v12H8z" fill="currentColor"/></svg>Tasaria</p>
       <p>Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Quien la usa es responsable de verificar cada dato antes de declarar.</p>
+      <a class="boton secundario chico" href="https://github.com/Se7en19/tasaria"><svg viewBox="0 0 1024 1024" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M512 0C229.12 0 0 229.12 0 512c0 226.56 146.56 417.92 350.08 485.76 25.6 4.48 35.2-10.88 35.2-24.32 0-12.16-.64-52.48-.64-95.36-128.64 23.68-161.92-31.36-172.16-60.16-5.76-14.72-30.72-60.16-52.48-72.32-17.92-9.6-43.52-33.28-.64-33.92 40.32-.64 69.12 37.12 78.72 52.48 46.08 77.44 119.68 55.68 149.12 42.24 4.48-33.28 17.92-55.68 32.64-68.48-113.92-12.8-232.96-56.96-232.96-252.8 0-55.68 19.84-101.76 52.48-137.6-5.12-12.8-23.04-65.28 5.12-135.68 0 0 42.88-13.44 140.8 52.48 40.96-11.52 84.48-17.28 128-17.28s87.04 5.76 128 17.28c97.92-66.56 140.8-52.48 140.8-52.48 28.16 70.4 10.24 122.88 5.12 135.68 32.64 35.84 52.48 81.28 52.48 137.6 0 196.48-119.68 240-233.6 252.8 18.56 16 34.56 46.72 34.56 94.72 0 68.48-.64 123.52-.64 140.8 0 13.44 9.6 29.44 35.2 24.32C877.44 929.92 1024 737.92 1024 512 1024 229.12 794.88 0 512 0"/></svg>Ver el código en GitHub</a>
     </div>
     <nav aria-label="Documentación">
-      <a href="documentacion/">Documentación de Tasaria</a>
-      <a href="documentacion/primera-operacion/">Tu primera operación</a>
-      <a href="documentacion/calculo/">Cómo se calcula</a>
-      <a href="documentacion/instalar/">Instalar</a>
-      <a href="documentacion/terminos/">Términos de uso</a>
-      <a href="documentacion/aviso-de-privacidad/">Aviso de privacidad</a>
+      <div>
+        <h2>Aprende</h2>
+        <a href="documentacion/">Documentación</a>
+        <a href="documentacion/primera-operacion/">Tu primera operación</a>
+        <a href="documentacion/calculo/">Cómo se calcula</a>
+      </div>
+      <div>
+        <h2>Instalar y legal</h2>
+        <a href="documentacion/instalar/">Instalar</a>
+        <a href="documentacion/terminos/">Términos de uso</a>
+        <a href="documentacion/aviso-de-privacidad/">Aviso de privacidad</a>
+      </div>
     </nav>
-    <p class="creditos">Las pantallas muestran operaciones de ejemplo. Código con licencia <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. Hecha con <a href="https://slint.dev">Slint</a>. Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC. <a href="licencias.txt">Todas las licencias</a>.</p>
+    <p class="creditos">Las pantallas muestran operaciones de ejemplo. Código con licencia <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. Hecha con <a href="https://slint.dev">Slint</a>. Tipografías Inter e IBM Plex Mono, licencia OFL. Iconos Lucide, licencia ISC. Tux, de Larry Ewing, Simon Budig y Garrett LeSage. Windows es marca de Microsoft y GitHub es marca de GitHub. <a href="licencias.txt">Todas las licencias</a>.</p>
   </div>
 </footer>
 

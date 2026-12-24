@@ -8,21 +8,21 @@ head:
 import Captura from '../../components/Captura.astro';
 import Renglon from '../../components/Renglon.astro';
 
-Los números entre paréntesis son los renglones de la liquidación. El ejemplo usa datos inventados: 1000 kg de la fracción `7304.19.01`, de China, en FOB. No es un caso validado por un agente aduanal.
+Los números entre paréntesis son los renglones de la liquidación. El ejemplo usa datos ficticios: 1000 kg de la fracción `7304.19.01`, de China, en FOB. No es un caso validado por un agente aduanal.
 
 ## 1. Valor comercial
 
 <Renglon n={1} />
 
-Si la factura está en pesos, no hay tipo de cambio que capturar. En otra moneda, lo escribes tú.
+Las facturas en pesos no requieren tipo de cambio. En otra moneda, es de captura manual.
 
 ## 2. Incrementables
 
 <Renglon n={2} />
 
-El Incoterm define qué gastos se suman. En FOB se suman flete, seguro y otros. En CIF ya van en el precio: aunque los captures, la app no los suma y lo dice en la cuenta.
+El Incoterm define qué gastos se suman. En FOB se suman flete, seguro y otros. En CIF ya están incluidos en el precio: aunque los captures, la aplicación no los suma y lo indica en la cuenta.
 
-Si un gasto está en una moneda distinta a la de la factura, la app pide su tipo de cambio. Nunca supone uno.
+Si un gasto está en una moneda distinta a la de la factura, la aplicación solicita su tipo de cambio y nunca asume un valor.
 
 ## 3. Valor en aduana
 
@@ -34,48 +34,48 @@ Es la base del IGI, la cuota compensatoria y el DTA. Si a los incrementables les
 
 <Renglon n={4} />
 
-Es el impuesto general de importación. La app aplica la tasa general.
+Es el impuesto general de importación. La aplicación aplica la tasa general.
 
-Si el país de origen tiene T-MEC, TLCUEM o TIPAT, el renglón ofrece un **trato preferencial**. La app nunca lo aplica sola, porque exige una certificación de origen válida que tú debes tener.
+Si el país de origen tiene T-MEC, TLCUEM o TIPAT, el renglón ofrece un **trato preferencial**. La aplicación nunca lo aplica automáticamente, porque requiere una certificación de origen válida en tu poder.
 
 1. Abre el renglón 4.
 2. Elige el tratado.
 
 <Captura pagina="trato" alt="El renglón del IGI con trato preferencial T-MEC y tasa de 0 %" />
 
-Si la tasa preferencial es mayor que la general, usa la general. Si la fracción tiene cupo o una tasa que la app no puede leer, dice «Falta» y capturas el importe.
+Si la tasa preferencial es mayor que la general, usa la general. Si la fracción tiene cupo o una tasa que la aplicación no puede leer, muestra «Falta» y el importe es de captura manual.
 
-Cuando el arancel no es un porcentaje simple, el renglón dice «Falta» y muestra el texto de la tarifa. Si la importación está prohibida, no hay total.
+Cuando el arancel no es un porcentaje simple, el renglón muestra «Falta» junto con el texto de la tarifa. Si la importación está prohibida, no hay total.
 
 ## 5. Cuota compensatoria
 
 <Renglon n={5} />
 
-La app revisa si la fracción figura en el listado y si la cuota aplica al país de origen. Cuando la cuota es un porcentaje, calcula el importe. Cuando usa otra base, o la app no tiene su detalle, lo capturas tú.
+La aplicación revisa si la fracción figura en el listado y si la cuota aplica al país de origen. Cuando la cuota es un porcentaje, calcula el importe. Cuando usa otra base, o la aplicación no tiene su detalle, el importe es de captura manual.
 
-La cuota depende de la mercancía exacta. Confírmala en el Diario Oficial de la Federación.
+La cuota depende de la mercancía específica. Verifícala en el Diario Oficial de la Federación.
 
 ## 6. IEPS
 
 <Renglon n={6} />
 
-Es el impuesto especial sobre producción y servicios. Depende del producto, no solo de su fracción: por ejemplo, de los grados de alcohol o de si lleva azúcares. Por eso eliges tú el bien gravado.
+Es el impuesto especial sobre producción y servicios. Depende del producto, no solo de su fracción: por ejemplo, de los grados de alcohol o de si lleva azúcares. Por ello, debes seleccionar el bien gravado.
 
 1. Abre el renglón 6.
 2. Elige el **bien gravado**.
-3. Si la app pide una cantidad, escríbela en la unidad que indica.
+3. Si la aplicación pide una cantidad, captúrala en la unidad indicada.
 
-La app aplica la tasa, la cuota por unidad o ambas, con los valores de 2026 y 2027. La base de la tasa suma el valor en aduana, el IGI, la cuota compensatoria y el DTA.
+La aplicación aplica la tasa, la cuota por unidad o ambas, con los valores de 2026 y 2027. La base de la tasa suma el valor en aduana, el IGI, la cuota compensatoria y el DTA.
 
-Si la mercancía no causa IEPS o está exenta, escribe `0`. Para gasolinas y diésel, captura el importe: la app no los calcula.
+Si la mercancía no causa IEPS o está exenta, escribe `0`. Para gasolinas y diésel, captura el importe: la aplicación no los calcula.
 
 ## 7. DTA
 
 <Renglon n={7} />
 
-Es el derecho de trámite aduanero. Es el 8 al millar del valor en aduana, con una cuota mínima. El importe se ajusta a pesos: hasta 50 centavos baja y más de 50 sube.
+Es el derecho de trámite aduanero. Es el 8 al millar del valor en aduana, con una cuota mínima. El importe se ajusta a pesos: hasta 50 centavos se redondea hacia abajo y con más de 50, hacia arriba.
 
-La app conoce la cuota mínima de 2026. Con fecha de 2027, calcula el renglón solo si el 8 al millar llega a $924, el doble del mínimo de 2026. En los demás casos pide el importe. Si la operación está exenta, escribe `0`.
+La aplicación conoce la cuota mínima de 2026. Con fecha de 2027, calcula el renglón solo si el 8 al millar llega a $924, el doble del mínimo de 2026. En los demás casos pide el importe. Si la operación está exenta, escribe `0`.
 
 El trato preferencial también cambia este renglón. Con T-MEC, el DTA es cero (regla 5.1.4 de las RGCE). Con TLCUEM o TIPAT, es la cuota fija de $462 en 2026 (art. 49, fracción IV, LFD y regla 5.1.5).
 
@@ -83,7 +83,7 @@ El trato preferencial también cambia este renglón. Con T-MEC, el DTA es cero (
 
 <Renglon n={8} />
 
-La base suma el valor en aduana, el IGI, la cuota compensatoria, el IEPS y el DTA. Si falta alguno, el IVA queda parcial. La app no aplica el estímulo de la región fronteriza.
+La base suma el valor en aduana, el IGI, la cuota compensatoria, el IEPS y el DTA. Si falta alguno, el IVA queda parcial. La aplicación no aplica el estímulo de la región fronteriza.
 
 ## 9. PRV y CNT
 
@@ -95,12 +95,12 @@ Son la prevalidación y la contraprestación, con su IVA.
 
 El total suma los renglones 4 a 9 y se redondea a pesos. En el ejemplo es **$301,293.00** y dice «Total parcial», porque faltan la cuota compensatoria y el IEPS.
 
-## Importes que escribes
+## Importes capturados manualmente
 
-Puedes capturar IGI, cuota, IEPS y DTA. Tu importe reemplaza al calculado, y la cuenta indica que lo escribiste tú.
+Puedes capturar IGI, cuota, IEPS y DTA. El importe capturado sustituye al calculado, y la cuenta lo señala como captura tuya.
 
 ## Parcial y Falta
 
-- **Falta:** la app sabe que necesita un dato y no lo tiene.
+- **Falta:** la aplicación requiere un dato que no tiene.
 - **Parcial:** hay un importe, pero depende de un renglón al que le falta algo.
 - **—:** todavía no hay captura.

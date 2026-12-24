@@ -3,50 +3,50 @@ version: alpha
 name: Tasaria
 description: App de escritorio para calcular contribuciones de comercio exterior en México. Elegante, formal y callada.
 colors:
-  primary: "#1E3FA8"
+  primary: "#0F6B50"
   on-primary: "#FFFFFF"
   light:
-    canvas: "#F5F5F4"
+    canvas: "#F5F5F5"
     surface: "#FFFFFF"
-    sidebar: "#ECECEB"
-    selected: "#EEF0F6"
-    text: "#14161A"
-    text-secondary: "#4B4F57"
-    text-muted: "#63676F"
-    line: "#E4E4E3"
-    control-border: "#858890"
-    accent: "#1E3FA8"
-    accent-hover: "#17327F"
+    sidebar: "#EEEEEE"
+    selected: "#EEEEEE"
+    text: "#161616"
+    text-secondary: "#4F4F4F"
+    text-muted: "#646464"
+    line: "#DEDEDE"
+    control-border: "#888888"
+    accent: "#0F6B50"
+    accent-hover: "#0A503B"
     on-accent: "#FFFFFF"
-    ink: "#111728"
-    ink-raised: "#1F2740"
-    on-ink: "#F4F5F8"
-    on-ink-muted: "#A9B0C3"
-    warning: "#8A4B00"
-    warning-surface: "#FBF1E1"
-    error: "#A8261C"
-    error-surface: "#FBEAE8"
+    ink: "#232323"
+    ink-raised: "#333333"
+    on-ink: "#F5F5F5"
+    on-ink-muted: "#BABABA"
+    warning: "#A8380F"
+    warning-surface: "#FCEDE7"
+    error: "#B0123F"
+    error-surface: "#FBE9EE"
   dark:
-    canvas: "#0F1012"
-    surface: "#17181C"
-    sidebar: "#15161A"
-    selected: "#232838"
-    text: "#ECEDEF"
-    text-secondary: "#B4B7BE"
-    text-muted: "#989CA5"
-    line: "#2A2C32"
-    control-border: "#747881"
-    accent: "#9DB4FF"
-    accent-hover: "#B7C8FF"
-    on-accent: "#0B1230"
-    ink: "#1C2338"
-    ink-raised: "#29324F"
-    on-ink: "#F4F5F8"
-    on-ink-muted: "#A9B0C3"
-    warning: "#E5B062"
-    warning-surface: "#33291A"
-    error: "#F08D82"
-    error-surface: "#3A2220"
+    canvas: "#0A0A0A"
+    surface: "#121212"
+    sidebar: "#0E0E0E"
+    selected: "#1C1C1C"
+    text: "#F2F2F2"
+    text-secondary: "#ADADAD"
+    text-muted: "#8F8F8F"
+    line: "#262626"
+    control-border: "#717171"
+    accent: "#8EDCC0"
+    accent-hover: "#B0E8D4"
+    on-accent: "#06231A"
+    ink: "#232323"
+    ink-raised: "#333333"
+    on-ink: "#F5F5F5"
+    on-ink-muted: "#BABABA"
+    warning: "#FF9E80"
+    warning-surface: "#2E1B16"
+    error: "#FF7B93"
+    error-surface: "#31161D"
 typography:
   total:
     fontFamily: Inter
@@ -189,15 +189,15 @@ Versión 5, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajust
 
 ## Colors
 
-La marca es tinta: un azul casi negro. El trabajo ocurre sobre papel claro.
+Superficies, líneas y textos son los grises neutros de la página (`web/app/tonos.css`). El color queda para acciones y estados. El icono conserva la tinta `#111728`.
 
 - **Tinta (`ink`):** marca y bloque del total. Es el peso visual de la app.
-- **Azul (`accent`):** botón principal, foco, vínculos y lo que la persona capturó.
+- **Menta (`accent`):** botón principal, foco, vínculos y lo que la persona capturó.
 - **Negro (`text`):** lo que viene del catálogo o lo que la app calcula.
-- **Ámbar (`warning`):** falta un dato que la app ya sabe que necesita.
-- **Rojo (`error`):** captura inválida o fallo.
+- **Coral (`warning`):** falta un dato que la app ya sabe que necesita. Es cálido frente a la menta, así que se nota sobre los grises.
+- **Frambuesa (`error`):** captura inválida o fallo.
 
-**Temas de color.** Ajustes ofrece Añil, que es el de la marca, y Bosque, Petróleo, Ciruela y Grafito. Un tema cambia el acento, la tinta y el tono de los fondos, en claro y en oscuro. Textos, avisos y errores son iguales en todos. Los valores están en `Tema`, en `ui/controles.slint`. Todo texto conserva un contraste de 4.5 a 1 o más sobre cada fondo: mídelo si cambias un valor.
+**Temas de color.** Ajustes ofrece Menta, que es el inicial, y Olivo, Petróleo, Ciruela y Grafito. Un tema cambia solo el acento, en claro y en oscuro. Fondos, textos, avisos y errores son iguales en todos. El archivo del usuario guarda la posición: no cambies el orden. Los valores están en `Tema`, en `ui/controles.slint`. Todo texto conserva un contraste de 4.5 a 1 o más sobre cada fondo: mídelo si cambias un valor.
 
 No hay más colores. El color nunca es la única señal. El tema oscuro usa el grupo `dark` y sigue el tema del sistema.
 
@@ -250,7 +250,7 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Importe con moneda.** Flete, seguro y otros incrementables llevan su lista de moneda (USD, EUR, CAD, JPY, MXN). Vacía, dice "Moneda". Si la moneda no es MXN ni la de la factura, aparece un campo para su tipo de cambio. La app no supone ningún tipo de cambio.
 - **Renglón de liquidación.** Una línea de 36px: número, concepto, importe. Con foco muestra la operación y la fuente con su fecha. El renglón 3 es subtotal.
 - **Sin captura.** El importe muestra "—". Nunca 0.
-- **Dato faltante.** El importe se sustituye por "Falta" en ámbar, con la acción para capturarlo.
+- **Dato faltante.** El importe se sustituye por "Falta" en coral, con la acción para capturarlo.
 - **Total.** Bloque de tinta. "Total", "Total parcial" o "Sin total", con una sola línea que dice qué falta.
 - **Cifra de resumen.** Etiqueta, número y una línea. Un icono pequeño nombra el estado. Sin minigráficas ni flechas.
 - **Lista desplegable.** Se dibuja propia; un `ComboBox` invisible encima da teclado, menú y accesibilidad.
@@ -278,11 +278,12 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 
 ## Sitio web
 
-La página (`landing/`) y la documentación (`docs-sitio/`) usan estos colores, letra y pesos, con títulos más grandes. Las reglas de la app sobre portada y pie no aplican aquí.
+La página (`web/`) va en escala de grises; solo las capturas y los videos de la app van a color, a petición del usuario. La composición adapta la de resend.com: portada partida con el video de la liquidación a la derecha, título en dos tonos, tarjetas con video, rejilla de funciones y el nombre en grande al cierre. Las aclaraciones llevan un número pequeño en el texto y su nota al pie de la sección. La documentación (`docs-sitio/`) usa los mismos grises, rayas en su portada y títulos con segunda línea, y conserva su cabecera flotante. Los colores salen de `web/app/tonos.css` y las rayas de `web/lib/rayas.js`. Las dos usan la misma letra y pesos, con títulos más grandes. Las reglas de la app sobre portada y pie no aplican aquí.
 
-- La página va siempre en oscuro, sobre el lienzo de la app, para que los videos se integren. La documentación tiene los dos temas, con cabecera y portada en tinta. El azul de fondo aparece una sola vez, en la descarga.
-- La firma se repite: en la portada de la página, la liquidación es una pieza en perspectiva, y más abajo se puede editar. En la documentación, los nueve renglones son el índice.
+- La página y la documentación están en español de México y en inglés (`/en/` y `/documentacion/en/`). Un botón `EN`/`ES` en la cabecera lleva a la misma página en el otro idioma. La app solo está en español, y el texto en inglés lo dice. Las páginas legales no se traducen sin un abogado.
+- La página sigue al sistema, en claro u oscuro, y un botón lo cambia; la elección es la misma en la documentación, que tiene cabecera y portada en tinta. Fondo negro o papel, hasta 1216 px de contenido. El texto usa tuteo con tono formal, de empresa de tecnología. Cada título se completa con una segunda línea en gris. Los videos y las capturas de la app cambian con el tema; el total va siempre en oscuro. La hoja del pedimento tiene una versión oscura solo para la página: el PDF que genera la app es blanco, para imprimirlo.
+- La firma de la página son las rayas diagonales de la portada, en pares de una fina y una gruesa como el travesaño de la T. Son el único fondo animado y se quedan quietas con movimiento reducido. El desvanecido solo recorta la orilla de las rayas. En la documentación, los nueve renglones son el índice.
 - La barra lateral de la documentación copia la de la app: grupos en gris y fila elegida en blanco.
-- Los videos van en bucle, sin controles encima. Se detienen al mantenerlos presionados. Un botón discreto abajo a la derecha los pausa: es obligatorio por accesibilidad.
+- Los videos van en bucle, sin controles encima. Se detienen al mantenerlos presionados. Un botón discreto abajo a la derecha los pausa: es obligatorio por accesibilidad. El recorrido lleva cuatro botones debajo que saltan a cada parte.
 - Movimiento: entradas de 700 a 1000 ms una sola vez, respuesta al presionar de 160 ms y nada en las páginas de consulta. Con movimiento reducido, los videos no arrancan solos.
 - Las imágenes y los videos salen de la app. Sin fotos de archivo, logotipos de clientes, cifras de uso ni testimonios inventados.

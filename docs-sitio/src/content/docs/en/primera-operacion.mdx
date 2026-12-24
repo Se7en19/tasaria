@@ -1,0 +1,51 @@
+---
+title: Your first operation
+description: Record a complete import and review its assessment line by line.
+head:
+  - tag: title
+    content: "Calculate your first import step by step | Tasaria"
+---
+import { Steps } from '@astrojs/starlight/components';
+import Captura from '../../../components/Captura.astro';
+
+This example walks through the whole process with made-up data. It is not a case validated by a customs broker. The app is in Spanish, so the names on screen appear here as you see them.
+
+<Steps>
+
+1. Open **Nueva operación** (New operation) in the sidebar, or press <kbd>Ctrl</kbd> <kbd>N</kbd>.
+
+2. In **Fracción o descripción** (Tariff item or description), type `7304.19.01` and press <kbd>Enter</kbd>. You can also type Spanish words, such as "tubos acero".
+
+3. Fill in **Operación y valor** (Operation and value).
+
+   | Field | Value |
+   |---|---|
+   | País de origen (Country of origin) | China |
+   | Fecha (Date) | 23/12/2026 |
+   | Cantidad (Quantity) | 1000 |
+   | Precio unitario (Unit price) | 28.50, with USD at the end of the field |
+   | Tipo de cambio (Exchange rate) | 17.2450 |
+
+4. Choose the **FOB** Incoterm and enter the expenses in USD: freight `1500`, insurance `220` and other `80`.
+
+5. Check the assessment. It shows **Total parcial** (Partial total) and $301,293.00, because the anti-dumping duty and IEPS are missing.
+
+6. Select each line marked **Falta** (Missing) and enter the amount. If the tax does not apply, enter `0`.
+
+7. Name the operation and save it with <kbd>Ctrl</kbd> <kbd>S</kbd>.
+
+</Steps>
+
+<Captura pagina="calculo" alt="The sample operation with a partial total of 301,293.00 pesos" />
+
+## Reviewing the assessment
+
+Select a line to see its formula and source. The app highlights the lines involved. **Ver cuenta** (Show math) expands all of them.
+
+## Empty values and zero
+
+An empty field means the value is unknown. A `0` means you confirmed there is no amount. The app never swaps one for the other: if you leave the insurance of an FOB operation empty, the assessment stays partial.
+
+## Number format
+
+Use a period as the decimal separator. The comma only separates thousands: `1,500.25` is valid and `28,50` is flagged as an error.

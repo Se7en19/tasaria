@@ -1,38 +1,50 @@
-/* Hallmark · design-system: DESIGN.md · genre: atmospheric · redesign: full · hero: la liquidación en video como pieza en perspectiva · signature: la cuenta a la vista · nav: barra translúcida con una acción · footer: aviso y enlaces */
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · referencia de estructura: resend.com, a petición del cliente */
-/* La página va siempre en oscuro: es el fondo de la app en los videos. */
+/* Hallmark · design-system: DESIGN.md · genre: modern-minimal · redesign: restyle · hero: la liquidación en video como pieza en perspectiva · signature: la cuenta a la vista, sobre una hoja de liquidación · nav: barra translúcida con GitHub, tema y una acción · footer: aviso y dos columnas */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · referencia de estructura: resend.com, a petición del cliente */
+/* Claro u oscuro según el sistema; el botón de la cabecera lo cambia. Videos, total y descarga se quedan en oscuro. */
 
 @font-face { font-family: Inter; src: url(fuentes/Inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url(fuentes/IBMPlexMono-Regular.woff2) format("woff2"); font-display: swap; }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --letra: Inter, sans-serif;
   --clave: "IBM Plex Mono", monospace;
-  --lienzo: #0f1012;
-  --velo: rgb(15 16 18 / 0.78);
-  --papel: #17181c;
-  --marcado: #232838;
-  --texto: #ecedef;
-  --texto-2: #b4b7be;
-  --texto-3: #989ca5;
-  --linea: #2a2c32;
-  --control: #747881;
-  --acento: #9db4ff;
-  --sobre-acento: #0b1230;
-  --aviso: #e5b062;
-  --error: #f08d82;
+  --lienzo: light-dark(#f5f5f4, #0f1012);
+  --velo: light-dark(rgb(245 245 244 / 0.8), rgb(15 16 18 / 0.78));
+  --papel: light-dark(#ffffff, #17181c);
+  --marcado: light-dark(#eef0f6, #232838);
+  --texto: light-dark(#14161a, #ecedef);
+  --texto-2: light-dark(#4b4f57, #b4b7be);
+  --texto-3: light-dark(#63676f, #989ca5);
+  --linea: light-dark(#e0e0de, #2a2c32);
+  --control: light-dark(#858890, #747881);
+  --acento: light-dark(#1e3fa8, #9db4ff);
+  --sobre-acento: light-dark(#ffffff, #0b1230);
+  --aviso: light-dark(#8a4b00, #e5b062);
+  --error: light-dark(#a8261c, #f08d82);
   --tinta: #111728;
-  --bloque: #1c2338;
+  --bloque: light-dark(#111728, #1c2338);
   --canto: #2c3550;
   --azul: #1e3fa8;
+  --boton: light-dark(#1e3fa8, #f4f5f8);
+  --boton-encima: light-dark(#17327f, #dfe3ee);
+  --sobre-boton: light-dark(#ffffff, #111728);
   --sobre-tinta: #f4f5f8;
-  --sobre-tinta-encima: #dfe3ee;
   --sobre-tinta-2: #b4bbcd;
   --sobre-azul-2: #d3dcf7;
+  /* Fondo: hoja de liquidación en color plano, sin degradados */
+  --banda: light-dark(#ececeb, #15161a);
+  --hoja: light-dark(#eef0f6, #111728);
+  --raya: light-dark(rgb(30 63 168 / 0.12), rgb(157 180 255 / 0.11));
   --curva: cubic-bezier(0.23, 1, 0.32, 1);
   --barra: 64px;
+  /* Ancho útil: en escritorio aprovecha la pantalla; en celular deja 20 px por lado. */
+  --ancho: min(1680px, 100% - clamp(40px, 8vw, 128px));
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* Lo que es pantalla de la app o va sobre añil usa siempre los colores oscuros. */
+.marco, .descargar { color-scheme: dark; }
 
 *, ::before, ::after { box-sizing: border-box; margin: 0; }
 html, body { overflow-x: clip; }
@@ -45,12 +57,12 @@ a:hover { text-decoration-color: currentcolor; }
 a, button, summary, input { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
 h1, h2, h3 { font-weight: 500; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
-h1 { font-size: clamp(2.5rem, 5.4vw, 4.5rem); line-height: 1.03; letter-spacing: -0.04em; }
+h1 { font-size: clamp(2.5rem, 5.4vw, 5.5rem); line-height: 1.03; letter-spacing: -0.04em; }
 h2 { font-size: clamp(2rem, 4.2vw, 3.375rem); line-height: 1.08; letter-spacing: -0.034em; }
 h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.012em; }
 p { color: var(--texto-2); text-wrap: pretty; }
 
-.ancho { width: min(1120px, 100% - clamp(40px, 8vw, 96px)); margin-inline: auto; }
+.ancho { width: var(--ancho); margin-inline: auto; }
 section { padding-block: clamp(72px, 10vw, 144px); }
 .saltar { position: absolute; left: 16px; top: -80px; z-index: 3; padding: 12px 16px; background: var(--papel); }
 .saltar:focus { top: 16px; }
@@ -66,12 +78,32 @@ section { padding-block: clamp(72px, 10vw, 144px); }
 .abrir { display: none; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--texto); cursor: pointer; }
 #menu { inset: var(--barra) 0 auto; width: auto; max-width: none; margin: 0; padding: 8px 8px 16px; border: 0; border-bottom: 1px solid var(--linea); background: var(--lienzo); transform-origin: top; }
 
-.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: 8px; background: var(--sobre-tinta); color: var(--tinta); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--curva); }
-.boton:hover { background: var(--sobre-tinta-encima); }
-.boton:active, .pausa:active { transform: scale(0.97); }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: 8px; background: var(--boton); color: var(--sobre-boton); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--curva); }
+.boton:hover { background: var(--boton-encima); }
+.boton:active, .pausa:active, .tema:active, .github:active { transform: scale(0.97); }
 .chico { min-height: 40px; padding-inline: 16px; font-size: 0.9375rem; }
 .secundario { background: none; border-color: var(--linea); color: var(--texto); }
 .secundario:hover { background: var(--papel); border-color: var(--control); }
+
+/* Fondo: bandas planas que se alternan, de orilla a orilla. */
+section.ancho { width: auto; padding-inline: calc((100% - var(--ancho)) / 2); }
+.banda { background: var(--banda); border-block: 1px solid var(--linea); }
+/* La liquidación se apoya en un bloque de tinta con sus renglones. */
+.portada { position: relative; isolation: isolate; }
+.portada::before { content: ""; position: absolute; inset: 0 0 0 calc(50% + 56px); z-index: -1; background: linear-gradient(var(--raya) 1px, transparent 1px) 0 0 / 100% 40px var(--hoja); border-left: 1px solid var(--linea); }
+
+.accesos { display: flex; align-items: center; gap: 8px; }
+.github, .tema { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; border: 1px solid var(--linea); border-radius: 8px; background: none; color: var(--texto); cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--curva); }
+.github { padding-inline: 12px; font-size: 0.9375rem; font-weight: 500; text-decoration: none; }
+:is(.github, .tema):hover { background: var(--papel); border-color: var(--control); }
+.tema { display: none; }
+.js .tema { display: inline-flex; }
+.i-sol, :root[data-theme="dark"] .i-luna { display: none; }
+:root[data-theme="dark"] .i-sol { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .i-sol { display: block; }
+  :root:not([data-theme="light"]) .i-luna { display: none; }
+}
 
 /* Portada */
 .portada { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(40px, 6vw, 80px); align-items: center; min-height: min(calc(100svh - var(--barra)), 860px); padding-block: 40px; }
@@ -91,7 +123,7 @@ video { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-t
 .pieza .pausa { margin-top: 32px; }
 
 /* La pieza de la portada: la liquidación con grosor, inclinada, que se endereza al bajar */
-.pieza { width: min(100%, 392px, (100svh - var(--barra) - 124px) * 0.63); justify-self: center; perspective: 1400px; }
+.pieza { width: min(100%, 520px, (100svh - var(--barra) - 124px) * 0.63); justify-self: center; perspective: 1400px; }
 .pieza .marco { position: relative; overflow: visible; background: none; outline: 0; transform: rotateY(-20deg) rotateX(7deg); transform-style: preserve-3d; }
 .pieza .marco::before, .pieza .marco::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--canto); border-radius: 14px; background: var(--tinta); }
 .pieza .marco::before { transform: translateZ(-56px); }
@@ -170,34 +202,97 @@ tbody th { padding-right: 16px; }
 .cortina img:last-child { clip-path: inset(0 0 0 50%); }
 
 .privacidad .donde { margin-top: 12px; padding: 16px 24px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); }
-.privacidad .video { width: min(100%, 860px); margin-top: 12px; }
+.privacidad .video { width: min(100%, 1100px); margin-top: 12px; }
 .donde strong { color: var(--texto); font-weight: 500; }
 .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px 48px; }
 .columnas strong { display: block; margin-bottom: 4px; color: var(--texto); font-weight: 500; }
 
-.descargar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; padding: clamp(32px, 6vw, 72px); border-radius: 20px; background: var(--azul); }
-.descargar h2 { grid-column: 1 / -1; }
+.descargar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; align-items: start; padding: clamp(32px, 6vw, 72px); border-radius: 20px; background: var(--azul); }
+.descargar h2 { grid-column: 1 / -1; color: var(--sobre-tinta); }
 .descargar p { max-width: 40ch; color: var(--sobre-azul-2); }
 .descargar :focus-visible { outline-color: var(--sobre-tinta); }
 .opcion { display: grid; justify-items: start; align-content: start; gap: 16px; }
+.opcion img { width: 22px; height: 26px; }
+/* Con el sistema reconocido queda una sola opción, junto al título. */
+.descargar[data-so] h2 { grid-column: auto; }
+.descargar[data-so="linux"] [data-so="windows"], .descargar[data-so="windows"] [data-so="linux"] { display: none; }
+.descargar[data-so] .opcion { grid-row: span 2; }
+.otro { grid-column: 1; align-self: end; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sobre-azul-2); font: inherit; font-size: 0.9375rem; text-align: left; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; cursor: pointer; }
+.otro:hover { color: var(--sobre-tinta); }
+.otro[hidden] { display: none; }
 
-footer { border-top: 1px solid var(--linea); }
-.pie { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 48px; padding-block: 64px 40px; font-size: 0.9375rem; }
-.aviso { display: grid; align-content: start; gap: 16px; }
+/* El remate del pie repite la marca: raya fina sobre raya gruesa. */
+.pie::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; border-top: 1px solid var(--control); border-bottom: 3px solid var(--control); }
+.pie { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px 48px; padding-block: 64px 40px; font-size: 0.9375rem; }
+.aviso { display: grid; align-content: start; justify-items: start; gap: 16px; }
 .aviso p { max-width: 52ch; }
 .aviso .marca { color: var(--texto); }
-.pie nav { display: grid; justify-items: start; }
+.pie nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: start; }
+.pie nav > div { display: grid; justify-items: start; align-content: start; }
+.pie h2 { padding-bottom: 8px; color: var(--texto); font-size: 0.9375rem; letter-spacing: 0; }
 .pie nav a { display: flex; align-items: center; min-height: 44px; color: var(--texto-2); text-decoration: none; transition: color 160ms ease; }
 .pie nav a:hover { color: var(--texto); }
 .creditos { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--linea); font-size: 0.875rem; }
 
+/* Entre el menú y el escritorio la cabecera va justa: GitHub queda en su logo y los enlaces se juntan. */
+/* Escritorio: el recorrido cabe entero en la ventana. */
+@media (min-width: 861px) {
+  #video .video { width: min(100%, (100svh - var(--barra) - 96px) * 1.6); margin-inline: auto; }
+  .portada h1 { max-width: 13ch; }
+}
+/* Tarifa y operaciones: hasta 860 px, una columna; hasta 1199, video a todo el ancho. */
+@media (min-width: 861px) and (max-width: 1199px) {
+  .tarjetas { grid-template-columns: minmax(0, 1fr); gap: 72px; }
+}
+/* Desde 1200 px, cada función es un renglón: el texto a la izquierda y la app en grande a la derecha. */
+@media (min-width: 1200px) {
+  .tarjetas { grid-template-columns: minmax(0, 1fr); gap: clamp(72px, 8vw, 144px); }
+  .tarjetas article { grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, 4vw, 80px); }
+  .tarjetas article > * { grid-column: 1; }
+  .tarjetas .video { grid-column: 2; grid-row: 1 / -1; }
+  .tarjetas h3 { grid-row: 2; font-size: 1.75rem; }
+  .tarjetas p { grid-row: 3; max-width: 36ch; font-size: 1.125rem; }
+  .tarjetas a { grid-row: 4; }
+}
+/* Escritorio: la ventana sigue más allá de la orilla derecha, así el corte es el de la pantalla. */
+@media (min-width: 861px) {
+  .tarjetas .video { justify-self: stretch; width: auto; margin-right: calc(-1 * max(clamp(20px, 4vw, 64px), 50vw - 840px)); }
+  .tarjetas .marco { border-radius: 12px 0 0 12px; }
+  .tarjetas .pausa { margin-right: clamp(20px, 4vw, 64px); }
+}
+/* Celular: el mismo video, recortado a la sección, para que la letra se lea. */
+@media (max-width: 860px) {
+  .js .tarjetas .marco video { height: auto; max-width: none; }
+  .js .tarjetas article:nth-child(1) .marco { aspect-ratio: 1030 / 640; }
+  .js .tarjetas article:nth-child(1) video { width: 138.25%; margin: -16.89% 0 0 -37.28%; }
+  .js .tarjetas article:nth-child(2) .marco { aspect-ratio: 810 / 504; }
+  .js .tarjetas article:nth-child(2) video { width: 170.37%; margin: -44.2% 0 0 -47.65%; }
+}
+
+@media (max-width: 1023px) {
+  .github { padding-inline: 0; }
+  .github span { display: none; }
+  .enlaces { gap: 0; }
+  .enlaces a { padding-inline: 8px; }
+}
+
 @media (max-width: 860px) {
   .doble, .pie, .tarjetas, .portada, .descargar { grid-template-columns: minmax(0, 1fr); }
+  .descargar[data-so] h2, .otro { grid-column: 1 / -1; }
+  .descargar[data-so] .opcion { grid-row: auto; }
+  .portada::before { left: 0; background: var(--hoja); border-left: 0; }
   .portada { padding-block: 56px; }
   .pieza { width: min(82%, 340px); }
   .enlaces { display: none; }
   .barra .marca { margin-right: auto; }
   .abrir { display: grid; margin-right: -12px; }
+  .accesos { gap: 4px; }
+}
+@media (max-width: 560px) {
+  .github { display: none; }
+}
+@media (max-width: 359px) {
+  .accesos .boton { display: none; }
 }
 @media (max-width: 560px) {
   .acciones .boton, .opcion .boton { width: 100%; }
@@ -236,7 +331,7 @@ footer { border-top: 1px solid var(--linea); }
     #video .marco { animation: acercar linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @media (min-width: 900px) and (min-height: 640px) {
       .temas { height: 200vh; padding-block: 0; view-timeline: --temas block; }
-      .fijo { position: sticky; top: var(--barra); width: min(1120px, 100% - clamp(40px, 8vw, 96px), (100vh - 320px) * 1.6); display: grid; align-content: center; min-height: calc(100vh - var(--barra)); padding-block: 24px; }
+      .fijo { position: sticky; top: var(--barra); width: min(var(--ancho), (100vh - 280px) * 1.6); display: grid; align-content: center; min-height: calc(100vh - var(--barra)); padding-block: 24px; }
       .fijo .centro { gap: 12px; margin-bottom: 28px; }
       .fijo h2 { max-width: none; font-size: clamp(2rem, 3.4vw, 2.75rem); }
       .cortina img:last-child { animation: cortina linear both; animation-timeline: --temas; animation-range: contain 10% contain 85%; }

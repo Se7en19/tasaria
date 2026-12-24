@@ -1,29 +1,29 @@
 ---
 import Pagination from 'virtual:starlight/components/Pagination';
 import Marca from './Marca.astro';
-const inicio = Astro.locals.starlightRoute.id === '';
-const base = Astro.locals.starlightRoute.siteTitleHref;
+import { idioma } from '../idioma';
+const { t, sitio, inicio, docs: base } = idioma(Astro.locals.starlightRoute);
 ---
 
 {!inicio && <div class="paginas"><Pagination /></div>}
-<footer class:list={{ tinta: inicio }}>
+<footer class:list={{ ancho: inicio }}>
 	<div>
 		{inicio && <p class="marca" translate="no"><Marca />Tasaria</p>}
-		<p>Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Verifica cada dato antes de declarar.</p>
-		<p class="vinculos"><a href="/">Página de la app</a><a href="/#descargar">Descargar</a><a href={`${base}limites/`}>Límites</a><a href={`${base}terminos/`}>Términos de uso</a><a href={`${base}aviso-de-privacidad/`}>Aviso de privacidad</a></p>
+		<p>{t('Herramienta de apoyo. No sustituye al agente aduanal ni a la autoridad. Verifica cada dato antes de declarar.', 'A support tool. It does not replace a customs broker or the authority. Verify every value before filing.')}</p>
+		<p class="vinculos"><a href={sitio}>{t('Sitio de Tasaria', 'Tasaria site')}</a><a href={`${sitio}#descargar`}>{t('Descargar', 'Download')}</a><a href={`${base}limites/`}>{t('Límites', 'Limits')}</a><a href={`${base}terminos/`}>{t('Términos de uso', 'Terms of use')}</a><a href={`${base}aviso-de-privacidad/`}>{t('Aviso de privacidad', 'Privacy notice')}</a></p>
 	</div>
 </footer>
 
 <style>
 	.paginas { margin-top: 4rem; }
-	footer { margin-top: 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--sl-color-hairline-light); font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	footer { margin-top: 2.5rem; padding-block: 1.5rem; border-top: 1px solid var(--linea); font-size: var(--sl-text-sm); color: var(--texto-2); }
 	footer p + p { margin-top: 0.75rem; }
 	.vinculos { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-	.vinculos a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--sl-color-gray-2); text-decoration: none; }
-	.vinculos a:hover { text-decoration: underline; }
-	.tinta { margin-top: 0; padding-block: 4rem; border: 0; background: var(--tinta); color: var(--sobre-tinta-2); font-size: 0.9375rem; }
-	.tinta div { width: var(--ancho); margin-inline: auto; }
-	.tinta p { max-width: 60ch; }
-	.tinta .vinculos a { color: var(--sobre-tinta); }
-	.marca { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; font-weight: 500; color: var(--sobre-tinta); }
+	.vinculos a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--texto-2); text-decoration: none; }
+	.vinculos a:hover { color: var(--texto); text-decoration: underline; }
+	.ancho { margin-top: 0; padding-block: 4rem 2.5rem; font-size: 0.9375rem; }
+	.ancho div { width: var(--ancho); margin-inline: auto; }
+	.ancho p { max-width: 60ch; }
+	.ancho .vinculos { max-width: none; }
+	.marca { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--texto); }
 </style>

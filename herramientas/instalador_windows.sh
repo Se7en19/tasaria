@@ -11,10 +11,12 @@ if [ -z "$exe" ]; then
     exe="${CARGO_TARGET_DIR:-target}/x86_64-pc-windows-gnu/release/tasaria.exe"
 fi
 mkdir -p dist/windows/imagenes
+# ImageMagick 7 se llama magick; el 6 de Ubuntu, convert.
+magick=$(command -v magick || command -v convert)
 cp "$exe" dist/windows/Tasaria.exe
 for i in lateral cabecera; do
     # Al doble de tamaño, para pantallas de alta densidad.
-    rsvg-convert -z 2 "recursos/instalador/$i.svg" | magick - -alpha off -type TrueColor "BMP3:dist/windows/imagenes/$i.bmp"
+    rsvg-convert -z 2 "recursos/instalador/$i.svg" | "$magick" - -alpha off -type TrueColor "BMP3:dist/windows/imagenes/$i.bmp"
 done
 salida="Tasaria-Setup-$version.exe"
 rm -f dist/windows/Tasaria-Setup-*.exe

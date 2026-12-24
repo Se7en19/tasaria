@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { liquidar, numero, pesos } from '../landing/cuenta.js';
+import { liquidar, numero, pesos } from '../web/lib/cuenta.js';
 
 const base = { cantidad: numero('1000'), precio: numero('28.50'), tc: numero('17.2450'), cuota: null, ieps: null };
 const r = liquidar(base);

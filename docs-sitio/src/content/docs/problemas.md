@@ -14,15 +14,15 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 ## Al abrir una operación guardada
 
-**«La fracción no está en esta tarifa. Elige otra.»** La tarifa de la app cambió y ya no tiene esa fracción. Busca la que la sustituye.
+**«La fracción no está en esta tarifa. Elige otra.»** La tarifa de la aplicación cambió y ya no tiene esa fracción. Localiza la fracción que la sustituye.
 
-**«El total cambió desde que guardaste esta operación. Revísalo.»** La versión actual de la app calcula un total distinto. Compara los renglones y guarda otra vez cuando estés de acuerdo.
+**«El total cambió desde que guardaste esta operación. Revísalo.»** La versión actual de la aplicación calcula un total distinto. Compara los renglones y vuelve a guardar una vez que lo confirmes.
 
 ## Al abrir
 
 **«Abre tus datos».** El equipo no tiene la llave, o creaste una contraseña. Escribe tu código de recuperación o tu contraseña. Puedes escribir el código sin guiones y en minúsculas.
 
-**Perdí el código y la contraseña.** Nadie puede recuperar ese archivo. Si Tasaria todavía abre en otro equipo o sesión, crea un código nuevo en **Ajustes > Seguridad**. Si no abre, pulsa **Empezar de nuevo**: la app abre vacía y conserva el archivo como `Operaciones sin abrir 1.json`.
+**Perdí el código y la contraseña.** No es posible recuperar ese archivo. Si Tasaria todavía abre en otro equipo o sesión, crea un código nuevo en **Ajustes > Seguridad**. Si no abre, selecciona **Empezar de nuevo**: la aplicación abre vacía y conserva el archivo como `Operaciones sin abrir 1.json`.
 
 **«Este equipo no tiene un llavero disponible».** En Linux, instala GNOME Keyring o KWallet para abrir sin contraseña. También puedes seguir con la contraseña.
 
@@ -30,13 +30,13 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 ## Al guardar
 
-**«El archivo de operaciones está dañado o no es de Tasaria. No se modificó nada.»** La app no pudo leer el archivo y lo dejó como estaba.
+**«El archivo de operaciones está dañado o no es de Tasaria. No se modificó nada.»** La aplicación no pudo leer el archivo y lo conservó sin cambios.
 
-1. Pulsa **Empezar de nuevo**. La app conserva el archivo dañado con otro nombre.
+1. Selecciona **Empezar de nuevo**. La aplicación conserva el archivo dañado con otro nombre.
 2. Guarda tu código de recuperación nuevo.
-3. En **Ajustes > Archivos**, pulsa **Restaurar** y elige tu respaldo.
+3. En **Ajustes > Archivos**, selecciona **Restaurar** y elige tu respaldo.
 
-**«El archivo de operaciones es de una versión más nueva.»** Abriste el archivo con una versión anterior de la app. Instala la más reciente.
+**«El archivo de operaciones es de una versión más nueva.»** Abriste el archivo con una versión anterior de la aplicación. Instala la más reciente.
 
 ## Al restaurar
 
@@ -50,4 +50,4 @@ description: Causa y solución de los avisos y errores más comunes de Tasaria.
 
 ## Al instalar en Windows
 
-SmartScreen puede mostrar un aviso porque el instalador no tiene firma digital. Ábrelo solo si lo obtuviste de una fuente en la que confías.
+SmartScreen puede mostrar un aviso porque el instalador no tiene firma digital. Ejecútalo únicamente si lo obtuviste de una fuente confiable.

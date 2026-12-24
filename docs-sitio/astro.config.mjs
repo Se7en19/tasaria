@@ -11,11 +11,12 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Tasaria',
-			description: 'Documentación de Tasaria, app de escritorio para calcular contribuciones de importación en México.',
+			description: 'Documentación de Tasaria, aplicación de escritorio para calcular contribuciones de importación en México.',
 			favicon: '/favicon.svg',
-			locales: { root: { label: 'Español', lang: 'es-MX' } },
+			locales: { root: { label: 'Español', lang: 'es-MX' }, en: { label: 'English', lang: 'en' } },
+			routeMiddleware: './src/idioma.ts',
 			customCss: ['./src/styles/marca.css'],
-			expressiveCode: { defaultProps: { frame: 'none' }, styleOverrides: { borderRadius: '0.75rem' } },
+			expressiveCode: { defaultProps: { frame: 'none' }, styleOverrides: { borderRadius: '1rem' } },
 			head: [
 				{ tag: 'meta', attrs: { property: 'og:image', content: `${sitio}/social.png` } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
@@ -23,7 +24,8 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Tasaria: liquidación de ejemplo con total parcial de 301,293 pesos' } },
 				// Starlight escribe es-MX; Open Graph usa guion bajo.
 				{ tag: 'meta', attrs: { property: 'og:locale', content: 'es_MX' } },
-				{ tag: 'meta', attrs: { name: 'theme-color', content: '#111728' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#f5f5f5' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#0a0a0a' } },
 			],
 			components: {
 				Header: './src/components/Cabecera.astro',
@@ -34,10 +36,10 @@ export default defineConfig({
 				Footer: './src/components/Pie.astro',
 			},
 			sidebar: [
-				{ label: 'Empezar', items: [{ slug: 'index', label: 'Inicio' }, 'instalar', 'primera-operacion'] },
-				{ label: 'Usar la app', items: ['resolver-faltantes', 'monedas', 'incoterms', 'tarifa', 'operaciones', 'exportar', 'pedimento', 'ajustes', 'atajos', 'problemas'] },
-				{ label: 'Referencia', items: ['calculo', 'glosario', 'datos', 'privacidad', 'limites', 'desarrollo'] },
-				{ label: 'Legal', items: ['terminos', 'aviso-de-privacidad'] },
+				{ label: 'Empezar', translations: { en: 'Get started' }, items: [{ slug: 'index', label: 'Inicio', translations: { en: 'Home' } }, 'instalar', 'primera-operacion'] },
+				{ label: 'Guías de uso', translations: { en: 'Guides' }, items: ['resolver-faltantes', 'monedas', 'incoterms', 'tarifa', 'operaciones', 'exportar', 'pedimento', 'ajustes', 'atajos', 'problemas'] },
+				{ label: 'Referencia', translations: { en: 'Reference' }, items: ['calculo', 'glosario', 'datos', 'privacidad', 'limites', 'desarrollo'] },
+				{ label: 'Legal', translations: { en: 'Legal' }, items: ['terminos', 'aviso-de-privacidad'] },
 			],
 		}),
 	],

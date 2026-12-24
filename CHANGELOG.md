@@ -2,6 +2,13 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## [1.2.0] - 2026-12-23
+
+### Cambios
+- Colores nuevos, iguales a los de la página: fondos en gris neutro, acciones en menta y datos faltantes en coral, en claro y en oscuro.
+- El aviso de los PDF del pedimento usa el mismo coral.
+- Ajustes > Apariencia: Menta y Olivo sustituyen a Añil y Bosque. Si usabas uno de esos dos, la app abre con el que ocupa su lugar.
+
 ## [1.1.1] - 2026-12-23
 
 ### Correcciones

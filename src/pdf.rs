@@ -40,7 +40,7 @@ impl Tinta {
         match self {
             Tinta::Negra => "0.08 0.09 0.1 rg",
             Tinta::Tenue => "0.39 0.4 0.44 rg",
-            Tinta::Aviso => "0.54 0.29 0 rg",
+            Tinta::Aviso => "0.66 0.22 0.06 rg",
         }
     }
 }

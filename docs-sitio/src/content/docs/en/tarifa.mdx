@@ -1,0 +1,36 @@
+---
+title: Tariff, duties and catalogs
+description: Look up tariff items, anti-dumping duties, Incoterms and customs offices.
+head:
+  - tag: title
+    content: "Search tariff items and anti-dumping duties | Tasaria"
+---
+import Captura from '../../../components/Captura.astro';
+
+## Tariff
+
+Press <kbd>Ctrl</kbd> <kbd>K</kbd> and type a tariff item or words for the goods, in Spanish. The search also covers heading and subheading texts, so it finds records whose description only says "Los demás" (others).
+
+<Captura pagina="tarifa" alt="Search results for steel tubes with the detail of one tariff item" />
+
+The right panel shows the description, the levels in the law, the NICO, the unit, the import duty and the countries with anti-dumping duty. **Usar en la operación** (Use in operation) takes the item to the calculation screen.
+
+## Favorites
+
+The star icon saves a tariff item with its NICO. Find them under **Favoritas** and **Inicio** (Home).
+
+## Anti-dumping duties
+
+Filter the list by tariff item, country or goods, and by type:
+
+- **Percentage:** the app calculates the amount on the customs value.
+- **Special:** the duty uses another base, such as dollars per kilo. You enter the amount.
+- **No detail:** the item is on the Ministry of Economy list and the app does not have its duty.
+
+The duty depends on the exact goods and exporter. Check it in the Official Gazette (DOF).
+
+<Captura pagina="cuotas" alt="List of anti-dumping duties with the detail of one" />
+
+## Incoterms and customs offices
+
+The Incoterms table shows which expenses the app adds under each one. See [Incoterms and expenses](/documentacion/en/incoterms/). The customs office list shows the office and section code from Annex 22. The official text publishes 11 without a code, and the app says so.

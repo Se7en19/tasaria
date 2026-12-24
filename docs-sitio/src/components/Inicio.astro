@@ -1,135 +1,152 @@
 ---
 import { getCollection } from 'astro:content';
 import Captura from './Captura.astro';
-import { renglones } from '../renglones';
+import { renglonesDe } from '../renglones';
+import { idioma } from '../idioma';
 
-const base = Astro.locals.starlightRoute.siteTitleHref;
+const { en, t, docs: base } = idioma(Astro.locals.starlightRoute);
+const renglones = renglonesDe(en);
 const paginas = new Map((await getCollection('docs')).map((p) => [p.id, p.data]));
-const datos = (id: string) => ({ href: `${base}${id}/`, titulo: paginas.get(id)!.title, texto: paginas.get(id)!.description });
+const datos = (id: string) => {
+	const p = paginas.get(en ? `en/${id}` : id)!;
+	return { href: `${base}${id}/`, titulo: p.title, texto: p.description };
+};
 const uso = ['resolver-faltantes', 'monedas', 'operaciones', 'exportar'].map(datos);
 const referencia = ['glosario', 'datos', 'problemas', 'privacidad', 'limites'].map(datos);
 const tarifa = datos('tarifa');
 ---
 
 <div class="inicio not-content">
-	<section class="tinta">
-		<div class="ancho portada">
-			<div class="entrada">
-				<h1 id="_top">Documentación de Tasaria</h1>
-				<p>Instala la app, calcula tu primera operación y revisa de dónde sale cada importe.</p>
-				<div class="acciones">
-					<a class="boton" href={`${base}primera-operacion/`}>Calcula tu primera operación</a>
-					<a class="boton secundario" href={`${base}instalar/`}>Instala la app</a>
-				</div>
-			</div>
-			<nav class="panel" aria-labelledby="indice">
-				<h2 id="indice">Cómo se calcula cada renglón</h2>
-				<ol>
-					{renglones.map((r) => (
-						<li><a href={`${base}calculo/#${r.id}`}><span class="n">{r.n}</span><span class="nombre">{r.nombre}</span><span class="operacion">{r.operacion}</span></a></li>
-					))}
-				</ol>
-			</nav>
+	<section class="portada">
+		<canvas class="fondo" aria-hidden="true"></canvas>
+		<h1 id="_top">{t('Documentación de Tasaria', 'Tasaria documentation')}</h1>
+		<p>{t('Instala la aplicación, calcula tu primera operación y consulta el origen de cada importe.', 'Install the app, calculate your first operation and check where each amount comes from.')}</p>
+		<div class="acciones">
+			<a class="boton" href={`${base}primera-operacion/`}>{t('Calcular tu primera operación', 'Calculate your first operation')}</a>
+			<a class="boton secundario" href={`${base}instalar/`}>{t('Instalar la aplicación', 'Install the app')}</a>
 		</div>
 	</section>
 
-	<section class="ancho que">
-		<h2>Qué es Tasaria</h2>
-		<div>
-			<p>Tasaria calcula las contribuciones de una importación a México: IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación. Funciona en tu computadora y sin conexión. No necesitas una cuenta.</p>
-			<p>La liquidación tiene nueve renglones numerados. Cada uno muestra la operación que lo produjo y la fuente del dato. Cuando falta algo, el renglón dice «Falta» y el total cambia a «Total parcial».</p>
+	<section class="ancho">
+		<div class="centro"><h2 id="indice">{t('Método de cálculo.', 'How it is calculated.')}</h2><p>{t('Nueve renglones, cada uno con su fórmula.', 'Nine lines, each with its formula.')}</p></div>
+		<nav class="panel indice" aria-labelledby="indice">
+			<ol>
+				{renglones.map((r) => (
+					<li><a href={`${base}calculo/#${r.id}`}><span class="n">{r.n}</span><span class="nombre">{r.nombre}</span><span class="operacion">{r.operacion}</span></a></li>
+				))}
+			</ol>
+		</nav>
+	</section>
+
+	<section class="ancho dos">
+		<h2>{t('Qué es Tasaria.', 'What Tasaria is.')}</h2>
+		<div class="texto">
+			<p>{t('Tasaria calcula las contribuciones de una importación a México: IGI, cuota compensatoria, IEPS, DTA, IVA, prevalidación y contraprestación. Funciona en tu computadora, sin conexión y sin necesidad de una cuenta.', 'Tasaria calculates the taxes on an import into Mexico: import duty, anti-dumping duty, IEPS, DTA, VAT and the pre-validation and service fees. It runs on your computer, offline and with no account. The app interface is in Spanish.')}</p>
+			<p>{t('La liquidación tiene nueve renglones numerados. Cada uno muestra la operación que lo genera y la fuente del dato. Cuando falta información, el renglón indica «Falta» y el total cambia a «Total parcial».', 'The assessment has nine numbered lines. Each shows its formula and the source of the data. When information is missing, the line reads "Falta" (missing) and the total changes to "Total parcial" (partial total).')}</p>
 		</div>
 	</section>
 
-	<section class="ancho uso">
-		<h2>Usar la app</h2>
-		<a class="tarifa" href={tarifa.href}>
-			<Captura pagina="tarifa" alt="" />
-			<strong>{tarifa.titulo}</strong>
-			<span>{tarifa.texto}</span>
-		</a>
-		<ul class="lista">
-			{uso.map((p) => <li><a href={p.href}><strong>{p.titulo}</strong><span>{p.texto}</span></a></li>)}
+	<section class="ancho">
+		<div class="centro"><h2>{t('Guías de uso.', 'Guides.')}</h2><p>{t('Una página para cada tarea.', 'One page per task.')}</p></div>
+		<ul class="bento">
+			<li class="doble">
+				<a class="panel" href={tarifa.href}>
+					<span class="dice"><strong>{tarifa.titulo}</strong><span>{tarifa.texto}</span></span>
+					<Captura pagina="tarifa" alt="" />
+				</a>
+			</li>
+			{uso.map((p) => <li><a class="panel" href={p.href}><strong>{p.titulo}</strong><span>{p.texto}</span></a></li>)}
 		</ul>
 	</section>
 
-	<section class="ancho referencia">
-		<h2>Referencia</h2>
-		<ul class="lista">
+	<section class="ancho dos">
+		<h2>{t('Referencia.', 'Reference.')}</h2>
+		<ul class="filas">
 			{referencia.map((p) => <li><a href={p.href}><strong>{p.titulo}</strong><span>{p.texto}</span></a></li>)}
 		</ul>
 	</section>
 
 	<section class="ancho">
-		<div class="apoyo">
-			<h2>Herramienta de apoyo</h2>
-			<p>Tasaria no sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Verifica cada dato antes de declarar. Varias tasas y cuotas siguen <a href={`${base}limites/`}>pendientes de validar</a>.</p>
+		<div class="panel apoyo">
+			<h2>{t('Herramienta de apoyo', 'A support tool')}</h2>
+			<p>{t('Tasaria no sustituye al agente aduanal ni a la autoridad. Se entrega sin garantía. Verifica cada dato antes de declarar. Varias tasas y cuotas permanecen', 'Tasaria does not replace a customs broker or the authority. It comes with no warranty. Verify every value before filing. Several rates and fees are')} <a href={`${base}limites/`}>{t('pendientes de validar', 'still to be validated')}</a>.</p>
 		</div>
 	</section>
 </div>
 
+<script>
+	import { rayas } from '../../../web/lib/rayas.js';
+	const lienzo = document.querySelector<HTMLCanvasElement>('.inicio .fondo');
+	if (lienzo) rayas(lienzo);
+</script>
+
 <style>
 	.inicio { line-height: 1.55; }
-	.ancho { width: var(--ancho); margin-inline: auto; }
-	section.ancho { padding-top: clamp(4rem, 8vw, 7rem); }
-	section.ancho:last-child { padding-bottom: clamp(4rem, 8vw, 7rem); }
-	h1, h2 { font-weight: 500; text-wrap: balance; }
-	h1 { font-size: clamp(2.375rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -0.035em; color: var(--sobre-tinta); overflow-wrap: break-word; }
-	h2 { font-size: clamp(1.75rem, 2.8vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--sl-color-white); }
+	.ancho { width: var(--ancho); margin-inline: auto; padding-top: clamp(4.5rem, 9vw, 8rem); }
+	.ancho:last-of-type { padding-bottom: clamp(4.5rem, 9vw, 8rem); }
+	h1, h2 { font-weight: 500; text-wrap: balance; overflow-wrap: break-word; color: var(--texto); }
+	h1 { font-size: clamp(2.375rem, 5.4vw, 4.5rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.032em; max-width: 18ch; }
+	h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.25; letter-spacing: -0.018em; }
 	p { text-wrap: pretty; }
-
-	.tinta { background: var(--tinta); }
-	.portada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 35rem); gap: 3rem clamp(2.5rem, 6vw, 5.5rem); align-items: center; padding-block: clamp(3rem, 6vw, 5.5rem); }
-	.entrada { display: grid; gap: 1.5rem; }
-	.entrada p { max-width: 38ch; font-size: 1.1875rem; color: var(--sobre-tinta-2); }
-	.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
-	.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding-inline: 1.5rem; border: 1px solid transparent; border-radius: 0.5rem; background: var(--sobre-tinta); color: var(--tinta); font-weight: 500; text-decoration: none; transition: background-color 120ms var(--curva), border-color 120ms var(--curva), transform 120ms var(--curva); }
-	.boton:hover { background: var(--sobre-tinta-encima); }
-	.boton:active { transform: scale(0.98); }
-	.secundario { background: none; border-color: var(--tinta-linea); color: var(--sobre-tinta); }
-	.secundario:hover { background: var(--tinta-alta); border-color: var(--sobre-tinta-2); }
-
-	.panel { padding: 1.25rem 1.25rem 0.75rem; border-radius: 1rem; background: var(--panel); box-shadow: var(--sombra); outline: 1px solid var(--tinta-borde); }
-	.panel h2 { padding: 0 0.5rem 0.75rem; font-size: 1.0625rem; letter-spacing: -0.01em; }
 	ol, ul { padding: 0; list-style: none; }
-	.panel li { border-top: 1px solid var(--sl-color-hairline-light); }
-	.panel a { display: grid; grid-template-columns: 1.25rem minmax(0, 2fr) minmax(0, 3fr); gap: 0.5rem; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.375rem; font-size: 0.9375rem; color: var(--sl-color-white); text-decoration: none; }
-	.panel a:hover { background: var(--marcado); }
-	.panel a:hover .nombre { text-decoration: underline; text-underline-offset: 0.2em; }
-	.n { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
-	.operacion { font-size: 0.8125rem; text-align: right; color: var(--sl-color-gray-3); }
 
-	.que, .referencia, .uso { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem 3rem; align-items: start; }
-	.que div { display: grid; gap: 1rem; max-width: 62ch; font-size: 1.125rem; color: var(--sl-color-gray-2); }
+	/* La portada sube por detrás de la cabecera flotante. */
+	.portada { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 1.75rem; min-height: min(84svh, 46rem); margin-top: calc(-1 * var(--sl-nav-height)); padding: calc(var(--sl-nav-height) + 3rem) 1.25rem 3rem; text-align: center; }
+	.fondo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--raya); mask-image: linear-gradient(var(--opaco) 60%, transparent); }
+	.portada p { max-width: 46ch; font-size: 1.125rem; color: var(--texto); }
+	.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.25rem; }
+	.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding-inline: 1.375rem; border: 1px solid transparent; border-radius: 0.625rem; background: var(--boton); color: var(--sobre-boton); font-weight: 500; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--curva); }
+	.boton:hover { background: var(--boton-encima); }
+	.boton:active { transform: scale(0.97); }
+	.secundario { background: var(--velo); border-color: var(--linea); color: var(--texto); }
+	.secundario:hover { background: var(--papel); border-color: var(--control); }
 
-	.uso { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-	.uso h2 { grid-column: 1 / -1; }
-	.tarifa { display: grid; color: inherit; text-decoration: none; }
-	.tarifa :global(img) { width: 100%; height: auto; margin-bottom: 1.25rem; transition: border-color 120ms var(--curva); }
-	.tarifa:hover :global(img) { border-color: var(--sl-color-accent); }
-	strong { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; color: var(--sl-color-white); }
-	.tarifa span, .lista span { color: var(--sl-color-gray-2); }
-	.lista a { display: grid; gap: 0.25rem; padding-block: 1.25rem; border-top: 1px solid var(--sl-color-hairline-light); color: inherit; text-decoration: none; }
-	.lista li:last-child a { border-bottom: 1px solid var(--sl-color-hairline-light); }
-	.lista a:hover strong, .tarifa:hover strong { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+	/* Título y segunda línea en gris, como en la página. */
+	.centro { display: grid; justify-items: center; margin-bottom: clamp(2.25rem, 5vw, 3.5rem); text-align: center; }
+	.centro p { max-width: 34ch; font-size: clamp(1.125rem, 2.4vw, 2rem); font-weight: 500; line-height: 1.3; letter-spacing: -0.014em; color: var(--texto-3); }
 
-	.apoyo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0.75rem 3rem; align-items: baseline; padding: 1.75rem 2rem; border-radius: 0.75rem; background: var(--aviso-fondo); color: var(--sl-color-white); }
-	.apoyo h2 { font-size: 1.25rem; letter-spacing: -0.012em; color: var(--aviso); }
-	.apoyo p { max-width: 65ch; }
-	.apoyo a { color: inherit; }
+	.panel { display: grid; border: 1px solid var(--linea); border-radius: 1.25rem; background: var(--papel); }
+	.indice { max-width: 52rem; margin-inline: auto; padding: 1rem 1.25rem; }
+	.indice li + li { border-top: 1px solid var(--linea); }
+	.indice a { display: grid; grid-template-columns: 1.5rem minmax(0, 2fr) minmax(0, 3fr); gap: 0.5rem; align-items: center; min-height: 3rem; padding-inline: 0.625rem; border-radius: 0.5rem; color: var(--texto); text-decoration: none; }
+	.indice a:hover { background: var(--papel-2); }
+	.n { font-size: 0.8125rem; color: var(--texto-3); }
+	.operacion { font-size: 0.875rem; text-align: right; color: var(--texto-3); }
 
-	@media (max-width: 65rem) {
-		.portada { grid-template-columns: minmax(0, 1fr); }
-		.panel { max-width: 40rem; }
+	.dos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4.5rem; align-items: start; }
+	.texto { display: grid; gap: 1rem; max-width: 62ch; font-size: 1.125rem; color: var(--texto-2); }
+
+	strong { display: block; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.008em; color: var(--texto); }
+	.bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+	.doble { grid-column: 1 / -1; }
+	.bento a { height: 100%; align-content: start; gap: 0.5rem; padding: 1.75rem; color: var(--texto-2); text-decoration: none; transition: border-color 160ms ease; }
+	.bento a:hover { border-color: var(--control); }
+	.bento a:hover strong, .filas a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+	.dice { display: grid; gap: 0.5rem; }
+	.doble a { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem 3rem; align-items: center; align-content: center; }
+	.doble a :global(img) { width: 100%; height: auto; }
+
+	.filas a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 0.25rem 1.5rem; padding-block: 1.125rem; border-bottom: 1px solid var(--linea); color: var(--texto-2); text-decoration: none; }
+	.filas li:first-child a { padding-top: 0.25rem; }
+	.filas strong { font-size: 1rem; }
+
+	.apoyo { gap: 0.5rem; padding: 1.75rem; color: var(--texto-2); }
+	.apoyo h2 { font-size: 1.25rem; }
+	.apoyo p { max-width: 70ch; }
+	.apoyo a { color: var(--texto); }
+
+	@media (max-width: 60rem) {
+		.dos { grid-template-columns: minmax(0, 1fr); }
+		.doble a { grid-template-columns: minmax(0, 1fr); }
 	}
-	@media (max-width: 50rem) {
-		.que, .referencia, .uso, .apoyo { grid-template-columns: minmax(0, 1fr); }
-		.apoyo { padding: 1.25rem; }
+	@media (max-width: 45rem) {
+		.bento, .filas a { grid-template-columns: minmax(0, 1fr); }
+		.bento a, .apoyo { padding: 1.375rem; }
 	}
 	@media (max-width: 36rem) {
 		.boton { width: 100%; }
-		.panel { padding-inline: 0.75rem; }
-		.panel a { grid-template-columns: 1.25rem minmax(0, 1fr); padding-block: 0.5rem; row-gap: 0; }
+		.indice { padding-inline: 0.5rem; }
+		.indice a { grid-template-columns: 1.5rem minmax(0, 1fr); padding-block: 0.5rem; row-gap: 0; }
 		.operacion { grid-column: 2; text-align: left; }
 	}
 </style>

@@ -66,7 +66,8 @@ herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con f
 | `ui/` | Interfaz en [Slint](https://slint.dev) |
 | `datos/` | Catálogos con su fuente y fecha |
 | `docs-sitio/` | Documentación, con Astro Starlight |
-| `landing/` | Página de la app, capturas y videos |
+| `web/` | Página de la app (Next.js) |
+| `landing/` | Capturas, videos y letras de la página |
 | `docs/marca/` | Logotipo |
 
 ### Compilar los ejecutables
@@ -107,12 +108,12 @@ El símbolo es una T. Su travesaño es la raya que se dibuja sobre un total. `si
 
 | Color | Claro | Oscuro |
 |---|---|---|
-| Tinta | `#111728` | `#1C2338` |
-| Azul | `#1E3FA8` | `#9DB4FF` |
-| Lienzo | `#F5F5F4` | `#0F1012` |
-| Aviso | `#8A4B00` | `#E5B062` |
+| Tinta | `#232323` | `#232323` |
+| Menta | `#0F6B50` | `#8EDCC0` |
+| Lienzo | `#F5F5F5` | `#0A0A0A` |
+| Aviso | `#A8380F` | `#FF9E80` |
 
-La letra es Inter. IBM Plex Mono se usa solo para claves. La app ofrece otros cuatro colores en Ajustes; la marca usa Añil. Las reglas completas están en [DESIGN.md](DESIGN.md). El nombre «Tasaria» es provisional.
+La letra es Inter. IBM Plex Mono se usa solo para claves. La app ofrece otros cuatro colores en Ajustes; el inicial es Menta. Las reglas completas están en [DESIGN.md](DESIGN.md). El nombre «Tasaria» es provisional.
 
 ## Licencias
 

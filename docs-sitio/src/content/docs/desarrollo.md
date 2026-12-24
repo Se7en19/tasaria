@@ -3,10 +3,10 @@ title: Desarrollo
 description: Compila, prueba y modifica Tasaria con Rust y Slint.
 ---
 
-La app usa Rust y [Slint](https://slint.dev). No tiene base de datos ni servicios externos.
+La aplicación usa Rust y [Slint](https://slint.dev). No tiene base de datos ni servicios externos.
 
 ```sh
-cargo run --release     # abre la app
+cargo run --release     # abre la aplicación
 cargo test --release    # ejecuta las pruebas
 ```
 
@@ -37,7 +37,7 @@ Para instalar tu copia del código, usa `herramientas/instalar_linux.sh`. Necesi
 
 ## Capturas y video
 
-Las imágenes de esta documentación salen de la app, sin abrir una ventana:
+Las imágenes de esta documentación salen de la aplicación, sin abrir una ventana:
 
 ```sh
 TASARIA_ESCALA=2 TASARIA_CAPTURA=carpeta cargo test --release captura::captura
@@ -46,6 +46,6 @@ herramientas/videos_sitio.sh   # videos de la página, necesita ffmpeg
 
 ## Reglas para los datos
 
-- No inventes tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
+- No se deben inventar tasas, claves ni fundamentos legales. Cada dato lleva fuente y fecha.
 - Un dato desconocido nunca vale `0`.
-- No agregues datos reales de clientes, ni en pruebas ni en capturas.
+- No se deben agregar datos reales de clientes, ni en pruebas ni en capturas.

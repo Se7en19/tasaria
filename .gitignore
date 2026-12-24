@@ -7,3 +7,6 @@ __pycache__
 /.amplify
 /stich
 /referencia
+/web/.next
+/web/out
+/web/public

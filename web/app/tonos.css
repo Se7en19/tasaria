@@ -1,0 +1,26 @@
+/* Colores de la página y de la documentación. Cada una fija su color-scheme. */
+:root {
+  --lienzo: light-dark(#f5f5f5, #0a0a0a);
+  --velo: light-dark(rgb(255 255 255 / 0.82), rgb(18 18 18 / 0.8));
+  --papel: light-dark(#ffffff, #121212);
+  --papel-2: light-dark(#eeeeee, #1c1c1c);
+  --texto: light-dark(#161616, #f2f2f2);
+  --texto-2: light-dark(#4f4f4f, #adadad);
+  --texto-3: light-dark(#676767, #8f8f8f);
+  --linea: light-dark(#dedede, #262626);
+  --control: light-dark(#888888, #717171);
+  --acento: light-dark(#262626, #d6d6d6);
+  --aviso: light-dark(#555555, #c4c4c4);
+  --error: light-dark(#161616, #f2f2f2);
+  --boton: light-dark(#1c1c1c, #f2f2f2);
+  --boton-encima: light-dark(#383838, #ffffff);
+  --sobre-boton: light-dark(#ffffff, #161616);
+  --raya: light-dark(#c8c8c8, #4d4d4d);
+  --capa: light-dark(#ebebeb, #1e1e1e);
+  --capa-canto: light-dark(#d4d4d4, #141414);
+  --filo: rgb(255 255 255 / 0.24);
+  --opaco: #000;
+  --bloque: #232323;
+  --sobre-tinta: #f5f5f5;
+  --sobre-tinta-2: #bababa;
+}

@@ -1,13 +1,15 @@
 ---
-import { renglones } from '../renglones';
-const r = renglones[Astro.props.n - 1];
+import { renglonesDe } from '../renglones';
+import { idioma } from '../idioma';
+const { en, t } = idioma(Astro.locals.starlightRoute);
+const r = renglonesDe(en)[Astro.props.n - 1];
 ---
 
 <dl class="not-content">
-	<div class="operacion"><dt>Operación</dt><dd>{r.operacion}</dd></div>
-	<div><dt>Ejemplo</dt><dd>{r.ejemplo}</dd></div>
-	<div class="importe"><dt>Importe</dt><dd class:list={{ falta: r.importe === 'Falta' }}>{r.importe}</dd></div>
-	<div class="fuente"><dt>Fuente</dt><dd>{r.fuente}</dd></div>
+	<div class="operacion"><dt>{t('Operación', 'Formula')}</dt><dd>{r.operacion}</dd></div>
+	<div><dt>{t('Ejemplo', 'Example')}</dt><dd>{r.ejemplo}</dd></div>
+	<div class="importe"><dt>{t('Importe', 'Amount')}</dt><dd class:list={{ falta: !r.importe.startsWith('$') }}>{r.importe}</dd></div>
+	<div class="fuente"><dt>{t('Fuente', 'Source')}</dt><dd>{r.fuente}</dd></div>
 </dl>
 
 <style>
