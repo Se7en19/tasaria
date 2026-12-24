@@ -34,7 +34,7 @@ Usar Slint con GPL-3.0 obliga a distribuir la app completa bajo GPL-3.0. Es una 
 Si la respuesta es favorable, en https://signpath.org/apply. Antes:
 
 - [ ] Verificación en dos pasos en GitHub.
-- [ ] El flujo «Instalador de Windows» (`.github/workflows/windows.yml`) termina bien en GitHub.
+- [x] El flujo «Instalador de Windows» (`.github/workflows/windows.yml`) termina bien en GitHub (23/12/2026).
 - [ ] El instalador de ese flujo se probó en un equipo con Windows.
 - [ ] La sección de abajo está publicada en la página de inicio y en la de descarga.
 
