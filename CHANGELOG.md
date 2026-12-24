@@ -2,6 +2,21 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## Sin publicar
+
+### Nuevo
+- La cantidad lleva la unidad de la factura. Al elegir la fracción aparece la de la tarifa, y puedes cambiarla. Si no hay equivalencia exacta, la app pide la cantidad para la tarifa.
+- Una «i» junto a los campos explica qué va en cada uno. Con teclado, F1.
+- Incoterms y aduanas: dos vistas con detalle. El Incoterm y la aduana se usan en la operación con un botón.
+- Quinto archivo del pedimento: un borrador del archivo M3, sin firma. La revisión dice qué le falta.
+- Transportista y RFC del transportista en el pedimento.
+
+### Cambios
+- La liquidación, las tablas y los archivos exportados dicen que los importes están en pesos (MXN). El tipo de cambio dice MXN por la moneda de la factura.
+- El domicilio del importador se captura por partes. Lo que ya tenías queda completo en la calle: repártelo en los campos nuevos.
+- El CSV de operaciones agrega dos columnas al final: Unidad y Moneda de los importes.
+- La versión 1.2.0 no lee la unidad de la factura. Si guardas con esta versión, no regreses a la anterior.
+
 ## [1.2.0] - 2026-12-23
 
 ### Cambios

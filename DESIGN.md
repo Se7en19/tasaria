@@ -177,7 +177,7 @@ Versión 5, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajust
 
 **Carácter.** Elegante, formal, sereno. Se ve como una herramienta cara porque está bien medida, no porque está adornada.
 
-**Regla principal: callar.** La pantalla muestra lo necesario para capturar y para leer el resultado. Todo lo demás aparece cuando el usuario lo pide o cuando algo requiere su atención. No hay textos de instrucciones ni ayudas permanentes.
+**Regla principal: callar.** La pantalla muestra lo necesario para capturar y para leer el resultado. Todo lo demás aparece cuando el usuario lo pide o cuando algo requiere su atención. No hay textos de instrucciones ni ayudas permanentes. Si el nombre de un campo no basta, lleva una «i» (`Ayuda`) que se abre al pulsarla o con F1: dos o tres frases sobre qué va ahí.
 
 **Páginas.** Trabajo: Inicio, Operaciones y Nueva operación. Consulta: Tarifa, Cuotas compensatorias, Incoterms y aduanas, y Favoritas. Al pie: Datos y Ajustes.
 
@@ -268,6 +268,8 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 ## Do's and Don'ts
 
 - Ante la duda, quita texto.
+- Todo número lleva su unidad: la cantidad, la de la factura; el precio, su moneda; los importes de la liquidación, MXN. El tipo de cambio dice MXN por moneda.
+- Un catálogo no es una lista muerta: la fila se elige, el detalle va a la derecha y un botón la lleva a la operación.
 - Da a cada pantalla un solo elemento fuerte y un solo botón principal.
 - La fuente y la fecha de un dato están a un clic o a una tecla. El documento exportado las muestra todas.
 - Deja que todo se pueda hacer con teclado.

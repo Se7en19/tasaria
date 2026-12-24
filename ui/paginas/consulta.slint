@@ -2,7 +2,7 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Campo, Nota, Etiqueta } from "../controles.slint";
 import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Tabla, FilaTabla, Vacio, Segmentos, Icono } from "../piezas.slint";
-import { Tablero } from "../estado.slint";
+import { Tablero, FilaIncoterm, FilaAduana } from "../estado.slint";
 
 component Dato inherits VerticalLayout {
     in property <string> nombre;
@@ -261,6 +261,174 @@ component Suma inherits Celda {
     width: 84px * Tema.letra;
 }
 
+component Incoterms inherits HorizontalLayout {
+    property <FilaIncoterm> fila: Tablero.incoterms[Tablero.sel-incoterm];
+    spacing: 16px;
+    Caja {
+        horizontal-stretch: 1;
+        VerticalLayout {
+            Columnas {
+                height: 36px * Tema.letra;
+                Encabezado { text: "Incoterm"; horizontal-stretch: 1; }
+                Encabezado { text: "Flete"; width: 84px * Tema.letra; }
+                Encabezado { text: "Seguro"; width: 84px * Tema.letra; }
+                Encabezado { text: "Otros"; width: 84px * Tema.letra; }
+            }
+            Divisor { }
+            Tabla {
+                nombre: "Incoterms";
+                mover(pasos) => {
+                    Tablero.sel-incoterm = max(0, min(Tablero.sel-incoterm + pasos, Tablero.incoterms.length - 1));
+                }
+                aceptar => { Tablero.usar-incoterm(Tablero.sel-incoterm); }
+                ListView {
+                    property <int> objetivo: Tablero.sel-incoterm;
+                    changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                    for fila[i] in Tablero.incoterms: FilaTabla {
+                        height: 44px * Tema.letra;
+                        elegida: i == Tablero.sel-incoterm;
+                        nombre: fila.codigo + " " + fila.nombre;
+                        tocada => { Tablero.sel-incoterm = i; }
+                        doble => { Tablero.usar-incoterm(i); }
+                        Columnas {
+                            Celda { text: fila.codigo; width: 44px * Tema.letra; font-weight: 500; }
+                            Celda { text: fila.nombre; horizontal-stretch: 1; color: Tema.texto-2; }
+                            Suma { si: fila.flete; }
+                            Suma { si: fila.seguro; }
+                            Suma { si: fila.otros; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Caja {
+        width: 304px * Tema.letra;
+        VerticalLayout {
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 16px;
+                    alignment: start;
+                    VerticalLayout {
+                        spacing: 2px;
+                        Text { text: root.fila.codigo; color: Tema.texto; font-size: 20px * Tema.letra; font-weight: 600; }
+                        Text { text: root.fila.nombre; color: Tema.texto-2; font-size: 14px * Tema.letra; wrap: word-wrap; }
+                    }
+                    Dato {
+                        nombre: "Valor en aduana";
+                        valor: "Precio" + (root.fila.flete ? " + flete" : "") + (root.fila.seguro ? " + seguro" : "") + (root.fila.otros ? " + otros" : "");
+                    }
+                    Dato { nombre: "Qué significa"; valor: root.fila.detalle; }
+                    Nota { text: "Regla general, sin validar por un experto. Revisa qué incluye tu factura."; }
+                }
+            }
+            Divisor { }
+            VerticalLayout {
+                padding: 16px;
+                Boton {
+                    tipo: 1;
+                    texto: "Usar en la operación";
+                    pulsado => { Tablero.usar-incoterm(Tablero.sel-incoterm); }
+                }
+            }
+        }
+    }
+}
+
+component Aduanas inherits HorizontalLayout {
+    property <FilaAduana> fila: Tablero.aduanas[Tablero.sel-aduana];
+    function mover(pasos: int) {
+        if (Tablero.aduanas.length > 0) {
+            Tablero.sel-aduana = max(0, min(Tablero.sel-aduana + pasos, Tablero.aduanas.length - 1));
+        }
+    }
+    spacing: 16px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 16px;
+        Campo {
+            accesible: "Buscar aduana";
+            marcador: "Clave, aduana, municipio o estado";
+            texto <=> Tablero.consulta-aduanas;
+            init => { self.enfocar(); }
+            editado(t) => { Tablero.buscar-aduanas(t); }
+            tecla(e) => {
+                if (e.text == Key.DownArrow) { root.mover(1); return accept; }
+                if (e.text == Key.UpArrow) { root.mover(-1); return accept; }
+                if (e.text == Key.PageDown) { root.mover(10); return accept; }
+                if (e.text == Key.PageUp) { root.mover(-10); return accept; }
+                reject
+            }
+        }
+        Caja {
+            vertical-stretch: 1;
+            VerticalLayout {
+                Columnas {
+                    height: 36px * Tema.letra;
+                    Encabezado { text: "Clave"; width: 40px * Tema.letra; }
+                    Encabezado { text: "Aduana o sección"; horizontal-stretch: 1; }
+                    Encabezado { text: "Estado"; width: 150px * Tema.letra; }
+                }
+                Divisor { }
+                Rectangle {
+                    vertical-stretch: 1;
+                    ListView {
+                        property <int> objetivo: Tablero.sel-aduana;
+                        changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
+                        for fila[i] in Tablero.aduanas: FilaTabla {
+                            height: 40px * Tema.letra;
+                            elegida: i == Tablero.sel-aduana;
+                            nombre: fila.clave + " " + fila.nombre + " " + fila.estado;
+                            tocada => { Tablero.sel-aduana = i; }
+                            Columnas {
+                                Celda { text: fila.clave == "" ? "—" : fila.clave; width: 40px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
+                                Celda { text: fila.nombre; horizontal-stretch: 1; }
+                                Celda { text: fila.estado; width: 150px * Tema.letra; font-size: 13px * Tema.letra; color: Tema.texto-2; }
+                            }
+                        }
+                    }
+                    if Tablero.aduanas.length == 0: Vacio { texto: "Sin coincidencias"; }
+                }
+            }
+        }
+    }
+    Caja {
+        width: 304px * Tema.letra;
+        if Tablero.aduanas.length > 0: VerticalLayout {
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 16px;
+                    alignment: start;
+                    Text {
+                        text: root.fila.clave == "" ? "Sin clave" : root.fila.clave;
+                        color: Tema.texto;
+                        font-family: root.fila.clave == "" ? "Inter" : "IBM Plex Mono";
+                        font-size: 20px * Tema.letra;
+                    }
+                    Dato { nombre: "Aduana o sección"; valor: root.fila.nombre; }
+                    if root.fila.municipio != "": Dato { nombre: "Municipio"; valor: root.fila.municipio; }
+                    if root.fila.estado != "": Dato { nombre: "Estado"; valor: root.fila.estado; }
+                    Nota {
+                        text: root.fila.clave == "" ? "El Anexo 22 publicado no muestra su clave. Pídela a tu agente aduanal."
+                            : "La de entrada es por donde la mercancía llega a México. La de despacho es donde se presenta el pedimento.";
+                    }
+                }
+            }
+            if root.fila.clave != "": Divisor { }
+            if root.fila.clave != "": VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                Boton { tipo: 1; texto: "Usar como entrada"; pulsado => { Tablero.usar-aduana(root.fila.clave, true); } }
+                Boton { texto: "Usar como despacho"; pulsado => { Tablero.usar-aduana(root.fila.clave, false); } }
+            }
+        }
+    }
+}
+
 export component Referencias inherits Rectangle {
     VerticalLayout {
         width: root.width;
@@ -271,72 +439,23 @@ export component Referencias inherits Rectangle {
         spacing: 16px;
         HorizontalLayout {
             height: 48px * Tema.letra;
-            Titulo { texto: "Incoterms y aduanas"; detalle: "Incoterms sin validar por un experto. Aduanas del Anexo 22, 23/11/2026"; }
-        }
-        HorizontalLayout {
             spacing: 16px;
-            vertical-stretch: 1;
-            Caja {
-                horizontal-stretch: 1;
-                VerticalLayout {
-                    Columnas {
-                        height: 36px * Tema.letra;
-                        Encabezado { text: "Incoterm"; horizontal-stretch: 1; }
-                        Encabezado { text: "Flete"; width: 84px * Tema.letra; }
-                        Encabezado { text: "Seguro"; width: 84px * Tema.letra; }
-                        Encabezado { text: "Otros"; width: 84px * Tema.letra; }
-                    }
-                    Divisor { }
-                    ScrollView {
-                        vertical-stretch: 1;
-                        VerticalLayout {
-                            alignment: start;
-                            for fila in Tablero.incoterms: VerticalLayout {
-                                Columnas {
-                                    padding-top: 10px;
-                                    padding-bottom: 10px;
-                                    VerticalLayout {
-                                        horizontal-stretch: 1;
-                                        spacing: 2px;
-                                        Text { text: fila.codigo; color: Tema.texto; font-size: 14px * Tema.letra; font-weight: 500; }
-                                        Nota { text: fila.detalle; }
-                                    }
-                                    Suma { si: fila.flete; }
-                                    Suma { si: fila.seguro; }
-                                    Suma { si: fila.otros; }
-                                }
-                                Divisor { }
-                            }
-                        }
-                    }
-                }
+            Titulo {
+                texto: "Incoterms y aduanas";
+                detalle: Tablero.referencia == 0 ? "Qué gastos se suman al precio de tu factura" : "Anexo 22 de las RGCE, 23/11/2026";
             }
-            Caja {
-                width: 304px * Tema.letra;
-                VerticalLayout {
-                    VerticalLayout {
-                        padding: 12px;
-                        Campo {
-                            accesible: "Buscar aduana";
-                            marcador: "Buscar aduana";
-                            editado(t) => { Tablero.buscar-aduanas(t); }
-                        }
-                    }
-                    Divisor { }
-                    Rectangle {
-                        vertical-stretch: 1;
-                        ListView {
-                            for nombre in Tablero.aduanas: Rectangle {
-                                height: 36px * Tema.letra;
-                                Celda { x: 16px; width: parent.width - 32px; text: nombre; }
-                                Rectangle { y: parent.height - 1px; height: 1px; background: Tema.linea; }
-                            }
-                        }
-                        if Tablero.aduanas.length == 0: Vacio { texto: "Sin coincidencias"; }
-                    }
+            VerticalLayout {
+                alignment: center;
+                Segmentos {
+                    nombre: "Catálogo";
+                    ancho: 104px * Tema.letra;
+                    opciones: ["Incoterms", "Aduanas"];
+                    actual <=> Tablero.referencia;
                 }
             }
         }
+        if Tablero.referencia == 0: Incoterms { vertical-stretch: 1; }
+        if Tablero.referencia == 1: Aduanas { vertical-stretch: 1; }
     }
 }
 

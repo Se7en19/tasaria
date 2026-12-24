@@ -1,8 +1,8 @@
 // Los nueve renglones de la liquidación. Los usan el inicio y la página de cálculo.
 // `ejemplo` e `importe` son el caso de regresión de CLAUDE.md, calculado por la app.
 export const renglones = [
-	{ n: 1, id: '1-valor-comercial', nombre: 'Valor comercial', operacion: 'Cantidad × precio × tipo de cambio', ejemplo: '1000 × 28.50 USD × 17.245', importe: '$491,482.50', fuente: 'Tu captura' },
-	{ n: 2, id: '2-incrementables', nombre: 'Incrementables', operacion: 'Cada gasto × su tipo de cambio', ejemplo: '(1500 + 220 + 80) USD × 17.245', importe: '$31,041.00', fuente: 'Tu captura' },
+	{ n: 1, id: '1-valor-comercial', nombre: 'Valor comercial', operacion: 'Cantidad × precio × tipo de cambio', ejemplo: '1000 kg × 28.50 USD × 17.245 MXN/USD', importe: '$491,482.50', fuente: 'Tu captura' },
+	{ n: 2, id: '2-incrementables', nombre: 'Incrementables', operacion: 'Cada gasto × su tipo de cambio', ejemplo: '(1500 + 220 + 80) USD × 17.245 MXN/USD', importe: '$31,041.00', fuente: 'Tu captura' },
 	{ n: 3, id: '3-valor-en-aduana', nombre: 'Valor en aduana', operacion: '(1) + (2)', ejemplo: '491,482.50 + 31,041.00', importe: '$522,523.50', fuente: 'Calculado' },
 	{ n: 4, id: '4-igi', nombre: 'IGI', operacion: 'Tasa × (3)', ejemplo: '35 % × 522,523.50', importe: '$182,883.23', fuente: 'LIGIE, corte 14/10/2026' },
 	{ n: 5, id: '5-cuota-compensatoria', nombre: 'Cuota compensatoria', operacion: 'Porcentaje × (3), o captura', ejemplo: 'Cuota sin importe conocido', importe: 'Falta', fuente: 'Listado de la SE, 06/01/2026. Por validar' },
@@ -13,8 +13,8 @@ export const renglones = [
 ];
 
 const ingles = [
-	['1-commercial-value', 'Commercial value', 'Quantity × price × exchange rate', '1000 × 28.50 USD × 17.245', '$491,482.50', 'Your input'],
-	['2-additions-to-value', 'Additions to value', 'Each expense × its exchange rate', '(1500 + 220 + 80) USD × 17.245', '$31,041.00', 'Your input'],
+	['1-commercial-value', 'Commercial value', 'Quantity × price × exchange rate', '1000 kg × 28.50 USD × 17.245 MXN/USD', '$491,482.50', 'Your input'],
+	['2-additions-to-value', 'Additions to value', 'Each expense × its exchange rate', '(1500 + 220 + 80) USD × 17.245 MXN/USD', '$31,041.00', 'Your input'],
 	['3-customs-value', 'Customs value', '(1) + (2)', '491,482.50 + 31,041.00', '$522,523.50', 'Calculated'],
 	['4-igi', 'IGI', 'Rate × (3)', '35 % × 522,523.50', '$182,883.23', 'LIGIE, as of 14/10/2026'],
 	['5-anti-dumping-duty', 'Anti-dumping duty', 'Percentage × (3), or your input', 'Duty with no known amount', 'Missing', 'Ministry of Economy list, 06/01/2026. Not yet validated'],

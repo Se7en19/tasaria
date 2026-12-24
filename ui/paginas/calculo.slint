@@ -1,6 +1,6 @@
 // Captura de una operación: formulario, liquidación y buscadores.
 import { ListView, ScrollView } from "std-widgets.slint";
-import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
+import { Tema, Foco, Etiqueta, Rotulo, Nota, Panel, Campo, Lista, Renglon } from "../controles.slint";
 import { Celda, Encabezado, Columnas, Flotante, Boton, Titulo, Icono } from "../piezas.slint";
 import { Op, Nav } from "../estado.slint";
 import { Pedimento } from "pedimento.slint";
@@ -11,6 +11,7 @@ component Gasto inherits VerticalLayout {
     in property <[string]> monedas;
     in property <int> moneda-factura;
     in property <string> nota;
+    in property <string> ayuda;
     in property <string> error;
     in property <string> error-tc;
     in-out property <string> importe <=> campo.texto;
@@ -24,6 +25,7 @@ component Gasto inherits VerticalLayout {
     spacing: 4px;
     campo := Campo {
         etiqueta: root.nombre;
+        ayuda: root.ayuda;
         numerico: true;
         ancho: 290px * Tema.letra;
         error: root.error;
@@ -36,7 +38,8 @@ component Gasto inherits VerticalLayout {
     if root.moneda > 0 && root.monedas[root.moneda] != "MXN" && root.moneda != root.moneda-factura: Campo {
         etiqueta: "Tipo de cambio";
         numerico: true;
-        ancho: 120px * Tema.letra;
+        ancho: 180px * Tema.letra;
+        sufijo: "MXN/" + root.monedas[root.moneda];
         error: root.error-tc;
         texto <=> root.tc;
         editado => { root.cambio(); }
@@ -178,6 +181,7 @@ export component Calculo inherits Rectangle {
                             titulo: "Mercancía";
                             campo-fraccion := Campo {
                                 etiqueta: "Fracción o descripción";
+                                ayuda: "La clave de 8 dígitos de tu mercancía en la tarifa. De ella salen el IGI, la unidad y los permisos. Si no la conoces, escribe qué es: «tubos acero».";
                                 texto <=> Op.consulta;
                                 init => { self.enfocar(); }
                                 editado(texto) => { Op.buscar(texto); }
@@ -229,6 +233,7 @@ export component Calculo inherits Rectangle {
                                     horizontal-stretch: 1;
                                     ancho: 180px * Tema.letra;
                                     etiqueta: "País de origen";
+                                    ayuda: "Donde se produjo la mercancía, no donde la compraste. De él dependen la cuota compensatoria y el trato preferencial.";
                                     error: Op.error-pais;
                                     editado(texto) => { Op.buscar-pais(texto); }
                                     aceptado => {
@@ -244,6 +249,7 @@ export component Calculo inherits Rectangle {
                                 }
                                 Campo {
                                     etiqueta: "Fecha";
+                                    ayuda: "La fecha de la operación. Su año decide las cuotas del DTA y del IEPS.";
                                     horizontal-stretch: 1;
                                     ancho: 180px * Tema.letra;
                                     marcador: "dd/mm/aaaa";
@@ -255,14 +261,31 @@ export component Calculo inherits Rectangle {
                                     etiqueta: "Cantidad";
                                     numerico: true;
                                     horizontal-stretch: 1;
-                                    ancho: 180px * Tema.letra;
-                                    sufijo: Op.unidad;
+                                    ancho: 220px * Tema.letra;
+                                    ayuda: "Cuánto dice tu factura y en qué unidad. Al elegir la fracción aparece la unidad de la tarifa. Si tu factura usa otra, cámbiala aquí.";
                                     error: Op.error-cantidad;
+                                    monedas: Op.unidades;
+                                    que-lista: "Unidad";
+                                    moneda <=> Op.unidad-factura;
+                                    moneda-elegida => { Op.cantidad-tarifa = ""; Op.calcular(); }
                                     texto <=> Op.cantidad;
+                                    editado => { Op.calcular(); }
+                                    nota: Op.nota-cantidad;
+                                }
+                                if Op.unidad-tarifa != "": Campo {
+                                    etiqueta: "Cantidad para la tarifa";
+                                    ayuda: "La misma mercancía, medida en la unidad que pide la tarifa. Va en el pedimento y no cambia el total.";
+                                    numerico: true;
+                                    horizontal-stretch: 1;
+                                    ancho: 180px * Tema.letra;
+                                    sufijo: Op.unidad-tarifa;
+                                    error: Op.error-cantidad-tarifa;
+                                    texto <=> Op.cantidad-tarifa;
                                     editado => { Op.calcular(); }
                                 }
                                 Campo {
-                                    etiqueta: "Precio unitario";
+                                    etiqueta: Op.etiqueta-precio;
+                                    ayuda: "Lo que cuesta una unidad según tu factura, en la moneda de la factura. Sin IVA y sin los gastos que se cobran aparte.";
                                     numerico: true;
                                     horizontal-stretch: 1;
                                     ancho: 220px * Tema.letra;
@@ -275,11 +298,12 @@ export component Calculo inherits Rectangle {
                                 }
                                 Campo {
                                     etiqueta: "Tipo de cambio";
+                                    ayuda: "Cuántos pesos mexicanos vale una unidad de la moneda de la factura. El del dólar lo publica el Banco de México en el DOF.";
                                     numerico: true;
                                     horizontal-stretch: 1;
                                     ancho: 180px * Tema.letra;
                                     habilitado: Op.moneda != 5;
-                                    sufijo: Op.moneda == 5 ? "no aplica" : "";
+                                    sufijo: Op.moneda == 5 ? "no aplica" : Op.moneda > 0 ? "MXN/" + Op.monedas[Op.moneda] : "";
                                     error: Op.error-tipo-cambio;
                                     texto <=> Op.tipo-cambio;
                                     editado => { Op.calcular(); }
@@ -298,7 +322,7 @@ export component Calculo inherits Rectangle {
                                 horizontal-stretch: 1;
                                 spacing: 4px;
                                 alignment: start;
-                                Etiqueta { text: "Incoterm"; }
+                                Rotulo { texto: "Incoterm"; ayuda: "Las tres letras de tu factura, como FOB o CIF. Dicen qué gastos ya van en el precio y cuáles se suman."; }
                                 Lista {
                                     nombre: "Incoterm";
                                     model: Op.incoterms;
@@ -308,6 +332,7 @@ export component Calculo inherits Rectangle {
                             }
                             Gasto {
                                 nombre: "Flete";
+                                ayuda: "Lo que cuesta traer la mercancía hasta su entrada a México. Escribe 0 si no hubo.";
                                 monedas: Op.monedas;
                                 moneda-factura: Op.moneda;
                                 importe <=> Op.flete;
@@ -320,6 +345,7 @@ export component Calculo inherits Rectangle {
                             }
                             Gasto {
                                 nombre: "Seguro";
+                                ayuda: "La prima que pagaste por asegurar el viaje, no el valor asegurado. Escribe 0 si no hubo.";
                                 monedas: Op.monedas;
                                 moneda-factura: Op.moneda;
                                 importe <=> Op.seguro;
@@ -332,6 +358,7 @@ export component Calculo inherits Rectangle {
                             }
                             Gasto {
                                 nombre: "Otros";
+                                ayuda: "Gastos que la Ley Aduanera suma al precio si se cobran aparte (art. 65): envases y embalaje, comisiones de venta, regalías, y carga y descarga en el extranjero. Si no hubo, déjalo vacío.";
                                 monedas: Op.monedas;
                                 moneda-factura: Op.moneda;
                                 importe <=> Op.otros;
@@ -365,6 +392,12 @@ export component Calculo inherits Rectangle {
                             color: Tema.texto;
                             font-size: 15px * Tema.letra;
                             font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "  en pesos (MXN)";
+                            color: Tema.tenue;
+                            font-size: 12px * Tema.letra;
                             horizontal-stretch: 1;
                             vertical-alignment: center;
                         }
@@ -483,14 +516,14 @@ export component Calculo inherits Rectangle {
                         VerticalLayout {
                             padding: 20px;
                             spacing: 4px;
-                            Text { text: Op.total-titulo; color: Tema.sobre-tinta-tenue; font-size: 13px * Tema.letra; font-weight: 500; }
+                            Text { text: Op.total-titulo + (Op.total-importe == "—" ? "" : ", MXN"); color: Tema.sobre-tinta-tenue; font-size: 13px * Tema.letra; font-weight: 500; }
                             Text {
                                 text: Op.total-importe;
                                 color: Tema.sobre-tinta;
                                 font-size: 32px * Tema.letra;
                                 font-weight: 600;
                                 letter-spacing: -0.6px;
-                                accessible-label: Op.total-titulo + " " + Op.total-importe;
+                                accessible-label: Op.total-titulo + " " + Op.total-importe + " MXN";
                             }
                             if Op.total-nota != "": Text {
                                 text: Op.total-nota;

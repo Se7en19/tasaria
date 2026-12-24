@@ -26,6 +26,10 @@ The Incoterm decides which expenses are included in the price. The app adds the 
 This table is a general rule that no specialist has validated. Check what your invoice includes before using the result.
 :::
 
+## Use it in an operation
+
+Under **Incoterms y aduanas** (Incoterms and customs offices), choose an Incoterm and select **Usar en la operación** (Use in the operation). In the **Aduanas** (Customs offices) view, search by code, name, municipality or state, and use one as the entry or clearance office of the pedimento.
+
 ## Expenses included in the price
 
 If you enter one, the app does not add it and shows a notice under the field saying it is already in the price.

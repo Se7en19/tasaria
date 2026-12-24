@@ -33,8 +33,8 @@ bucle archivos 39 47.3 "3512:2400:0:0,zoompan=z='2.389-0.845*$p':x='782*$p':y='1
 # La portada muestra el último paso: es lo que se ve sin reproducir.
 ffmpeg -loglevel error -y -sseof -1.5 -i "landing/video/archivos$sufijo".mp4 -frames:v 1 -c:v libwebp -quality 90 "landing/video/archivos$sufijo".webp
 # Un dato faltante se completa y el total deja de ser parcial.
-bucle faltante 47.4 58.9 "1224:1944:2544:336,scale=836:1328:flags=lanczos" 0
-bucle pedimento 58.95 77.5 "3840:2400:0:0,scale=2388:1492:flags=lanczos" 0
+bucle faltante 47.5 59.05 "1224:1944:2544:336,scale=836:1328:flags=lanczos" 0
+bucle pedimento 59.12 77.7 "3840:2400:0:0,scale=2388:1492:flags=lanczos" 0
 for v in faltante:-2.5 pedimento:-2; do
     ffmpeg -loglevel error -y -sseof "${v#*:}" -i "landing/video/${v%:*}$sufijo.mp4" -frames:v 1 -c:v libwebp -quality 90 "landing/video/${v%:*}$sufijo.webp"
 done

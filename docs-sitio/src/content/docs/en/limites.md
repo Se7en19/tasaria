@@ -27,6 +27,7 @@ No customs broker has validated the calculation. Use the result as a reference a
 - The single 16 % VAT rate.
 - The Incoterm and country catalogs.
 - The draft pedimento, which no customs broker has reviewed.
+- The M3 draft, which no pre-validator has tested.
 - Heading and subheading texts extracted from the law.
 - The app's [encryption](/documentacion/en/privacidad/#encryption), which no independent specialist has audited.
 

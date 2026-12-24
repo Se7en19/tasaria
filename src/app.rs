@@ -3,8 +3,8 @@ use crate::almacen::{Almacen, Captura, Datos, Falla, Iniciales, Operacion};
 use crate::calculo::{Liquidacion, pesos};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
 use crate::{
-    Aviso, Barra, Fila, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Seguro, Tablero, Tema, ValorComparado, Ventana,
-    exportar, pedimento, seguridad::modo,
+    Aviso, Barra, Fila, FilaAduana, FilaComparada, FilaCuota, FilaDato, FilaIncoterm, FilaOp, Nav, Op, Seguro, Tablero, Tema, ValorComparado, Ventana,
+    exportar, pedimento, seguridad::modo, unidades,
 };
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use slint::{CloseRequestResponse, ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -28,7 +28,10 @@ pub struct Seleccion {
 }
 
 /// Los datos del pedimento que casi nunca cambian entre operaciones.
-const IMPORTADOR: [&str; 6] = ["importador", "rfc", "curp", "domicilio", "aduana_entrada", "aduana_despacho"];
+const IMPORTADOR: [&str; 15] = [
+    "importador", "rfc", "curp", "calle", "num_exterior", "num_interior", "codigo_postal", "municipio", "entidad",
+    "aduana_entrada", "aduana_despacho", "patente", "agente_curp", "agente_rfc", "agente_figura",
+];
 
 fn campos_importador() -> impl Iterator<Item = &'static pedimento::Campo> {
     IMPORTADOR.iter().filter_map(|clave| pedimento::campos().find(|c| c.clave == *clave))
@@ -346,9 +349,9 @@ impl App {
             fila_texto("País de origen", &|c| c.pais.clone()),
             fila_texto("Fecha", &|c| c.fecha.clone()),
             fila_texto("Trato preferencial", &|c| exportar::nombre_tratado(&c.tratado).to_string()),
-            fila_texto("Cantidad", &|c| c.cantidad.clone()),
+            fila_texto("Cantidad", &|c| junto(&c.cantidad, self.unidad_de(c))),
             fila_texto("Precio unitario", &|c| junto(&c.precio, &c.moneda)),
-            fila_texto("Tipo de cambio", &|c| c.tipo_cambio.clone()),
+            fila_texto("Tipo de cambio", &|c| junto(&c.tipo_cambio, &format!("MXN/{}", c.moneda))),
             fila_texto("Incoterm", &|c| c.incoterm.clone()),
         ];
 
@@ -496,6 +499,15 @@ impl App {
         self.filtrar(v);
     }
 
+    /// En qué unidad está la cantidad de una operación guardada, en plural.
+    fn unidad_de(&self, c: &Captura) -> &'static str {
+        if !c.unidad.is_empty() {
+            return unidades::plural(&c.unidad);
+        }
+        let i = self.catalogo.posicion(&c.fraccion, &c.nico);
+        i.and_then(|i| unidades::clave(&self.catalogo.registros[i].fila.unidad)).map_or("", unidades::plural)
+    }
+
     fn fila_op(&self, o: &Operacion) -> FilaOp {
         let c = &o.captura;
         let descripcion = self
@@ -612,11 +624,46 @@ impl App {
     fn buscar_aduanas(&self, v: &Ventana, texto: &str) {
         let texto = normaliza(texto);
         let a = &self.catalogo.anexo22;
-        let con_clave = a.aduanas.iter().map(|(clave, nombre)| format!("{clave}  {nombre}"));
-        let sin_clave = a.aduanas_sin_clave.iter().map(|nombre| format!("Sin clave  {nombre}"));
-        v.global::<Tablero>().set_aduanas(modelo(
-            con_clave.chain(sin_clave).filter(|a| normaliza(a).contains(texto.trim())).map(SharedString::from),
+        let palabras: Vec<&str> = texto.split_whitespace().collect();
+        let con_clave = a.aduanas.iter().map(|(clave, nombre)| (clave.as_str(), nombre.as_str()));
+        let sin_clave = a.aduanas_sin_clave.iter().map(|nombre| ("", nombre.as_str()));
+        let t = v.global::<Tablero>();
+        t.set_sel_aduana(0);
+        t.set_aduanas(modelo(
+            con_clave
+                .chain(sin_clave)
+                .filter(|(clave, nombre)| {
+                    let todo = normaliza(&format!("{clave} {nombre}"));
+                    palabras.iter().all(|p| todo.contains(p))
+                })
+                .map(|(clave, nombre)| {
+                    // El Anexo 22 escribe "nombre, municipio, estado", y a veces menos.
+                    let (resto, estado) = nombre.rsplit_once(", ").unwrap_or((nombre, ""));
+                    let (nombre, municipio) = resto.rsplit_once(", ").unwrap_or((resto, ""));
+                    FilaAduana { clave: clave.into(), nombre: nombre.into(), municipio: municipio.into(), estado: estado.into() }
+                }),
         ));
+    }
+
+    /// Pone el Incoterm en la operación en curso.
+    fn usar_incoterm(&self, v: &Ventana, i: i32) {
+        // En la lista del cálculo, el primer renglón es "Elegir".
+        v.global::<Op>().set_incoterm(i + 1);
+        self.calcular(v);
+        self.ir(v, 2);
+    }
+
+    /// Pone la aduana en el pedimento de la operación en curso y lo muestra.
+    fn usar_aduana(&self, v: &Ventana, clave: &str, campo: &str) {
+        if clave.is_empty() {
+            return;
+        }
+        self.pedimento.borrow_mut().insert(campo.into(), clave.into());
+        self.mostrar_pedimento(v);
+        self.ir(v, 2);
+        v.global::<Op>().set_ver_pedimento(true);
+        let cual = if campo == "aduana_entrada" { "entrada" } else { "despacho" };
+        self.avisar(v, &format!("Aduana de {cual}: {clave}"), false);
     }
 
     fn exportar_csv(&self, v: &Ventana) {
@@ -625,7 +672,7 @@ impl App {
             if almacen.datos.operaciones.is_empty() {
                 return self.avisar(v, "Aún no hay operaciones que exportar", false);
             }
-            exportar::csv(&almacen.datos.operaciones)
+            exportar::csv(&almacen.datos.operaciones, |o| self.unidad_de(&o.captura))
         };
         self.avisar_exportado(v, exportar::escribir(&self.carpeta(), "Operaciones de Tasaria", "csv", &texto));
     }
@@ -669,16 +716,20 @@ impl App {
         v.global::<Op>().set_bienes(modelo(
             std::iter::once("Elegir").chain(c.bienes.iter().map(|b| b.nombre.as_str())).map(SharedString::from),
         ));
+        v.global::<Op>().set_unidades(modelo(
+            std::iter::once("Unidad").chain(c.anexo22.unidades.iter().map(|(_, n)| n.as_str())).map(SharedString::from),
+        ));
         t.set_paises(modelo(
             std::iter::once("Ninguno").chain(c.paises.iter().map(String::as_str)).map(SharedString::from),
         ));
         t.set_incoterms(modelo(c.incoterms.iter().zip(&c.incoterms_detalle).map(
             |((codigo, [flete, seguro, otros]), detalle)| FilaIncoterm {
                 codigo: codigo.as_str().into(),
+                nombre: detalle.split_once(": ").map_or("", |(n, _)| n).into(),
                 flete: *flete,
                 seguro: *seguro,
                 otros: *otros,
-                detalle: detalle.as_str().into(),
+                detalle: detalle.split_once(": ").map_or(detalle.as_str(), |(_, d)| d).into(),
             },
         )));
         let [con_cuota, listado, solo_listado, solo_app] = c.conteo_cuotas();
@@ -790,6 +841,10 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Tablero, on_marcar, |app, v, f, n| app.marcar(&v, &f, &n));
     al!(Tablero, on_buscar_cuotas, |app, v| app.buscar_cuotas(&v));
     al!(Tablero, on_buscar_aduanas, |app, v, texto| app.buscar_aduanas(&v, &texto));
+    al!(Tablero, on_usar_incoterm, |app, v, i| app.usar_incoterm(&v, i));
+    al!(Tablero, on_usar_aduana, |app, v, clave, entrada| {
+        app.usar_aduana(&v, &clave, if entrada { "aduana_entrada" } else { "aduana_despacho" })
+    });
     al!(Tablero, on_elegir_tema, |app, v, modo| app.elegir_tema(&v, modo));
     al!(Tablero, on_elegir_quieto, |app, v, quieto| app.elegir_quieto(&v, quieto));
 

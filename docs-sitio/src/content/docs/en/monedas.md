@@ -1,7 +1,15 @@
 ---
-title: Currencies and exchange rate
+title: Units, currencies and exchange rate
 description: Choosing the currency of the invoice and of each expense, and when an exchange rate is needed.
 ---
+
+## Quantity and unit
+
+When you choose the tariff item, **Cantidad** (Quantity) takes the tariff unit. For example, cigars go by piece, while cigarettes and chocolate go by kilogram. If your invoice uses another unit, change it at the end of the field. The price is always per that unit.
+
+## Currencies
+
+The assessment amounts and the total are in Mexican pesos (MXN). The price and expenses use the currency you choose.
 
 Every amount field has a currency selector on the right. The options are USD, EUR, CAD, JPY and MXN.
 

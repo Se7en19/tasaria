@@ -1,6 +1,6 @@
 // Datos que solo pide el pedimento, y sus archivos.
 import { ScrollView } from "std-widgets.slint";
-import { Tema, Foco, Etiqueta, Nota, Panel, Campo, Lista } from "../controles.slint";
+import { Tema, Foco, Rotulo, Nota, Panel, Campo, Lista } from "../controles.slint";
 import { Boton } from "../piezas.slint";
 import { Op, Nav, CampoPedimento } from "../estado.slint";
 
@@ -14,7 +14,7 @@ export component Dato inherits VerticalLayout {
     horizontal-stretch: 1;
     alignment: start;
     spacing: 4px;
-    if campo.opciones.length > 0: Etiqueta { text: campo.etiqueta; }
+    if campo.opciones.length > 0: Rotulo { texto: campo.etiqueta; ayuda: campo.ayuda; }
     if campo.opciones.length > 0: Lista {
         nombre: campo.etiqueta;
         model: campo.opciones;
@@ -23,6 +23,7 @@ export component Dato inherits VerticalLayout {
     }
     if campo.opciones.length == 0: Campo {
         etiqueta: campo.etiqueta;
+        ayuda: campo.ayuda;
         marcador: campo.marcador;
         numerico: campo.numerico;
         ancho: (campo.largo ? 380px : 230px) * Tema.letra;
@@ -70,7 +71,7 @@ export component Pedimento inherits Rectangle {
                 Nota {
                     color: Tema.texto-2;
                     font-size: 13px * Tema.letra;
-                    text: "Pedimento, valor en aduana y revisión en PDF, y los datos en CSV. Lo que falta sale marcado.";
+                    text: "Pedimento, valor en aduana y revisión en PDF, los datos en CSV y un borrador M3 sin firma. El archivo 3 dice qué falta.";
                 }
                 Rectangle {
                     background: Tema.aviso-fondo;
@@ -90,7 +91,7 @@ export component Pedimento inherits Rectangle {
                     Boton {
                         con-icono: true;
                         icono: @image-url("../iconos/download.svg");
-                        texto: "Generar los 4 archivos";
+                        texto: "Generar los 5 archivos";
                         pulsado => { Op.exportar-pedimento(); }
                     }
                 }

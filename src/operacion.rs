@@ -3,6 +3,7 @@ use crate::almacen::{Captura, Operacion};
 use crate::app::{Accion, App};
 use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
 use crate::pedimento::{self, Tipo};
+use crate::unidades;
 use crate::{CampoPedimento, Fila, FilaRegla, GrupoPedimento, Linea, Op, Ventana, exportar};
 use rust_decimal::Decimal;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -55,6 +56,7 @@ fn limpiar_mercancia(op: &Op) {
     poner_capturas(op, Default::default());
     op.set_bien(0);
     op.set_cantidad_ieps(SharedString::new());
+    op.set_cantidad_tarifa(SharedString::new());
 }
 
 impl App {
@@ -125,6 +127,10 @@ impl App {
             mercancia: sel.fraccion.map(|i| self.catalogo.mercancia(i, sel.pais.as_deref(), &tratado, anio)),
             hay_pais: sel.pais.is_some(),
             anio,
+            unidad: match cantidad {
+                Some(n) if n == Decimal::ONE => unidades::singular(&self.unidad(&op)).into(),
+                _ => unidades::plural(&self.unidad(&op)).into(),
+            },
             cantidad,
             precio,
             moneda,
@@ -136,6 +142,36 @@ impl App {
             cantidad_ieps,
             capturas: capturas.map(|c| c.0),
         }
+    }
+
+    /// Clave de la unidad de la factura, como está en la lista. Vacía si no hay ninguna.
+    fn unidad(&self, op: &Op) -> String {
+        let i = usize::try_from(op.get_unidad_factura() - 1).ok();
+        i.and_then(|i| self.catalogo.anexo22.unidades.get(i)).map(|(clave, _)| clave.clone()).unwrap_or_default()
+    }
+
+    fn poner_unidad(&self, op: &Op, clave: &str) {
+        let lugar = self.catalogo.anexo22.unidades.iter().position(|(c, _)| c == clave);
+        op.set_unidad_factura(lugar.map_or(0, |i| i as i32 + 1));
+    }
+
+    /// Los textos que nombran la unidad, y la cantidad de la tarifa cuando la factura usa otra unidad.
+    fn mostrar_unidad(&self, op: &Op, cantidad: Option<Decimal>) {
+        let unidad = self.unidad(op);
+        op.set_etiqueta_precio(match unidades::singular(&unidad) {
+            "" => "Precio unitario".into(),
+            u => format!("Precio por {u}").into(),
+        });
+        let tarifa = unidades::clave(&op.get_unidad()).filter(|t| !unidad.is_empty() && *t != unidad);
+        // Con cualquier cantidad se sabe si la equivalencia existe.
+        let exacta = tarifa.and_then(|t| unidades::convertir(cantidad.unwrap_or(Decimal::ONE), &unidad, t));
+        op.set_unidad_tarifa(tarifa.filter(|_| exacta.is_none()).map(unidades::plural).unwrap_or_default().into());
+        op.set_nota_cantidad(match (tarifa, exacta, cantidad) {
+            (Some(t), Some(n), Some(_)) => format!("{} {} para la tarifa.", miles(n, n.scale()), unidades::plural(t)).into(),
+            _ => SharedString::new(),
+        });
+        let (_, error) = leer(op.get_cantidad_tarifa(), true);
+        op.set_error_cantidad_tarifa(error);
     }
 
     /// Clave del acuerdo elegido. Vacía con la tasa general.
@@ -160,6 +196,7 @@ impl App {
     pub fn calcular(&self, v: &Ventana) {
         let op = v.global::<Op>();
         let mut entrada = self.leer_entrada(v);
+        self.mostrar_unidad(&op, entrada.cantidad);
         let mut l = liquidar(&entrada);
 
         let aduana = l.renglones[2].importe;
@@ -219,6 +256,11 @@ impl App {
         op.set_regulaciones(self.filas_reglas(&fila.fraccion, &fila.nico));
         op.set_sel_descripcion(fila.descripcion);
         op.set_sel_contexto(fila.contexto);
+        // La unidad de la tarifa es la de inicio; la que eligió la persona se respeta.
+        let anterior = unidades::clave(&op.get_unidad()).unwrap_or_default();
+        if self.unidad(&op) == anterior {
+            self.poner_unidad(&op, unidades::clave(&fila.unidad).unwrap_or_default());
+        }
         op.set_unidad(fila.unidad);
     }
 
@@ -345,6 +387,9 @@ impl App {
             pais: self.catalogo.pais(&op.get_pais()).map_or_else(|| op.get_pais().into(), String::from),
             fecha: op.get_fecha().into(),
             cantidad: op.get_cantidad().into(),
+            // Si es la de la tarifa, no hace falta anotarla.
+            unidad: Some(self.unidad(&op)).filter(|u| unidades::clave(&op.get_unidad()) != Some(u)).unwrap_or_default(),
+            cantidad_tarifa: if op.get_unidad_tarifa().is_empty() { String::new() } else { op.get_cantidad_tarifa().into() },
             precio: op.get_precio().into(),
             moneda: opcion(op.get_monedas(), op.get_moneda()),
             tipo_cambio: op.get_tipo_cambio().into(),
@@ -381,11 +426,12 @@ impl App {
             etiqueta: if c.obligatorio { c.etiqueta.into() } else { format!("{} (opcional)", c.etiqueta).into() },
             valor: valor.into(),
             marcador: if c.tipo == Tipo::Fecha { "dd/mm/aaaa".into() } else { SharedString::new() },
-            numerico: c.tipo == Tipo::Numero,
+            numerico: matches!(c.tipo, Tipo::Numero | Tipo::Cifras(_)),
             largo: c.largo,
             error: pedimento::error(c.tipo, valor).unwrap_or_default().into(),
             opciones: ModelRc::new(VecModel::from(opciones)),
             indice,
+            ayuda: c.ayuda.into(),
         }
     }
 
@@ -437,7 +483,7 @@ impl App {
         }
     }
 
-    /// Guarda los cuatro archivos del pedimento en una carpeta nueva.
+    /// Guarda los cinco archivos del pedimento en una carpeta nueva.
     pub fn exportar_pedimento(&self, v: &Ventana) {
         let captura = self.captura(v);
         let r = {
@@ -462,7 +508,7 @@ impl App {
                     1 => "Falta 1 dato: está en el archivo 3.".into(),
                     n => format!("Faltan {n} datos: están en el archivo 3."),
                 };
-                self.avisar(v, &format!("4 archivos en {}. {faltan}", ruta.display()), false);
+                self.avisar(v, &format!("5 archivos en {}. {faltan}", ruta.display()), false);
             }
             Err(e) => self.avisar(v, &e, true),
         }
@@ -509,7 +555,14 @@ impl App {
             sel.aduana = None;
         }
         self.poner_tratados(&op, &c.tratado);
+        // Sin unidad anotada, la de la tarifa.
+        op.set_unidad(SharedString::new());
+        op.set_unidad_factura(0);
         self.mostrar_fraccion(v, fraccion);
+        if !c.unidad.is_empty() {
+            self.poner_unidad(&op, &c.unidad);
+        }
+        op.set_cantidad_tarifa(c.cantidad_tarifa.as_str().into());
         self.calcular(v);
         c.fraccion.is_empty() || fraccion.is_some()
     }
@@ -634,9 +687,9 @@ impl App {
                 ("País de origen", c.pais.clone()),
                 ("Trato preferencial", exportar::nombre_tratado(&c.tratado).into()),
                 ("Fecha", c.fecha.clone()),
-                ("Cantidad", junto(&con_miles(&c.cantidad), &op.get_unidad())),
+                ("Cantidad", junto(&con_miles(&c.cantidad), unidades::plural(&self.unidad(&op)))),
                 ("Precio unitario", junto(&con_miles(&c.precio), &c.moneda)),
-                ("Tipo de cambio", c.tipo_cambio.clone()),
+                ("Tipo de cambio", junto(&c.tipo_cambio, &format!("MXN/{}", c.moneda))),
                 ("Incoterm", c.incoterm.clone()),
             ];
             let nombre = if c.nombre.is_empty() { &c.fraccion } else { &c.nombre };

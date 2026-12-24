@@ -25,7 +25,7 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 - **Permisos, avisos y NOM** de la Secretaría de Economía por fracción.
 - **Operaciones** guardadas, con filtros, comparación, respaldo y exportación a CSV.
 - **Liquidación imprimible** en HTML.
-- **Borrador del pedimento** en PDF y CSV, con los campos del Anexo 22. No tiene validez ante la aduana.
+- **Borrador del pedimento** en PDF y CSV, con los campos del Anexo 22, y borrador del archivo M3 sin firma. No tiene validez ante la aduana.
 - Tema claro y oscuro, cinco colores, tres tamaños de texto y uso completo con teclado.
 
 ## Instalar

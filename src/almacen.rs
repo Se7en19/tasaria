@@ -3,6 +3,7 @@
 //! Cada cambio lee el archivo, lo modifica y lo reemplaza completo. Así dos ventanas no se pisan
 //! y un archivo que no se puede leer nunca se sobrescribe. Siempre se escribe cifrado.
 use crate::boveda::{Cabecera, FORMATO, Llave, Llavero, Sobre, llave_nueva};
+use crate::calculo::numero;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -24,6 +25,10 @@ pub struct Captura {
     pub pais: String,
     pub fecha: String,
     pub cantidad: String,
+    /// Unidad de la factura: clave del Apéndice 7. Vacía: la de la tarifa.
+    pub unidad: String,
+    /// La cantidad en la unidad de la tarifa, si la factura usa otra que la app no sabe convertir.
+    pub cantidad_tarifa: String,
     pub precio: String,
     pub moneda: String,
     pub tipo_cambio: String,
@@ -38,6 +43,34 @@ pub struct Captura {
     pub tratado: String,
     /// Datos que solo pide el pedimento: clave del campo y lo escrito o elegido. Sin vacíos.
     pub pedimento: BTreeMap<String, String>,
+}
+
+impl Captura {
+    /// Hasta la 1.2.0 la unidad de la factura se pedía en el pedimento, y la cantidad iba en la de la tarifa.
+    fn al_dia(&mut self) {
+        domicilio_al_dia(&mut self.pedimento);
+        let (unidad, cantidad) = (self.pedimento.remove("umc"), self.pedimento.remove("umc_cantidad"));
+        let leer = |t: &str| numero(t).ok().flatten().filter(|n| !n.is_zero());
+        if let (Some(unidad), Some(texto)) = (unidad, cantidad)
+            && self.unidad.is_empty()
+            && let (Some(tarifa), Some(factura)) = (leer(&self.cantidad), leer(&texto))
+        {
+            // El valor total no cambia: el precio pasa a ser por unidad de la factura.
+            if let Some(precio) = leer(&self.precio) {
+                let Some(nuevo) = tarifa.checked_mul(precio).and_then(|v| v.checked_div(factura)) else { return };
+                self.precio = nuevo.round_dp(10).normalize().to_string();
+            }
+            self.cantidad_tarifa = std::mem::replace(&mut self.cantidad, texto);
+            self.unidad = unidad;
+        }
+    }
+}
+
+/// Hasta la 1.2.0 el domicilio iba en un solo campo. Queda en la calle, a la vista, para repartirlo.
+fn domicilio_al_dia(escritos: &mut BTreeMap<String, String>) {
+    if let Some(d) = escritos.remove("domicilio") {
+        escritos.entry("calle".into()).or_insert(d);
+    }
 }
 
 #[derive(Clone, Default, PartialEq, Debug, Serialize, Deserialize)]
@@ -97,6 +130,15 @@ pub struct Datos {
     pub carpeta: Option<PathBuf>,
 }
 
+impl Datos {
+    /// Pasa a los campos de hoy lo que guardó una versión anterior.
+    fn al_dia(mut self) -> Self {
+        self.operaciones.iter_mut().for_each(|o| o.captura.al_dia());
+        domicilio_al_dia(&mut self.importador);
+        self
+    }
+}
+
 impl Default for Datos {
     fn default() -> Self {
         Datos {
@@ -151,7 +193,7 @@ fn interpretar(bytes: &[u8], cual: &str) -> Result<Archivo, String> {
     let forma: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| danado())?;
     match forma["version"].as_u64() {
         Some(1) if forma["operaciones"].is_array() => {
-            serde_json::from_value(forma).map(Archivo::Claro).map_err(|_| danado())
+            serde_json::from_value(forma).map(|d: Datos| Archivo::Claro(d.al_dia())).map_err(|_| danado())
         }
         Some(v) if v == u64::from(FORMATO) => {
             serde_json::from_value(forma).map(Archivo::Cifrado).map_err(|_| danado())
@@ -173,7 +215,7 @@ fn leer(ruta: &Path) -> Result<Option<Archivo>, String> {
 }
 
 fn descifrar(sobre: &Sobre, llave: &Llave) -> Option<Datos> {
-    serde_json::from_slice(&sobre.abrir(llave)?).ok()
+    serde_json::from_slice(&sobre.abrir(llave)?).ok().map(Datos::al_dia)
 }
 
 /// Abre un archivo nuevo que solo su dueño puede leer.
@@ -711,5 +753,19 @@ pub mod pruebas {
         a.guardar(Operacion::default(), None).unwrap();
         b.guardar(Operacion::default(), None).unwrap();
         assert_eq!(b.datos.operaciones.len(), 2);
+    }
+
+    /// La unidad y el domicilio de la 1.2.0 pasan a los campos de hoy sin cambiar el valor.
+    #[test]
+    fn lo_guardado_por_la_1_2_0_se_pone_al_dia() {
+        let viejo = r#"{"operaciones":[{"captura":{"cantidad":"100","precio":"30","pedimento":
+            {"umc":"6","umc_cantidad":"400","domicilio":"Calle 1, Centro","rfc":"X"}}}],"importador":{"domicilio":"Calle 2"}}"#;
+        let d = serde_json::from_str::<Datos>(viejo).unwrap().al_dia();
+        let c = &d.operaciones[0].captura;
+        assert_eq!((c.cantidad.as_str(), c.precio.as_str(), c.unidad.as_str(), c.cantidad_tarifa.as_str()), ("400", "7.5", "6", "100"));
+        assert_eq!(c.pedimento.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect::<Vec<_>>(), [("calle", "Calle 1, Centro"), ("rfc", "X")]);
+        assert_eq!(d.importador["calle"], "Calle 2");
+        // Ya al día, no cambia otra vez.
+        assert_eq!(d.clone().al_dia().operaciones, d.operaciones);
     }
 }

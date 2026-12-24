@@ -27,6 +27,7 @@ Ningún agente aduanal ha validado el cálculo. Utiliza el resultado como refere
 - La tasa única de 16 % de IVA.
 - Los catálogos de Incoterms y países.
 - El borrador del pedimento, que ningún agente aduanal ha revisado.
+- El borrador M3, que ningún prevalidador ha probado.
 - Los textos de partida y subpartida extraídos de la ley.
 - El [cifrado](/documentacion/privacidad/#cifrado) de la aplicación, que ningún especialista independiente ha auditado.
 

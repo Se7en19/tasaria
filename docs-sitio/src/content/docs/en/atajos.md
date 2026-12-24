@@ -16,6 +16,7 @@ description: Reference of Tasaria keyboard shortcuts.
 | <kbd>↑</kbd> <kbd>↓</kbd> | Move through a list |
 | <kbd>Enter</kbd> | Choose |
 | <kbd>C</kbd> | In Operations, mark to compare |
+| <kbd>F1</kbd> | Explain the field, if it has an "i" |
 | <kbd>Esc</kbd> | Cancel a dialog or close Settings |
 
 ## Reduce motion

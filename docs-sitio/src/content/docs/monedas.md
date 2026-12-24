@@ -1,7 +1,15 @@
 ---
-title: Monedas y tipo de cambio
+title: Unidades, monedas y tipo de cambio
 description: Selección de la moneda de la factura y de cada gasto, y casos en que se requiere un tipo de cambio.
 ---
+
+## Cantidad y unidad
+
+Al elegir la fracción, **Cantidad** toma la unidad de la tarifa. Por ejemplo, los puros van por pieza, y los cigarrillos y el chocolate, por kilo. Si tu factura usa otra unidad, cámbiala al final del campo. El precio siempre es por esa unidad.
+
+## Monedas
+
+Los importes de la liquidación y el total están en pesos mexicanos (MXN). El precio y los gastos van en la moneda que elijas.
 
 Cada campo de importe incluye un selector de moneda a la derecha. Las opciones son USD, EUR, CAD, JPY y MXN.
 

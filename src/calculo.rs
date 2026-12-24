@@ -139,7 +139,10 @@ pub struct Entrada {
     pub mercancia: Option<Mercancia>,
     pub hay_pais: bool,
     pub anio: Option<i32>,
+    /// En la unidad de la factura, igual que el precio.
     pub cantidad: Option<Decimal>,
+    /// Esa unidad, en plural. Vacía si no se sabe.
+    pub unidad: String,
     pub precio: Option<Decimal>,
     pub moneda: String,
     pub tipo_cambio: Option<Decimal>,
@@ -262,7 +265,15 @@ fn valor_comercial(e: &Entrada) -> Renglon {
                 Some(v) => renglon(
                     Estado::Completo,
                     Some(v),
-                    format!("{} × {} {} × {}", c, miles(p, 2), e.moneda, tc),
+                    format!(
+                        "{}{}{} × {} {}{}",
+                        miles(c, c.scale()),
+                        if e.unidad.is_empty() { "" } else { " " },
+                        e.unidad,
+                        miles(p, p.scale().max(2)),
+                        e.moneda,
+                        if e.moneda == "MXN" { String::new() } else { format!(" × {tc} MXN/{}", e.moneda) },
+                    ),
                 ),
                 None => falta("El resultado es demasiado grande."),
             }
@@ -589,6 +600,7 @@ mod pruebas {
             hay_pais: true,
             anio: Some(2026),
             cantidad: n("1000"),
+            unidad: "kilos".into(),
             precio: n("28.50"),
             moneda: "USD".into(),
             tipo_cambio: n("17.2450"),

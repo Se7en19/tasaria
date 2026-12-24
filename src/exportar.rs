@@ -31,7 +31,7 @@ pub fn celda(texto: &str) -> String {
     }
 }
 
-pub fn csv(operaciones: &[Operacion]) -> String {
+pub fn csv(operaciones: &[Operacion], unidad: impl Fn(&Operacion) -> &'static str) -> String {
     // Con la marca BOM, Excel respeta los acentos.
     let mut s = String::from("\u{feff}");
     let titulos = [
@@ -40,7 +40,7 @@ pub fn csv(operaciones: &[Operacion]) -> String {
     ];
     let fila = |campos: Vec<String>| campos.join(",") + "\r\n";
     s += &fila(
-        titulos.iter().chain(&CONCEPTOS).chain(&["Total", "Estado", "Falta", "Trato preferencial"]).map(|t| celda(t)).collect(),
+        titulos.iter().chain(&CONCEPTOS).chain(&["Total", "Estado", "Falta", "Trato preferencial", "Unidad", "Moneda de los importes"]).map(|t| celda(t)).collect(),
     );
     for o in operaciones {
         let c = &o.captura;
@@ -56,6 +56,8 @@ pub fn csv(operaciones: &[Operacion]) -> String {
         campos.push(["Completa", "Parcial", "Sin total"][o.estado() as usize].into());
         campos.push(celda(&o.falta));
         campos.push(celda(nombre_tratado(&c.tratado)));
+        campos.push(celda(unidad(o)));
+        campos.push("MXN".into());
         s += &fila(campos);
     }
     s
@@ -105,7 +107,7 @@ pub fn liquidacion(datos: &[(&str, String)], l: &Liquidacion) -> String {
             )
         })
         .collect();
-    let total = l.total.importe.map_or("—".into(), pesos);
+    let total = l.total.importe.map_or("—".into(), |n| format!("{} MXN", pesos(n)));
     format!(
         r#"<!doctype html>
 <html lang="es-MX">
@@ -124,6 +126,7 @@ small {{ display: block; color: #63676f; font-size: 12px; }}
 footer {{ color: #63676f; font-size: 12px; margin-top: 32px; }}
 </style>
 <h1>Liquidación</h1>
+<p>Importes en pesos mexicanos (MXN).</p>
 <dl>
 {datos}</dl>
 <table>
@@ -193,10 +196,10 @@ mod pruebas {
         let mut o = Operacion::default();
         o.captura.nombre = "=HYPERLINK(\"x\"),1".into();
         o.falta = "Falta: IEPS, DTA".into();
-        let s = csv(&[o]);
+        let s = csv(&[o], |_| "kilos");
         let fila = s.lines().nth(1).unwrap();
         assert!(fila.starts_with("\"'=HYPERLINK(\"\"x\"\"),1\","), "{fila}");
-        assert!(fila.ends_with(",,,,,,,,,,,Sin total,\"Falta: IEPS, DTA\","), "{fila}");
+        assert!(fila.ends_with(",,,,,,,,,,,Sin total,\"Falta: IEPS, DTA\",,kilos,MXN"), "{fila}");
     }
 
     #[test]

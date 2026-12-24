@@ -26,6 +26,10 @@ El Incoterm determina qué gastos están incluidos en el precio. La aplicación 
 Esta tabla es una regla general que ningún especialista ha validado. Verifica qué incluye tu factura antes de usar el resultado.
 :::
 
+## Usarlo en una operación
+
+En **Incoterms y aduanas**, elige un Incoterm y selecciona **Usar en la operación**. En la vista **Aduanas**, busca por clave, nombre, municipio o estado, y úsala como aduana de entrada o de despacho del pedimento.
+
 ## Gastos incluidos en el precio
 
 Si capturas uno, la aplicación no lo suma y muestra un aviso debajo del campo, por ejemplo: «No se suma: con CIF ya va en el precio».

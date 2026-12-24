@@ -1,11 +1,13 @@
 //! Borrador del pedimento de importación definitiva, con los campos del Anexo 22 de las RGCE 2026.
 //!
 //! Lo que la app no sabe se marca "Falta". Lo que solo pone el agente aduanal o la aduana, también se dice.
-//! Un solo armado (`Pedimento`) alimenta los cuatro archivos: así no pueden contradecirse.
+//! Un solo armado (`Pedimento`) alimenta los cinco archivos: así no pueden contradecirse.
 use crate::almacen::Captura;
 use crate::calculo::{ANIO_DTA, DTA_MINIMO, Entrada, Estado, Liquidacion, Renglon, anio, miles, numero};
 use crate::catalogo::{Anexo22, Catalogo};
 use crate::exportar::{CONCEPTOS, celda, crear_carpeta, escribir};
+use crate::m3::{self, M3};
+use crate::unidades;
 use crate::pdf::{Celda, Pdf, Tinta, legible};
 use rust_decimal::{Decimal, RoundingStrategy};
 use std::path::{Path, PathBuf};
@@ -25,9 +27,9 @@ pub enum Lista {
     Destino,
     Vinculacion,
     Valoracion,
-    Unidad,
     Pago,
     Guia,
+    Figura,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -37,6 +39,8 @@ pub enum Tipo {
     Fecha,
     Rfc,
     Curp,
+    /// Exactamente tantos dígitos.
+    Cifras(usize),
     De(Lista),
 }
 
@@ -47,77 +51,98 @@ pub struct Campo {
     pub obligatorio: bool,
     /// Ocupa más ancho: nombres, domicilios, descripciones.
     pub largo: bool,
+    pub ayuda: &'static str,
 }
 
 const fn campo(clave: &'static str, etiqueta: &'static str, tipo: Tipo) -> Campo {
-    Campo { clave, etiqueta, tipo, obligatorio: true, largo: false }
+    Campo { clave, etiqueta, tipo, obligatorio: true, largo: false, ayuda: "" }
 }
 const fn largo(clave: &'static str, etiqueta: &'static str) -> Campo {
-    Campo { clave, etiqueta, tipo: Tipo::Texto, obligatorio: true, largo: true }
+    Campo { clave, etiqueta, tipo: Tipo::Texto, obligatorio: true, largo: true, ayuda: "" }
 }
 const fn opcional(c: Campo) -> Campo {
     Campo { obligatorio: false, ..c }
 }
 
+/// Explicación breve de qué va en el campo. Se abre con la «i» o con F1.
+const fn con(ayuda: &'static str, c: Campo) -> Campo {
+    Campo { ayuda, ..c }
+}
+
 /// Lo que pide la pantalla, en orden. Las claves se guardan en el archivo de operaciones: no las cambies.
-pub const GRUPOS: [(&str, &[Campo]); 4] = [
+pub const GRUPOS: [(&str, &[Campo]); 5] = [
     (
         "Importador y proveedor",
         &[
-            largo("importador", "Importador: nombre o razón social"),
+            con("Quien importa, escrito igual que en su constancia de situación fiscal.", largo("importador", "Importador: nombre o razón social")),
             campo("rfc", "RFC del importador", Tipo::Rfc),
-            opcional(campo("curp", "CURP del importador", Tipo::Curp)),
-            largo("domicilio", "Domicilio fiscal del importador"),
-            largo("proveedor", "Proveedor: nombre o razón social"),
-            campo("proveedor_id", "Identificación fiscal del proveedor", Tipo::Texto),
+            opcional(con("Solo si el importador es una persona física.", campo("curp", "CURP del importador", Tipo::Curp))),
+            con("Domicilio fiscal del importador, como aparece en el RFC.", largo("calle", "Calle del importador")),
+            con("Si no tiene número, escribe S/N.", campo("num_exterior", "Número exterior", Tipo::Texto)),
+            opcional(campo("num_interior", "Número interior", Tipo::Texto)),
+            campo("codigo_postal", "Código postal", Tipo::Cifras(5)),
+            campo("municipio", "Municipio o ciudad", Tipo::Texto),
+            opcional(campo("entidad", "Estado", Tipo::Texto)),
+            con("Quien te vende la mercancía en el extranjero, como aparece en la factura.", largo("proveedor", "Proveedor: nombre o razón social")),
+            con("El número con el que el proveedor paga impuestos en su país. Por ejemplo, el EIN o el VAT.", campo("proveedor_id", "Identificación fiscal del proveedor", Tipo::Texto)),
             largo("proveedor_domicilio", "Domicilio del proveedor"),
             campo("factura", "Número de factura", Tipo::Texto),
             campo("factura_fecha", "Fecha de la factura", Tipo::Fecha),
-            campo("acuse", "Acuse de valor", Tipo::Texto),
-            campo("vinculacion", "Vinculación con el proveedor", Tipo::De(Lista::Vinculacion)),
-            campo("pais_vendedor", "País vendedor", Tipo::De(Lista::Pais)),
+            con("El número que devuelve la Ventanilla Digital al transmitir los datos de la factura. También se le llama COVE.", campo("acuse", "Acuse de valor", Tipo::Texto)),
+            con("Hay vinculación si comprador y vendedor están relacionados: socios, familiares o empresas del mismo grupo.", campo("vinculacion", "Vinculación con el proveedor", Tipo::De(Lista::Vinculacion))),
+            con("El país de quien te vende. Puede ser distinto del país de origen de la mercancía.", campo("pais_vendedor", "País vendedor", Tipo::De(Lista::Pais))),
         ],
     ),
     (
         "Mercancía en la factura",
         &[
-            largo("descripcion", "Descripción comercial"),
-            campo("valoracion", "Método de valoración", Tipo::De(Lista::Valoracion)),
-            opcional(campo("umc", "Unidad de la factura, si no es la de la tarifa", Tipo::De(Lista::Unidad))),
-            opcional(campo("umc_cantidad", "Cantidad en esa unidad", Tipo::Numero)),
+            con("Qué es la mercancía, con el detalle que permite clasificarla: material, uso y características.", largo("descripcion", "Descripción comercial")),
+            con("Cómo se determinó el valor. Lo más común es el valor de transacción: lo que pagaste por la mercancía.", campo("valoracion", "Método de valoración", Tipo::De(Lista::Valoracion))),
             opcional(campo("marca", "Marca", Tipo::Texto)),
             opcional(campo("modelo", "Modelo", Tipo::Texto)),
             opcional(campo("codigo", "Código de producto", Tipo::Texto)),
-            opcional(largo("permisos", "Permisos y NOM: clave y número")),
+            opcional(con("Los permisos, avisos o normas que cumple la mercancía. La lista que ves en Cálculo solo cubre a la Secretaría de Economía.", largo("permisos", "Permisos y NOM: clave y número"))),
         ],
     ),
     (
         "Transporte y despacho",
         &[
-            campo("aduana_entrada", "Aduana de entrada", Tipo::De(Lista::Aduana)),
-            campo("aduana_despacho", "Aduana de despacho", Tipo::De(Lista::Aduana)),
-            campo("destino", "Destino de la mercancía", Tipo::De(Lista::Destino)),
-            campo("transporte_entrada", "Transporte de entrada al país", Tipo::De(Lista::Transporte)),
-            campo("transporte_arribo", "Transporte de arribo a la aduana", Tipo::De(Lista::Transporte)),
-            campo("transporte_salida", "Transporte de salida de la aduana", Tipo::De(Lista::Transporte)),
-            opcional(campo("transporte_id", "Placas, furgón o embarcación", Tipo::Texto)),
-            opcional(campo("transporte_pais", "País del transporte", Tipo::De(Lista::Pais))),
-            campo("guia", "Guía o conocimiento de embarque", Tipo::Texto),
-            campo("guia_tipo", "Tipo de guía", Tipo::De(Lista::Guia)),
-            opcional(campo("contenedor", "Contenedores: número y tipo", Tipo::Texto)),
-            largo("bultos", "Marcas, números y total de bultos"),
-            campo("peso", "Peso bruto en kilogramos", Tipo::Numero),
+            con("La aduana por la que la mercancía entra a México.", campo("aduana_entrada", "Aduana de entrada", Tipo::De(Lista::Aduana))),
+            con("La aduana donde se presenta el pedimento. Suele ser la misma de entrada.", campo("aduana_despacho", "Aduana de despacho", Tipo::De(Lista::Aduana))),
+            con("La zona del país donde se queda la mercancía.", campo("destino", "Destino de la mercancía", Tipo::De(Lista::Destino))),
+            con("En qué llega la mercancía a México.", campo("transporte_entrada", "Transporte de entrada al país", Tipo::De(Lista::Transporte))),
+            con("En qué llega la mercancía a la aduana de despacho.", campo("transporte_arribo", "Transporte de arribo a la aduana", Tipo::De(Lista::Transporte))),
+            con("En qué sale la mercancía de la aduana de despacho.", campo("transporte_salida", "Transporte de salida de la aduana", Tipo::De(Lista::Transporte))),
+            opcional(con("Por carretera, las placas. Por tren, el furgón. Por mar, el nombre de la embarcación.", campo("transporte_id", "Placas, furgón o embarcación", Tipo::Texto))),
+            opcional(con("El país del vehículo o la bandera del barco.", campo("transporte_pais", "País del transporte", Tipo::De(Lista::Pais)))),
+            opcional(largo("transportista", "Transportista: nombre o razón social")),
+            opcional(campo("transportista_rfc", "RFC del transportista", Tipo::Rfc)),
+            con("El número del documento de transporte: guía aérea, conocimiento de embarque o carta de porte.", campo("guia", "Guía o conocimiento de embarque", Tipo::Texto)),
+            con("Master es la guía de la línea que transporta. House es la que emite el agente de carga.", campo("guia_tipo", "Tipo de guía", Tipo::De(Lista::Guia))),
+            opcional(con("El número y la clave de tipo del Apéndice 10, por ejemplo: MSCU1234567 1. Separa varios con comas.", campo("contenedor", "Contenedores: número y tipo", Tipo::Texto))),
+            con("Lo que dicen los bultos por fuera y cuántos son. Por ejemplo: S/M, S/N, 40 cajas.", largo("bultos", "Marcas, números y total de bultos")),
+            con("El peso de la mercancía con su empaque, siempre en kilogramos.", campo("peso", "Peso bruto en kilogramos", Tipo::Numero)),
         ],
     ),
     (
         "Fechas y pago",
         &[
-            campo("fecha_entrada", "Fecha de entrada", Tipo::Fecha),
+            con("El día en que la mercancía entró a México.", campo("fecha_entrada", "Fecha de entrada", Tipo::Fecha)),
             campo("fecha_pago", "Fecha de pago", Tipo::Fecha),
-            opcional(campo("tc_dolar", "Tipo de cambio del dólar, si la factura usa otra moneda", Tipo::Numero)),
-            campo("seguro_valor", "Valor asegurado en pesos", Tipo::Numero),
-            campo("pago", "Forma de pago", Tipo::De(Lista::Pago)),
+            opcional(con("Cuántos pesos vale un dólar. El pedimento lo pide aunque la factura esté en otra moneda.", campo("tc_dolar", "Tipo de cambio del dólar, si la factura usa otra moneda", Tipo::Numero))),
+            con("El valor total que cubre el seguro, no lo que pagaste por él. La prima va en Cálculo, en Seguro.", campo("seguro_valor", "Valor asegurado en pesos (MXN)", Tipo::Numero)),
+            con("Cómo se pagan las contribuciones. Lo más común es la clave 0, efectivo.", campo("pago", "Forma de pago", Tipo::De(Lista::Pago))),
             opcional(largo("observaciones", "Observaciones")),
+        ],
+    ),
+    (
+        "Agente aduanal, para el archivo M3",
+        &[
+            opcional(con("Los 4 dígitos de la patente o autorización de quien firma. Si tiene menos, agrega ceros al principio.", campo("patente", "Patente o autorización", Tipo::Cifras(4)))),
+            opcional(con("Los 7 dígitos que asigna el agente. El primero es el último dígito del año.", campo("num_pedimento", "Número de pedimento", Tipo::Cifras(7)))),
+            opcional(campo("agente_curp", "CURP del agente o representante", Tipo::Curp)),
+            opcional(con("El RFC del agente o de la sociedad que te factura el servicio.", campo("agente_rfc", "RFC de quien factura el despacho", Tipo::Rfc))),
+            opcional(campo("agente_figura", "Quién firma", Tipo::De(Lista::Figura))),
         ],
     ),
 ];
@@ -135,7 +160,6 @@ pub fn opciones(a: &Anexo22, lista: Lista) -> Vec<(String, String)> {
         Lista::Pais => a.paises.clone(),
         Lista::Destino => a.destinos.clone(),
         Lista::Valoracion => a.valoracion.clone(),
-        Lista::Unidad => a.unidades.clone(),
         Lista::Pago => a.pagos.clone(),
         // Anexo 22, partidas, campo 4.
         Lista::Vinculacion => fijas(&[
@@ -144,6 +168,12 @@ pub fn opciones(a: &Anexo22, lista: Lista) -> Vec<(String, String)> {
             ("2", "Sí existe y afecta el valor en aduana"),
         ]),
         Lista::Guia => fijas(&[("M", "Master"), ("H", "House")]),
+        // Lineamientos M3, registro 800, campo 3.
+        Lista::Figura => fijas(&[
+            ("1", "Agente aduanal"),
+            ("2", "Apoderado aduanal o representante legal acreditado"),
+            ("3", "Mandatario de agente aduanal"),
+        ]),
     }
 }
 
@@ -190,6 +220,11 @@ pub fn error(tipo: Tipo, texto: &str) -> Option<&'static str> {
         },
         Tipo::Fecha => anio(texto).err(),
         Tipo::Rfc if !es_rfc(&texto.to_uppercase()) => Some("Son 12 o 13 caracteres, sin espacios ni guiones."),
+        Tipo::Cifras(n) if texto.len() != n || !texto.bytes().all(|b| b.is_ascii_digit()) => Some(match n {
+            4 => "Son 4 dígitos.",
+            5 => "Son 5 dígitos.",
+            _ => "Son 7 dígitos.",
+        }),
         Tipo::Curp if !es_curp(&texto.to_uppercase()) => Some("Son 18 caracteres, sin espacios."),
         _ => None,
     }
@@ -260,6 +295,7 @@ pub struct Pedimento {
     pub pendientes: Vec<String>,
     /// Lo que hay que comprobar aunque no falte ningún dato.
     pub revisar: Vec<String>,
+    pub m3: M3,
 }
 
 pub struct Origen<'a> {
@@ -271,23 +307,12 @@ pub struct Origen<'a> {
     pub unidad: &'a str,
 }
 
-/// Unidad de la LIGIE a clave del Apéndice 7.
-fn clave_unidad(unidad: &str) -> Option<&'static str> {
-    Some(match unidad {
-        "Kg" => "1",
-        "G" => "2",
-        "M" => "3",
-        "M²" | "M2" => "4",
-        "M³" => "5",
-        "Pza" => "6",
-        "Cbza" => "7",
-        "L" => "8",
-        "Par" => "9",
-        "Mll" => "11",
-        "KWH" => "13",
-        "Barr" => "15",
-        "CARAT" => "22",
-        _ => return None,
+/// La cantidad en la unidad de la tarifa: la misma, convertida, o la que escribió la persona.
+pub fn cantidad_tarifa(c: &Captura, factura: Option<Decimal>, ligie: &str) -> Option<Decimal> {
+    let tarifa = unidades::clave(ligie)?;
+    let unidad = if c.unidad.is_empty() { tarifa } else { &c.unidad };
+    factura.and_then(|n| unidades::convertir(n, unidad, tarifa)).or_else(|| {
+        numero(&c.cantidad_tarifa).ok().flatten().filter(|n| !n.is_zero() && unidad != tarifa)
     })
 }
 
@@ -335,6 +360,18 @@ pub fn armar(o: &Origen) -> Pedimento {
         dato(nombre, situacion, valor)
     };
     let cifra = |clave: &str| numero(escrito(clave)).ok().flatten().filter(|n| !n.is_zero());
+
+    // El Anexo 22 lo imprime en una línea; el M3 lo pide por partes.
+    let domicilio = |nombre: &'static str| -> Dato {
+        let partes = ["calle", "num_exterior", "num_interior", "codigo_postal", "municipio", "entidad"].map(|k| ficha(k, nombre));
+        let de = |s| partes.iter().any(|d| d.situacion == s);
+        let texto = partes.iter().map(|d| d.valor.as_str()).filter(|v| !v.is_empty()).collect::<Vec<_>>().join(", ");
+        match texto.is_empty() {
+            true => dato(nombre, Situacion::Falta, ""),
+            _ if de(Situacion::Falta) || de(Situacion::Revisar) => dato(nombre, Situacion::Revisar, texto),
+            _ => listo(nombre, texto),
+        }
+    };
 
     let dolar = if e.moneda == "USD" { e.tipo_cambio } else { cifra("tc_dolar") };
     let en_dolares = match (dolar.and_then(|tc| aduana.importe?.checked_div(tc)), aduana.estado) {
@@ -410,15 +447,11 @@ pub fn armar(o: &Origen) -> Pedimento {
     ]);
 
     // Partida
-    let umt = clave_unidad(o.unidad);
+    let umt = unidades::clave(o.unidad);
     let cantidad = |n: Decimal| miles(n, n.scale());
-    let otra_unidad = !escrito("umc").is_empty() || !escrito("umc_cantidad").is_empty();
-    let (umc, umc_cantidad) = if otra_unidad {
-        ((!escrito("umc").is_empty()).then(|| escrito("umc").to_string()), cifra("umc_cantidad"))
-    } else {
-        (umt.map(String::from), e.cantidad)
-    };
-    let unitario = comercial.importe.zip(umc_cantidad).and_then(|(v, n)| v.checked_div(n)).map(|n| {
+    let umc = if c.unidad.is_empty() { umt } else { Some(c.unidad.as_str()) };
+    let umt_cantidad = cantidad_tarifa(c, e.cantidad, o.unidad);
+    let unitario = comercial.importe.zip(e.cantidad).and_then(|(v, n)| v.checked_div(n)).map(|n| {
         let n = n.round_dp_with_strategy(5, RoundingStrategy::MidpointAwayFromZero).normalize();
         miles(n, n.scale().max(2))
     });
@@ -443,10 +476,10 @@ pub fn armar(o: &Origen) -> Pedimento {
             si_hay("P. O/D", o.catalogo.clave_pais(&c.pais).map(String::from)),
         ],
         vec![
-            si_hay("UMC", umc),
-            si_hay("CANTIDAD UMC", umc_cantidad.map(cantidad)).peso(2.0),
+            si_hay("UMC", umc.map(String::from)),
+            si_hay("CANTIDAD UMC", e.cantidad.map(cantidad)).peso(2.0),
             si_hay("UMT", umt.map(String::from)),
-            si_hay("CANTIDAD UMT", e.cantidad.map(cantidad)).peso(2.0),
+            si_hay("CANTIDAD UMT", umt_cantidad.map(cantidad)).peso(2.0),
         ],
         vec![ficha("descripcion", "DESCRIPCION")],
         vec![
@@ -472,13 +505,14 @@ pub fn armar(o: &Origen) -> Pedimento {
         _ => listo(campo, "SI"),
     };
     let incoterm = |campo| si_hay(campo, (!c.incoterm.is_empty()).then(|| c.incoterm.clone()));
+    let de_agente = |clave: &str, campo| if escrito(clave).is_empty() { agente(campo) } else { ficha(clave, campo) };
     let bloque = |titulo, filas| Bloque { titulo, filas };
     let bloques = vec![
         bloque(
             "PEDIMENTO",
             vec![
                 vec![
-                    agente("NUM. PEDIMENTO").peso(2.0),
+                    de_agente("num_pedimento", "NUM. PEDIMENTO").peso(2.0),
                     listo("T. OPER", "IMP"),
                     listo("CVE. PEDIMENTO", "A1"),
                     listo("REGIMEN", "IMD"),
@@ -503,7 +537,7 @@ pub fn armar(o: &Origen) -> Pedimento {
             vec![
                 vec![ficha("rfc", "CLAVE EN EL RFC"), ficha("curp", "CURP")],
                 vec![ficha("importador", "NOMBRE, DENOMINACION O RAZON SOCIAL")],
-                vec![ficha("domicilio", "DOMICILIO")],
+                vec![domicilio("DOMICILIO")],
                 vec![
                     ficha("seguro_valor", "VAL. SEGUROS"),
                     gasto(1, "SEGUROS"),
@@ -542,7 +576,10 @@ pub fn armar(o: &Origen) -> Pedimento {
         ),
         bloque(
             "DATOS DEL TRANSPORTE Y TRANSPORTISTA",
-            vec![vec![ficha("transporte_id", "IDENTIFICACION").peso(3.0), ficha("transporte_pais", "PAÍS")]],
+            vec![
+                vec![ficha("transporte_id", "IDENTIFICACION").peso(3.0), ficha("transporte_pais", "PAÍS")],
+                vec![ficha("transportista", "TRANSPORTISTA").peso(3.0), ficha("transportista_rfc", "RFC")],
+            ],
         ),
         bloque(
             "GUIAS, MANIFIESTOS O CONOCIMIENTOS DE EMBARQUE",
@@ -561,7 +598,7 @@ pub fn armar(o: &Origen) -> Pedimento {
         bloque(
             "AGENTE ADUANAL, AGENCIA ADUANAL, APODERADO ADUANAL O DE ALMACÉN",
             vec![
-                vec![agente("NOMBRE O RAZ. SOC."), agente("PATENTE O AUTORIZACIÓN")],
+                vec![agente("NOMBRE O RAZ. SOC."), de_agente("patente", "PATENTE O AUTORIZACIÓN")],
                 vec![agente("NÚMERO DE SERIE DEL CERTIFICADO"), agente("E.FIRMA")],
             ],
         ),
@@ -586,7 +623,7 @@ pub fn armar(o: &Origen) -> Pedimento {
             "IMPORTADOR",
             vec![
                 vec![ficha("importador", "Nombre o razón social").peso(2.0), ficha("rfc", "RFC")],
-                vec![ficha("domicilio", "Domicilio fiscal")],
+                vec![domicilio("Domicilio fiscal")],
             ],
         ),
         bloque(
@@ -603,7 +640,7 @@ pub fn armar(o: &Origen) -> Pedimento {
                 vec![ficha("factura", "Número"), ficha("factura_fecha", "Fecha"), ficha("acuse", "Acuse de valor"), incoterm("Incoterm")],
                 vec![ficha("descripcion", "Descripción comercial")],
                 vec![
-                    si_hay("Cantidad", e.cantidad.map(|n| format!("{} {}", cantidad(n), o.unidad))),
+                    si_hay("Cantidad", e.cantidad.map(|n| format!("{} {}", cantidad(n), umc.map_or("", unidades::plural)))),
                     si_hay("Precio unitario", e.precio.map(|n| format!("{} {}", miles(n, n.scale().max(2)), e.moneda))),
                     si_hay("Valor en su moneda", factura.map(|n| format!("{} {}", miles(n, 2), e.moneda))),
                     si_hay("Tipo de cambio", if e.moneda == "MXN" { Some("1".into()) } else { e.tipo_cambio.map(|n| n.to_string()) }),
@@ -639,7 +676,7 @@ pub fn armar(o: &Origen) -> Pedimento {
         }
     };
     falta(dolar.is_none() && e.moneda != "USD", "Fechas y pago: tipo de cambio del dólar.".into());
-    falta(otra_unidad && (escrito("umc").is_empty() || cifra("umc_cantidad").is_none()), "Mercancía en la factura: unidad y cantidad van juntas.".into());
+    falta(umt.is_some() && umt_cantidad.is_none(), "Cálculo: cantidad en la unidad de la tarifa.".into());
     falta(c.fraccion.is_empty() || c.nico.is_empty(), "Cálculo: fracción y NICO.".into());
     falta(o.catalogo.clave_pais(&c.pais).is_none(), "Cálculo: país de origen, elegido de la lista.".into());
     falta(c.incoterm.is_empty(), "Cálculo: Incoterm.".into());
@@ -682,7 +719,8 @@ pub fn armar(o: &Origen) -> Pedimento {
     for campo in campos().filter(|c| !legible(escrito(c.clave))) {
         revisar.push(format!("{}: el PDF muestra \"?\" en las letras que no puede escribir. El CSV las conserva.", campo.etiqueta));
     }
-    Pedimento { bloques, valor, pendientes, revisar }
+    let m3 = m3::armar(&bloques, &c.pedimento);
+    Pedimento { bloques, valor, pendientes, revisar, m3 }
 }
 
 /// Documentos del art. 36-A, fracción I, y del 59, fracción III. Ley Aduanera, última reforma DOF 23/10/2026.
@@ -752,6 +790,9 @@ impl Pedimento {
         self.pendientes.iter().for_each(|t| p.casilla(t));
         p.subtitulo("Puntos que debes comprobar");
         self.revisar.iter().for_each(|t| p.casilla(t));
+        p.subtitulo(&format!("Qué le falta al archivo M3 ({})", self.m3.pendientes.len()));
+        p.parrafo(m3::FUENTE, Tinta::Tenue);
+        self.m3.pendientes.iter().for_each(|t| p.casilla(t));
         p.subtitulo("Documentos e información que acompañan al pedimento");
         DOCUMENTOS.iter().for_each(|t| p.casilla(t));
         p.parrafo("Ley Aduanera, última reforma DOF 23/10/2026. Confirma con tu agente aduanal cuáles aplican.", Tinta::Tenue);
@@ -776,13 +817,14 @@ impl Pedimento {
         s + &["Aviso", "", AVISO, ""].map(celda).join(",") + "\r\n"
     }
 
-    /// Escribe los cuatro archivos en una carpeta nueva y devuelve su ruta.
+    /// Escribe los cinco archivos en una carpeta nueva y devuelve su ruta.
     pub fn guardar(&self, dentro: &Path, nombre: &str) -> Result<PathBuf, String> {
         let carpeta = crear_carpeta(dentro, &format!("Pedimento {nombre}"))?;
         escribir(&carpeta, "1 Pedimento borrador", "pdf", self.pdf_pedimento())?;
         escribir(&carpeta, "2 Valor en aduana", "pdf", self.pdf_valor())?;
         escribir(&carpeta, "3 Revisión y documentos", "pdf", self.pdf_revision())?;
         escribir(&carpeta, "4 Datos del pedimento", "csv", self.csv())?;
+        escribir(&carpeta, "5 Borrador M3", "txt", &self.m3.datos)?;
         Ok(carpeta)
     }
 }
@@ -817,9 +859,5 @@ mod pruebas {
                 assert!(!opciones(&c.anexo22, lista).is_empty(), "{}", campo.clave);
             }
         }
-        // Solo quedan sin clave las que no son una unidad.
-        let sin: std::collections::BTreeSet<_> =
-            c.registros.iter().map(|r| r.fila.unidad.as_str()).filter(|u| clave_unidad(u).is_none()).collect();
-        assert!(sin.iter().all(|u| ["", "Prohibida"].contains(u)), "{sin:?}");
     }
 }

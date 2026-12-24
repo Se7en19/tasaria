@@ -8,10 +8,12 @@ mod calculo;
 mod captura;
 mod catalogo;
 mod exportar;
+mod m3;
 mod operacion;
 mod pdf;
 mod pedimento;
 mod seguridad;
+mod unidades;
 
 use almacen::Almacen;
 use catalogo::Catalogo;
@@ -82,7 +84,7 @@ pub mod pruebas {
         tras_cada_campo();
         pulsa(v, Key::Return);
         for (campo, flechas) in [
-            ("chin\n", 0), ("23/12/2026", 0), ("1000", 0), ("28.50", 0), ("", 1), ("17.2450", 0), ("", 4),
+            ("chin\n", 0), ("23/12/2026", 0), ("1000", 0), ("", 0), ("28.50", 0), ("", 1), ("17.2450", 0), ("", 4),
             ("1500", 0), ("", 1), ("220", 0), ("", 1), ("80", 0), ("", 1),
         ] {
             pulsa(v, Key::Tab);
@@ -221,14 +223,94 @@ pub mod pruebas {
         assert_eq!((op.get_bien(), op.get_cantidad_ieps(), linea(&v, 5)), (0, "".into(), "Falta".into()));
     }
 
+    /// La cantidad y el precio van en la unidad de la factura. La app solo convierte lo exacto.
+    #[test]
+    fn unidad_de_la_factura() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("unidad");
+        let v = ventana(&c);
+        let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+        control(&v, 'n');
+        let unidad = |op: &Op| op.get_unidades().row_data(op.get_unidad_factura() as usize).unwrap().to_string();
+        let elegir = |op: &Op, nombre: &str| {
+            op.set_unidad_factura(op.get_unidades().iter().position(|u| u == nombre).unwrap() as i32);
+            op.invoke_calcular();
+        };
+        // Los puros van por pieza; el chocolate y los cigarrillos, por kilo.
+        for (fraccion, espera) in [("2402.10.01", "Pieza"), ("1806.31.01", "Kilo"), ("2402.20.01", "Kilo")] {
+            op.invoke_buscar(fraccion.into());
+            op.invoke_usar(0);
+            assert_eq!(unidad(&op), espera, "{fraccion}");
+        }
+        assert_eq!(op.get_etiqueta_precio(), "Precio por kilo");
+        op.set_cantidad("5000".into());
+        op.set_precio("0.10".into());
+        op.set_moneda(1);
+        op.set_tipo_cambio("20".into());
+        elegir(&op, "Gramo");
+        assert_eq!((op.get_nota_cantidad(), op.get_unidad_tarifa()), ("5 kilos para la tarifa.".into(), "".into()));
+        elegir(&op, "Pieza");
+        assert_eq!((op.get_nota_cantidad(), op.get_unidad_tarifa()), ("".into(), "kilos".into()));
+        assert_eq!((op.get_etiqueta_precio(), linea(&v, 0)), ("Precio por pieza".into(), "$10,000.00".into()));
+        assert_eq!(op.get_lineas().row_data(0).unwrap().detalle, "5,000 piezas × 0.10 USD × 20 MXN/USD");
+
+        // Sin la cantidad en kilos se dice que falta; con ella, cada una va con su unidad.
+        let csv = |n: &str| std::fs::read_to_string(c.0.join(n).join("4 Datos del pedimento.csv")).unwrap();
+        op.set_nombre("sin".into());
+        op.invoke_exportar_pedimento();
+        assert!(csv("Pedimento sin").contains("CANTIDAD UMT,,Falta"));
+        op.set_cantidad_tarifa("4.5".into());
+        op.invoke_calcular();
+        op.set_nombre("con".into());
+        op.invoke_exportar_pedimento();
+        let texto = csv("Pedimento con");
+        for esperado in ["UMC,6,", "CANTIDAD UMC,\"5,000\",", "UMT,1,", "CANTIDAD UMT,4.5,", "PRECIO UNIT.,2.00,"] {
+            assert!(texto.contains(&format!("PARTIDAS,{esperado}")), "falta {esperado}\n{texto}");
+        }
+        op.invoke_guardar();
+        let id = t.get_operaciones().row_data(0).unwrap().id;
+        let v = ventana(&c);
+        let op = v.global::<Op>();
+        v.global::<Tablero>().invoke_abrir(id);
+        assert_eq!((unidad(&op), op.get_cantidad_tarifa(), linea(&v, 0)), ("Pieza".into(), "4.5".into(), "$10,000.00".into()));
+        // Abrir no cuenta como cambio.
+        control(&v, 'n');
+        assert!(!v.global::<Aviso>().get_abierto());
+        assert_eq!(unidad(&op), "Unidad");
+    }
+
+    /// Desde el catálogo, el Incoterm y la aduana llegan a la operación en curso.
+    #[test]
+    fn referencias_se_usan() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("referencias");
+        let v = ventana(&c);
+        let (op, t, nav) = (v.global::<Op>(), v.global::<Tablero>(), v.global::<Nav>());
+        nav.invoke_ir(5);
+        let cif = t.get_incoterms().iter().position(|i| i.codigo == "CIF").unwrap() as i32;
+        assert_eq!(t.get_incoterms().row_data(cif as usize).unwrap().nombre, "Costo, Seguro y Flete");
+        t.invoke_usar_incoterm(cif);
+        assert_eq!((nav.get_pagina(), op.get_incoterms().row_data(op.get_incoterm() as usize).unwrap()), (2, "CIF".into()));
+        t.invoke_buscar_aduanas("chihuahua juarez".into());
+        let a = t.get_aduanas().iter().find(|a| a.clave == "070").unwrap();
+        assert_eq!((a.nombre, a.municipio, a.estado), ("Ciudad Juárez".into(), "Juárez".into(), "Chihuahua".into()));
+        t.invoke_usar_aduana("070".into(), true);
+        assert!(op.get_ver_pedimento());
+        let campos: Vec<_> = op.get_pedimento().iter().flat_map(|g| g.campos.iter().collect::<Vec<_>>()).collect();
+        let de = |nombre: &str| campos.iter().find(|c| c.etiqueta == nombre).unwrap().indice;
+        assert!(de("Aduana de entrada") > 0 && de("Aduana de despacho") == 0);
+    }
+
     /// Todos los campos del pedimento con datos de ejemplo. Las listas toman su primera opción.
     pub fn llena_pedimento(op: &Op) {
         for (g, (_, campos)) in pedimento::GRUPOS.iter().enumerate() {
             for (i, c) in campos.iter().enumerate() {
                 let texto = match (c.clave, c.tipo) {
-                    ("umc_cantidad", _) => "1000",
-                    ("rfc", _) => "eje010203ab1",
-                    ("curp", _) => "AAAA010203HDFBBB01",
+                    ("contenedor", _) => "MSCU1234567 1",
+                    ("num_pedimento", _) => "6000123",
+                    (_, pedimento::Tipo::Cifras(n)) => &"01234"[..n],
+                    (_, pedimento::Tipo::Rfc) => "eje010203ab1",
+                    (_, pedimento::Tipo::Curp) => "AAAA010203HDFBBB01",
                     (_, pedimento::Tipo::Fecha) => "21/12/2026",
                     (_, pedimento::Tipo::Numero) => "12,500",
                     _ => "Dato de ejemplo",
@@ -270,9 +352,9 @@ pub mod pruebas {
         assert!(!nav.get_ajustes() && nav.get_pagina() == 1);
     }
 
-    /// Se captura con teclado, se guarda, vuelve al abrir y genera sus cuatro archivos sin inventar datos.
+    /// Se captura con teclado, se guarda, vuelve al abrir y genera sus cinco archivos sin inventar datos.
     #[test]
-    fn pedimento_en_cuatro_archivos() {
+    fn pedimento_en_cinco_archivos() {
         i_slint_backend_testing::init_no_event_loop();
         let c = Carpeta::nueva("pedimento");
         let v = ventana(&c);
@@ -322,6 +404,11 @@ pub mod pruebas {
             assert!(pdf.contains("Tasaria no se hace responsable"), "{n}");
         }
 
+        // Con datos a medias, el M3 deja vacío lo que falta y nunca pone un importe parcial.
+        let m3 = String::from_utf8(leer("5 Borrador M3.txt")).unwrap();
+        assert!(m3.starts_with("500|1||||\n") && m3.contains("\n551||73041901|1|01||"), "{m3}");
+        assert!(!m3.contains("113533") && !m3.contains("113534"), "el IVA es parcial\n{m3}");
+
         // Completo: sin pendientes, y vuelve igual al abrirlo.
         llena_pedimento(&op);
         op.set_captura_cuota("0".into());
@@ -333,13 +420,43 @@ pub mod pruebas {
         let csv = std::fs::read_to_string(c.0.join("Pedimento ..-Tubería (2)/4 Datos del pedimento.csv")).unwrap();
         assert!(!csv.contains(",Falta\r") && !csv.contains(",Revisar\r"), "{csv}");
         assert!(csv.contains("CLAVE EN EL RFC,EJE010203AB1,Con dato"));
+
+        // El M3 completo: cada registro con los campos del manual y los importes del caso de regresión.
+        let m3 = String::from_utf8(std::fs::read(c.0.join("Pedimento ..-Tubería (2)/5 Borrador M3.txt")).unwrap()).unwrap();
+        let registros: Vec<Vec<&str>> = m3.lines().map(|l| l.split('|').collect()).collect();
+        for r in &registros {
+            let campos = match r[0] {
+                "500" => 6, "501" => 35, "502" => 9, "503" | "504" | "506" | "511" => 4, "505" => 17,
+                "509" | "510" | "800" | "801" => 5, "551" => 26, "556" | "557" => 7,
+                otro => panic!("registro {otro}"),
+            };
+            assert_eq!(r.len(), campos, "{r:?}");
+        }
+        let claves: Vec<&str> = registros.iter().map(|r| r[0]).collect();
+        assert_eq!(
+            claves,
+            ["500", "501", "502", "503", "504", "505", "506", "506", "509", "510", "511", "551", "556", "556", "557", "557", "800", "801"]
+        );
+        for esperado in [
+            "500|1|0123|6000123|010|\n",
+            "|17.24500|25868|3794||1380||12500.000|",
+            "506|6000123|1|21122026\n",
+            "509|6000123|1|8.0000000000|7\n510|6000123|1|0|4180\n",
+            "|491.48250|522524|491483|28500.00|1000.000|1|1000.00000|1||0|1||",
+            "556|6000123|73041901|1|6|35.0000000000|1\n",
+            "557|6000123|73041901|1|6|0|182883\n",
+            "557|6000123|73041901|1|3|0|113534\n",
+            "800|6000123|1||\n801||1|17|\n",
+        ] {
+            assert!(m3.contains(esperado), "falta {esperado}\n{m3}");
+        }
         op.invoke_guardar();
         let id = v.global::<Tablero>().get_operaciones().row_data(0).unwrap().id;
         let v = ventana(&c);
         v.global::<Tablero>().invoke_abrir(id);
         let grupo = v.global::<Op>().get_pedimento().row_data(0).unwrap().campos;
         assert_eq!(grupo.row_data(1).unwrap().valor, "eje010203ab1");
-        assert_eq!(grupo.row_data(10).unwrap().indice, 1);
+        assert_eq!(grupo.iter().find(|c| c.etiqueta.starts_with("Vinculación")).unwrap().indice, 1);
 
         // Una operación nueva empieza vacía, y un dato mal escrito se dice en su campo.
         control(&v, 'n');
@@ -410,7 +527,7 @@ pub mod pruebas {
         t.set_pagina_inicial(2);
         t.invoke_elegir_iniciales();
         t.invoke_editar_importador(1, "EJE010203AB1".into(), 0);
-        t.invoke_editar_importador(4, "".into(), 1);
+        t.invoke_editar_importador(9, "".into(), 1);
         t.invoke_elegir_letra(1);
         t.invoke_elegir_paleta(3);
 

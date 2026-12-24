@@ -58,8 +58,17 @@ export struct FilaCuota {
     nota: string,
 }
 
+export struct FilaAduana {
+    // Vacía si la fuente no la trae.
+    clave: string,
+    nombre: string,
+    municipio: string,
+    estado: string,
+}
+
 export struct FilaIncoterm {
     codigo: string,
+    nombre: string,
     flete: bool,
     seguro: bool,
     otros: bool,
@@ -84,6 +93,8 @@ export struct CampoPedimento {
     error: string,
     opciones: [string],
     indice: int,
+    // Qué va en el campo. Vacía: sin "i".
+    ayuda: string,
 }
 
 export struct GrupoPedimento {
@@ -141,7 +152,8 @@ export global Op {
     in property <string> sel-clave;
     in property <string> sel-descripcion;
     in property <string> sel-contexto;
-    in property <string> unidad;
+    // Unidad de la tarifa, como la escribe la LIGIE.
+    in-out property <string> unidad;
     in property <[FilaRegla]> regulaciones;
 
     // País de origen
@@ -156,6 +168,15 @@ export global Op {
     in property <[string]> incoterms;
     in-out property <string> fecha;
     in-out property <string> cantidad;
+    // Unidad de la factura. El índice 0 es "Unidad".
+    in property <[string]> unidades: ["Unidad"];
+    in-out property <int> unidad-factura;
+    // Si la factura usa otra unidad sin equivalencia exacta: la de la tarifa, en plural.
+    in-out property <string> unidad-tarifa;
+    in-out property <string> cantidad-tarifa;
+    in property <string> error-cantidad-tarifa;
+    in property <string> nota-cantidad;
+    in property <string> etiqueta-precio: "Precio unitario";
     in-out property <string> precio;
     in-out property <string> tipo-cambio;
     in-out property <int> moneda;
@@ -306,8 +327,16 @@ export global Tablero {
 
     // Incoterms y aduanas
     in property <[FilaIncoterm]> incoterms;
-    in property <[string]> aduanas;
+    in property <[FilaAduana]> aduanas;
+    in-out property <int> sel-aduana;
+    in-out property <int> sel-incoterm;
+    // 0 Incoterms, 1 Aduanas.
+    in-out property <int> referencia;
+    in-out property <string> consulta-aduanas;
     callback buscar-aduanas(string);
+    callback usar-incoterm(int);
+    // Clave, y si es la de entrada o la de despacho.
+    callback usar-aduana(string, bool);
 
     // Datos y ajustes
     in property <[FilaDato]> catalogos;

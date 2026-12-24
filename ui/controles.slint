@@ -84,6 +84,65 @@ export component Etiqueta inherits Text {
     font-weight: 500;
 }
 
+// Círculo con una "i": al pulsarlo explica qué va en el campo. No entra al orden de Tab,
+// para no estorbar la captura: con teclado, F1 lo abre desde el campo.
+export component Ayuda inherits Rectangle {
+    in property <string> nombre;
+    in property <string> texto;
+    // Cambia para abrir la explicación.
+    in property <int> turno;
+    changed turno => { burbuja.show(); }
+    width: 20px;
+    height: 16px * Tema.letra;
+    accessible-role: button;
+    accessible-label: "Qué es: " + root.nombre;
+    accessible-description: root.texto;
+    accessible-action-default => { burbuja.show(); }
+    Image {
+        width: 16px;
+        height: 16px;
+        source: @image-url("iconos/info.svg");
+        colorize: toque.has-hover ? Tema.acento : Tema.tenue;
+    }
+    toque := TouchArea {
+        // Más grande que el dibujo.
+        x: -4px;
+        y: -6px;
+        width: parent.width + 8px;
+        height: parent.height + 10px;
+        mouse-cursor: pointer;
+        clicked => { burbuja.show(); }
+    }
+    burbuja := PopupWindow {
+        y: root.height + 6px;
+        width: 300px * Tema.letra;
+        Rectangle {
+            background: Tema.tinta;
+            border-radius: 8px;
+            VerticalLayout {
+                padding: 12px;
+                Text {
+                    text: root.texto;
+                    color: Tema.sobre-tinta;
+                    font-size: 13px * Tema.letra;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}
+
+// Etiqueta de un campo, con su ayuda si la tiene.
+export component Rotulo inherits HorizontalLayout {
+    in property <string> texto;
+    in property <string> ayuda;
+    in property <int> turno;
+    alignment: start;
+    spacing: 4px;
+    Etiqueta { text: root.texto; }
+    if root.ayuda != "": Ayuda { nombre: root.texto; texto: root.ayuda; turno: root.turno; }
+}
+
 export component Nota inherits Text {
     color: Tema.tenue;
     font-size: 12px * Tema.letra;
@@ -163,15 +222,20 @@ export component Campo inherits VerticalLayout {
     in property <string> etiqueta;
     // Para campos sin etiqueta visible.
     in property <string> accesible: root.etiqueta;
+    // Qué va en el campo; se abre con la "i" o con F1.
+    in property <string> ayuda;
+    property <int> turno-ayuda;
     in property <string> marcador;
     in property <string> sufijo;
     in property <string> error;
+    in property <string> nota;
     in property <bool> numerico;
     in property <bool> habilitado: true;
     // Oculta lo escrito.
     in property <bool> secreto;
-    // Con monedas, el campo lleva la lista al final, tras una división.
+    // Con monedas o unidades, el campo lleva la lista al final, tras una división.
     in property <[string]> monedas;
+    in property <string> que-lista: "Moneda";
     in-out property <int> moneda;
     in property <length> ancho: 180px * Tema.letra;
     in-out property <string> texto <=> entrada.text;
@@ -191,7 +255,7 @@ export component Campo inherits VerticalLayout {
     forward-focus: entrada;
     spacing: 4px;
     alignment: start;
-    if root.etiqueta != "": Etiqueta { text: root.etiqueta; }
+    if root.etiqueta != "": Rotulo { texto: root.etiqueta; ayuda: root.ayuda; turno: root.turno-ayuda; }
     caja := Rectangle {
         min-width: root.ancho;
         preferred-width: root.ancho;
@@ -203,7 +267,10 @@ export component Campo inherits VerticalLayout {
         FocusScope {
             focus-on-tab-navigation: false;
             focus-on-click: false;
-            capture-key-pressed(e) => { root.tecla(e) }
+            capture-key-pressed(e) => {
+                if (e.text == Key.F1 && root.ayuda != "") { root.turno-ayuda += 1; return accept; }
+                root.tecla(e)
+            }
             if root.marcador != "" && entrada.text == "": Text {
                 x: 12px;
                 width: parent.width - 24px;
@@ -251,7 +318,7 @@ export component Campo inherits VerticalLayout {
                         Rectangle { width: 1px; background: Tema.linea; }
                     }
                     Lista {
-                        nombre: "Moneda de " + root.accesible;
+                        nombre: root.que-lista + " de " + root.accesible;
                         dentro: true;
                         width: 108px * Tema.letra;
                         model: root.monedas;
@@ -269,6 +336,7 @@ export component Campo inherits VerticalLayout {
         font-size: 12px * Tema.letra;
         wrap: word-wrap;
     }
+    if root.nota != "" && root.error == "": Nota { preferred-width: root.ancho; text: root.nota; }
 }
 
 export struct Linea {
@@ -383,7 +451,7 @@ export component Renglon inherits Rectangle {
                 editado => { root.captura = ""; root.capturado(); }
             }
             if root.capturable: Campo {
-                etiqueta: "Importe en pesos";
+                etiqueta: "Importe en pesos (MXN)";
                 ancho: 180px * Tema.letra;
                 numerico: true;
                 error: root.error;

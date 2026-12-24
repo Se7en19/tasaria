@@ -91,7 +91,7 @@ export component Inicio inherits Rectangle {
                 Cifra {
                     titulo: "Total de completas";
                     valor: Tablero.suma-completas;
-                    nota: "Suma de operaciones completas";
+                    nota: "En MXN, solo completas";
                     icono: @image-url("../iconos/calculator.svg");
                     preferred-width: 260px * Tema.letra;
                 }
@@ -159,7 +159,7 @@ export component Inicio inherits Rectangle {
                     }
                 }
                 Seccion {
-                    titulo: "Desglose de contribuciones";
+                    titulo: "Desglose de contribuciones, MXN";
                     horizontal-stretch: 1;
                     preferred-width: 320px * Tema.letra;
                     if Tablero.desglose.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }

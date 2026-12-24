@@ -217,6 +217,26 @@ fn captura() {
         }
         e.v.global::<Tema>().set_paleta(0);
     }
+    for (ancho, alto, sufijo) in [(1280, 800, "oscuro"), (900, 600, "angosta")] {
+        e.medir(real(ancho), real(alto));
+        e.v.global::<Nav>().invoke_ir(5);
+        e.v.global::<Tablero>().set_referencia(1);
+        e.guarda(&carpeta, &format!("aduanas-{sufijo}"));
+        e.v.global::<Tablero>().set_referencia(0);
+    }
+    // La ayuda de un campo, abierta con un clic en su "i".
+    e.medir(real(1280), real(800));
+    e.v.global::<Nav>().invoke_ir(2);
+    e.esperar(15);
+    let (position, button) = (slint::LogicalPosition::new(264.0, 179.0), slint::platform::PointerEventButton::Left);
+    e.v.window().dispatch_event(slint::platform::WindowEvent::PointerMoved { position });
+    e.esperar(6);
+    e.v.window().dispatch_event(slint::platform::WindowEvent::PointerPressed { position, button });
+    e.esperar(6);
+    e.v.window().dispatch_event(slint::platform::WindowEvent::PointerReleased { position, button });
+    e.guarda(&carpeta, "ayuda");
+    let escape = slint::platform::Key::Escape.into();
+    e.v.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: escape });
     e.medir(real(900), real(600));
     for (i, pagina) in paginas.iter().enumerate() {
         e.v.global::<Nav>().invoke_ir(i as i32);
@@ -366,7 +386,7 @@ fn video() {
     pulsa(&c.e.v, Key::Return);
     c.graba(25);
     for (campo, flechas) in [
-        ("china", 0), ("23/12/2026", 0), ("1000", 0), ("28.50", 0), ("", 1), ("17.2450", 0), ("", 4),
+        ("china", 0), ("23/12/2026", 0), ("1000", 0), ("", 0), ("28.50", 0), ("", 1), ("17.2450", 0), ("", 4),
         ("1500", 0), ("", 1), ("220", 0), ("", 1), ("80", 0), ("", 1),
     ] {
         pulsa(&c.e.v, Key::Tab);
@@ -375,7 +395,7 @@ fn video() {
         abajo(&c.e.v, flechas);
         c.graba(6);
     }
-    c.graba(30);
+    c.graba(20);
     // La cuenta de cada renglón.
     c.clic(1198.0, 142.0);
     c.graba(75);
@@ -454,7 +474,7 @@ fn video() {
     c.clic(311.0, 209.0);
     c.visible = false;
     for (i, campo) in [
-        "Importadora Ejemplo, S.A. de C.V.", "XAXX010101000", "", "Calle Ejemplo 1, Ciudad de México",
+        "Importadora Ejemplo, S.A. de C.V.", "XAXX010101000", "", "Calle Ejemplo", "1", "", "01000", "Ciudad de México", "",
         "Example Steel Co., Ltd.", "EJEMPLO-001", "Example Road 1, Tianjin", "F-001", "20/12/2026", "EJEMPLO-001",
     ].iter().enumerate() {
         if i > 0 {
@@ -468,20 +488,25 @@ fn video() {
     }
     // Lo demás se llena fuera de cámara.
     let op = c.e.v.global::<Op>();
-    let paises = op.get_pedimento().row_data(0).unwrap().campos.row_data(11).unwrap().opciones;
-    let china = paises.iter().position(|p| p.starts_with("CHN")).unwrap() as i32;
-    for (g, i, texto, indice) in [
-        (0, 10, "", 1), (0, 11, "", china), (1, 0, "Tubos de acero sin costura", 0), (1, 1, "", 1), (2, 0, "", 1), (2, 1, "", 1), (2, 2, "", 1),
-        (2, 3, "", 1), (2, 4, "", 1), (2, 5, "", 1), (2, 8, "EJEMPLO-001", 0), (2, 9, "", 1), (2, 11, "Sin marcas, 10 bultos", 0),
-        (2, 12, "1050", 0), (3, 0, "22/12/2026", 0), (3, 1, "23/12/2026", 0), (3, 3, "500000", 0), (3, 4, "", 1),
+    // Por clave, para que agregar un campo no recorra los demás. En las listas, el primer renglón es "Elegir".
+    for (clave, texto, elegido) in [
+        ("vinculacion", "", "0"), ("pais_vendedor", "", "CHN"), ("descripcion", "Tubos de acero sin costura", ""), ("valoracion", "", ""),
+        ("aduana_entrada", "", ""), ("aduana_despacho", "", ""), ("destino", "", ""), ("transporte_entrada", "", ""),
+        ("transporte_arribo", "", ""), ("transporte_salida", "", ""), ("guia", "EJEMPLO-001", ""), ("guia_tipo", "", ""),
+        ("bultos", "Sin marcas, 10 bultos", ""), ("peso", "1050", ""), ("fecha_entrada", "22/12/2026", ""),
+        ("fecha_pago", "23/12/2026", ""), ("seguro_valor", "500000", ""), ("pago", "", ""),
     ] {
-        op.invoke_editar_pedimento(g, i, texto.into(), indice);
+        let lugar = crate::pedimento::GRUPOS.iter().enumerate().find_map(|(g, (_, campos))| Some((g, campos.iter().position(|c| c.clave == clave)?)));
+        let (g, i) = lugar.unwrap();
+        let opciones = op.get_pedimento().row_data(g).unwrap().campos.row_data(i).unwrap().opciones;
+        let indice = if elegido.is_empty() { 1 } else { opciones.iter().position(|o| o.starts_with(elegido)).unwrap() };
+        op.invoke_editar_pedimento(g as i32, i as i32, texto.into(), if opciones.row_count() > 0 { indice as i32 } else { 0 });
     }
-    c.graba(15);
+    c.graba(1);
     c.mover(500.0, 520.0);
     for _ in 0..75 {
         let position = slint::LogicalPosition::new(500.0, 520.0);
-        c.evento(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -22.0 });
+        c.evento(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -28.0 });
         c.graba(1);
     }
     c.graba(25);
@@ -489,7 +514,7 @@ fn video() {
     c.clic(200.0, 700.0);
     // La carpeta temporal se muestra como la de descargas.
     let texto = c.e.v.global::<Aviso>().get_texto().to_string();
-    let ruta = std::path::PathBuf::from(texto.strip_prefix("4 archivos en ").unwrap().split(". Falta").next().unwrap());
+    let ruta = std::path::PathBuf::from(texto.strip_prefix("5 archivos en ").unwrap().split(". Falta").next().unwrap());
     std::fs::copy(ruta.join("1 Pedimento borrador.pdf"), format!("{salida}.pdf")).unwrap();
     c.e.v.global::<Aviso>().set_texto(texto.replace(ruta.parent().unwrap().to_str().unwrap(), "~/Descargas").into());
     c.graba(90);

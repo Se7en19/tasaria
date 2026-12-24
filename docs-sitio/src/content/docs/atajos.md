@@ -16,6 +16,7 @@ description: Referencia de atajos de teclado de Tasaria.
 | <kbd>↑</kbd> <kbd>↓</kbd> | Moverse por una lista |
 | <kbd>Enter</kbd> | Elegir |
 | <kbd>C</kbd> | En Operaciones, marcar para comparar |
+| <kbd>F1</kbd> | Explicar el campo, si tiene una «i» |
 | <kbd>Esc</kbd> | Cancelar un diálogo o cerrar Ajustes |
 
 ## Reducir movimiento

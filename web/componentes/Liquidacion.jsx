@@ -13,8 +13,8 @@ export default function Liquidacion() {
   const campo = (name, extra) => ({ name, value: e[name], inputMode: 'decimal', autoComplete: 'off', 'aria-invalid': n[name] === undefined, onChange: (x) => setE({ ...e, [name]: x.target.value }), ...extra });
   const falta = { 'cuota compensatoria': t('cuota compensatoria', 'anti-dumping duty'), IEPS: 'IEPS' };
   const renglones = [
-    [t('Valor comercial', 'Commercial value'), v('comercial'), `${e.cantidad} × ${e.precio} USD × ${e.tc}`],
-    [t('Incrementables', 'Additions to value'), v('gastos'), t(`Flete 1,500, seguro 220 y otros 80 USD × ${e.tc}`, `Freight 1,500, insurance 220 and other 80 USD × ${e.tc}`)],
+    [t('Valor comercial', 'Commercial value'), v('comercial'), `${e.cantidad} kg × ${e.precio} USD × ${e.tc} MXN/USD`],
+    [t('Incrementables', 'Additions to value'), v('gastos'), t(`Flete 1,500, seguro 220 y otros 80 USD × ${e.tc} MXN/USD`, `Freight 1,500, insurance 220 and other 80 USD × ${e.tc} MXN/USD`)],
     [t('Valor en aduana', 'Customs value'), v('aduana'), '(1) + (2)'],
     ['IGI', v('igi'), t('35 % × (3). Tasa general de la LIGIE, corte 14/10/2026.', '35 % × (3). General LIGIE rate, as of 14/10/2026.')],
     [t('Cuota compensatoria', 'Anti-dumping duty'), 'cuota', t('La fracción aparece en el listado de la SE del 06/01/2026. Captura el importe en pesos.', 'The tariff item is on the Ministry of Economy list of 06/01/2026. Enter the amount in pesos.')],
@@ -27,17 +27,18 @@ export default function Liquidacion() {
     <form className="liquidacion" aria-label={t('Liquidación de ejemplo', 'Sample assessment')} onSubmit={(x) => x.preventDefault()}>
       <div className="datos">
         <p className="ejemplo">{t('Tubos de acero de China, FOB', 'Steel tubes from China, FOB')} <code>7304.19.01</code></p>
-        <label>{t('Cantidad', 'Quantity')}<input {...campo('cantidad')} /></label>
-        <label>{t('Precio, USD', 'Price, USD')}<input {...campo('precio')} /></label>
-        <label>{t('Tipo de cambio', 'Exchange rate')}<input {...campo('tc')} /></label>
+        <label>{t('Cantidad, kilos', 'Quantity, kilograms')}<input {...campo('cantidad')} /></label>
+        <label>{t('Precio por kilo, USD', 'Price per kilogram, USD')}<input {...campo('precio')} /></label>
+        <label>{t('Tipo de cambio, MXN por USD', 'Exchange rate, MXN per USD')}<input {...campo('tc')} /></label>
         <p className="error" role="alert" hidden={!mal}>{t('Ingresa un número válido. Usa punto decimal, con un máximo de cuatro decimales.', 'Enter a valid number. Use a decimal point, with up to four decimals.')}</p>
         <div className="total" role="status">
           <span>{!r ? t('Sin total', 'No total') : r.faltan.length ? t('Total parcial', 'Partial total') : 'Total'}</span>
-          <strong>{v('total')}</strong>
+          <strong>{v('total')}{r && <small> MXN</small>}</strong>
           <span>{!r ? t('Falta el valor', 'The value is missing') : r.faltan.length ? `${t('Falta', 'Missing')}: ${r.faltan.map((f) => falta[f]).join(', ')}` : t('No faltan datos en este ejemplo', 'Nothing is missing in this example')}</span>
         </div>
       </div>
       <div className="renglones">
+        <p className="moneda">{t('Importes en pesos mexicanos (MXN)', 'Amounts in Mexican pesos (MXN)')}</p>
         {renglones.map(([nombre, importe, cuenta], i) => (importe === 'cuota' || importe === 'ieps' ? (
           <div className="fila" key={nombre}>
             <span className="n">{i + 1}</span><label htmlFor={importe}>{nombre}</label>
