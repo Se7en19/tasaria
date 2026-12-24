@@ -21,19 +21,16 @@ cargo test --release    # runs the tests
 | `src/app.rs`, `src/operacion.rs` | Glue between interface and logic |
 | `ui/` | Slint interface |
 | `datos/` | Catalogs and their official sources |
-| `herramientas/` | Data extraction, installer and local site |
+| `herramientas/` | Windows installer |
 
 ## Packages
 
-Both are built from Linux. The Windows one uses [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild), LLVM and NSIS or Docker:
+The Linux program comes from `cargo build --release`, with Rust 1.95 or later. The Windows installer is built from Linux, with [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild), LLVM and NSIS or Docker:
 
 ```sh
-herramientas/paquete_linux.sh
 rustup target add x86_64-pc-windows-gnu
 herramientas/instalador_windows.sh
 ```
-
-To install your copy of the code, use `herramientas/instalar_linux.sh`. It needs Rust 1.95 or later.
 
 ## Screenshots and video
 
@@ -41,7 +38,6 @@ The images in these docs come from the app, without opening a window:
 
 ```sh
 TASARIA_ESCALA=2 TASARIA_CAPTURA=folder cargo test --release captura::captura
-herramientas/videos_sitio.sh   # site videos, needs ffmpeg
 ```
 
 ## Data rules

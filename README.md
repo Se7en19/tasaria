@@ -34,7 +34,7 @@ Tasaria es una app de escritorio para agentes aduanales, importadores y estudian
 
 Los paquetes están en [Releases](https://github.com/Se7en19/tasaria/releases), con `SHA256SUMS` para comprobarlos.
 
-**Linux.** Descomprime `tasaria-x.y.z-linux-x86_64.tar.gz` y ejecuta `instalar.sh`. Agrega Tasaria al menú de aplicaciones y no usa `sudo`. Para compilar tu copia del código, usa `herramientas/instalar_linux.sh` con Rust 1.95 o posterior.
+**Linux.** Descomprime `tasaria-x.y.z-linux-x86_64.tar.gz` y ejecuta `instalar.sh`. Agrega Tasaria al menú de aplicaciones y no usa `sudo`. Para compilar tu copia del código, usa `cargo build --release` con Rust 1.95 o posterior.
 
 **Windows.** Abre `Tasaria-Setup-x.y.z.exe`. Instala Tasaria solo para tu usuario y no pide permisos de administrador. No tiene firma digital y falta probarlo en un equipo con Windows.
 
@@ -44,22 +44,11 @@ Los paquetes están en [Releases](https://github.com/Se7en19/tasaria/releases), 
 
 Tasaria usa números `x.y.z`: `x` cambia si algo deja de ser compatible, `y` si hay funciones nuevas y `z` si solo hay correcciones. El número se cambia en `Cargo.toml`; la app, los paquetes y la página lo toman de ahí.
 
-Para publicar una versión:
-
-1. Cambia `version` en `Cargo.toml` y agrega su sección a [CHANGELOG.md](CHANGELOG.md).
-2. Si cambiaron las dependencias, corre `herramientas/licencias.sh`.
-3. Corre las pruebas, `herramientas/paquete_linux.sh` y `herramientas/instalador_windows.sh`.
-4. Haz commit y push a `main`.
-5. Corre `herramientas/lanzar.sh`. Crea la etiqueta y el release con las notas, los paquetes y sus sumas.
-6. Publica el sitio con `herramientas/publicar.sh`.
-
 ## Desarrollar
 
 ```sh
 cargo run --release     # abre la app
 cargo test --release    # ejecuta las pruebas
-herramientas/ver_sitio.sh   # página y documentación en http://127.0.0.1:4400
-herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con ffmpeg
 ```
 
 | Ruta | Contenido |
@@ -75,25 +64,13 @@ herramientas/videos_sitio.sh   # vuelve a grabar los videos de la página, con f
 ### Compilar los ejecutables
 
 ```sh
-# Linux. Necesita Docker: compila en Ubuntu 22.04 para que el programa abra en esa versión y en las posteriores.
-herramientas/paquete_linux.sh
+# Linux. El programa queda en target/release/tasaria.
+cargo build --release
 
 # Windows, desde Linux. Necesita rustup, cargo-zigbuild, zig, LLVM y NSIS o Docker.
 rustup target add x86_64-pc-windows-gnu
 herramientas/instalador_windows.sh
 ```
-
-### Publicar el sitio
-
-La página y la documentación se publican en AWS Amplify como archivos estáticos. La app no se ejecuta en AWS, y las operaciones de cada persona siguen en su equipo.
-
-```sh
-aws login
-TASARIA_SITIO=https://dominio herramientas/publicar.sh            # entorno de prueba
-TASARIA_SITIO=https://dominio herramientas/publicar.sh production
-```
-
-El script sube solo `dist/sitio`. No uses `aws amplifygen3 deploy` sin él: ese comando sube todo el proyecto.
 
 ## Límites
 
