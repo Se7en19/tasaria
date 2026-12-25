@@ -3,7 +3,7 @@ title: Aviso de privacidad
 description: Qué datos trata el sitio de Tasaria, para qué los usa y cómo ejercer tus derechos ARCO.
 ---
 
-Versión 2.3, del 24 de diciembre de 2026.
+Versión 2.4, del 25 de diciembre de 2026.
 
 La app Tasaria **no recaba datos personales**. No tiene cuentas, telemetría, publicidad ni conexión con un servidor propio. Este aviso cubre lo que ocurre cuando visitas el sitio, nos escribes o enciendes el [aviso de versiones nuevas](#aviso-de-versiones-nuevas).
 
@@ -11,7 +11,7 @@ Sigue la Ley Federal de Protección de Datos Personales en Posesión de los Part
 
 ## Responsable
 
-Hector Camarillo, autor de Tasaria. Correo de contacto: [hector.camarilloa@gmail.com](mailto:hector.camarilloa@gmail.com).
+Hector Camarillo, autor de Tasaria. Correo de contacto: [support.tasaria@gmail.com](mailto:support.tasaria@gmail.com).
 
 Tasaria es un proyecto personal y gratuito, sin oficinas. Este aviso no publica un domicilio: toda solicitud se atiende por correo.
 

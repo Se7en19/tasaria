@@ -3,9 +3,9 @@ title: Términos de uso
 description: Condiciones para usar la app Tasaria y su sitio.
 ---
 
-Versión 2.2, del 24 de diciembre de 2026.
+Versión 2.3, del 25 de diciembre de 2026.
 
-Estos términos se aplican a la app Tasaria y a este sitio. Los ofrecen los autores de Tasaria («nosotros»). Contacto: Hector Camarillo, [hector.camarilloa@gmail.com](mailto:hector.camarilloa@gmail.com). Si no estás de acuerdo, no uses Tasaria.
+Estos términos se aplican a la app Tasaria y a este sitio. Los ofrecen los autores de Tasaria («nosotros»). Contacto: Hector Camarillo, [support.tasaria@gmail.com](mailto:support.tasaria@gmail.com). Si no estás de acuerdo, no uses Tasaria.
 
 ## 1. Qué es Tasaria
 
