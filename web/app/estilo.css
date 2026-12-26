@@ -191,7 +191,7 @@ details p, .fila p { padding: 0 10px 12px 42px; font-size: 0.875rem; line-height
 .archivos strong { font-weight: 500; overflow-wrap: anywhere; }
 .archivos span { color: var(--texto-2); font-size: 0.9375rem; }
 .entrega figure { display: grid; gap: 12px; }
-.entrega figure a { display: block; cursor: zoom-in; border-radius: 16px; }
+.entrega figure a { cursor: zoom-in; border-radius: 16px; }
 .entrega figure img { width: 100%; border: 1px solid var(--linea); border-radius: 16px; }
 .entrega figcaption { color: var(--texto-3); font-size: 0.875rem; text-align: center; }
 
