@@ -2,7 +2,7 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
-## Sin publicar
+## [1.5.0] - 2026-12-25
 
 ### Cambios
 - Elegir una fracción favorita en Inicio abre una operación nueva. Antes cambiaba la operación abierta, y el cambio se guardaba solo.

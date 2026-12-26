@@ -426,7 +426,7 @@ Se aplica a:
 Apache License 2.0 (Apache-2.0)
 
 Se aplica a:
-- tasaria 1.4.0 
+- tasaria 1.5.0 
 - as-raw-xcb-connection 1.0.1 https://github.com/psychon/as-raw-xcb-connection
 - cmov 0.5.4 https://github.com/RustCrypto/utils
 - ctutils 0.4.9 https://github.com/RustCrypto/utils
