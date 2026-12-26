@@ -7,7 +7,7 @@ The app uses Rust and [Slint](https://slint.dev). It has no database or external
 
 ```sh
 cargo run --release     # opens the app
-cargo test --release    # runs the tests
+cargo test              # runs the tests
 ```
 
 ## Structure

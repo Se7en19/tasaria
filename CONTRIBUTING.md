@@ -6,6 +6,6 @@ Gracias por ayudar. Antes de enviar un cambio:
 2. **Firma.** Agrega `Signed-off-by` a cada commit con `git commit -s`. Con eso declaras lo que dice el [Developer Certificate of Origin 1.1](https://developercertificate.org/).
 3. **Datos.** No inventes tasas, claves ni fundamentos legales. Cada dato lleva su fuente oficial y su fecha.
 4. **Confidencialidad.** No incluyas datos reales de clientes, ni en pruebas ni en capturas.
-5. **Pruebas.** `cargo test --release` debe pasar.
+5. **Pruebas.** `cargo test` debe pasar.
 
 Si encuentras una falla de seguridad, no abras un issue. Usa **Security > Report a vulnerability** en GitHub: el reporte es privado.

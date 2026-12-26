@@ -48,7 +48,7 @@ Tasaria usa números `x.y.z`: `x` cambia si algo deja de ser compatible, `y` si 
 
 ```sh
 cargo run --release     # abre la app
-cargo test --release    # ejecuta las pruebas
+cargo test              # ejecuta las pruebas
 ```
 
 | Ruta | Contenido |
