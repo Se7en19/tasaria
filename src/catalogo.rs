@@ -6,24 +6,27 @@ use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Fraccion {
-    fraccion: String,
-    nico: String,
-    descripcion: String,
-    unidad: String,
+#[path = "catalogo_texto.rs"]
+mod texto;
+pub use texto::normaliza;
+use texto::palabras_de;
+
+/// Una fracción de la tarifa, ya preparada por `build.rs` (`REGISTROS` y `POR_CLAVE`).
+struct Estatico {
+    fraccion: &'static str,
+    nico: &'static str,
+    descripcion: &'static str,
+    unidad: &'static str,
     igi_general: f64,
-    igi_especial: Option<String>,
-    prohibida_importacion: bool,
+    igi_especial: Option<&'static str>,
+    prohibida: bool,
+    contexto: &'static str,
+    propio: &'static str,
+    texto: &'static str,
+    clave: &'static str,
 }
 
-/// Textos de la ley que dan sentido a "Los demás". Los genera `herramientas/extraer_descripciones.py`.
-#[derive(Deserialize)]
-struct Descripciones {
-    partidas: HashMap<String, String>,
-    fracciones: HashMap<String, Vec<String>>,
-}
+include!(concat!(env!("OUT_DIR"), "/registros.rs"));
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -138,11 +141,11 @@ pub struct Anexo22 {
 pub struct Registro {
     pub fila: Fila,
     /// Palabras de la descripción, sin acentos, cada una precedida por un espacio.
-    propio: String,
+    propio: &'static str,
     /// Lo mismo, más las palabras de la partida y de los niveles superiores.
-    texto: String,
+    texto: &'static str,
     /// Fracción y NICO sin puntos.
-    clave: String,
+    clave: &'static str,
     pub igi: Igi,
 }
 
@@ -189,49 +192,12 @@ fn decimal(f: f64) -> Decimal {
     f.to_string().parse().expect("tasa fuera de rango")
 }
 
-pub fn normaliza(s: &str) -> String {
-    s.chars()
-        .flat_map(char::to_lowercase)
-        .map(|c| match c {
-            'á' => 'a',
-            'é' => 'e',
-            'í' => 'i',
-            'ó' => 'o',
-            'ú' | 'ü' => 'u',
-            'ñ' => 'n',
-            c if c.is_alphanumeric() => c,
-            _ => ' ',
-        })
-        .collect()
-}
-
-fn palabras_de(s: &str) -> String {
-    normaliza(s)
-        .split_whitespace()
-        .flat_map(|p| [" ", p])
-        .collect()
-}
-
-/// Niveles superiores, del más cercano a la partida, sin repetir la descripción.
-fn contexto(descripcion: &str, niveles: &[&str]) -> String {
-    let mut vistos = vec![palabras_de(descripcion)];
-    let mut partes = Vec::new();
-    for nivel in niveles.iter().rev() {
-        let palabras = palabras_de(nivel);
-        if !vistos.contains(&palabras) {
-            vistos.push(palabras);
-            partes.push(nivel.trim_end_matches(['.', ':']));
-        }
-    }
-    partes.join(" / ")
-}
-
 /// Un IGI que no es un porcentaje simple nunca se muestra como "0 %".
-fn igi_de(f: &Fraccion) -> Igi {
-    match &f.igi_especial {
-        _ if f.prohibida_importacion => Igi::Prohibida,
+fn igi_de(f: &Estatico) -> Igi {
+    match f.igi_especial {
+        _ if f.prohibida => Igi::Prohibida,
         Some(e) if e == "Prohibida" => Igi::Prohibida,
-        Some(e) => Igi::Especial(e.clone()),
+        Some(e) => Igi::Especial(e.into()),
         None => Igi::Tasa(decimal(f.igi_general)),
     }
 }
@@ -239,37 +205,26 @@ fn igi_de(f: &Fraccion) -> Igi {
 // ponytail: los catálogos van dentro del binario; cambiar cuando se decida cómo se actualizan.
 impl Catalogo {
     pub fn cargar() -> Self {
-        let fracciones: Vec<Fraccion> = leer("ligie.json", include_str!("../datos/ligie.json"));
-        let ley: Descripciones =
-            leer("descripciones.json", include_str!("../datos/descripciones.json"));
-        let registros = fracciones
-            .into_iter()
-            .map(|f| {
-                let partida = format!("{}.{}", &f.fraccion[..2], &f.fraccion[2..4]);
-                let niveles: Vec<&str> = std::iter::once(&ley.partidas[&partida])
-                    .chain(&ley.fracciones[&f.fraccion])
-                    .map(String::as_str)
-                    .collect();
-                let propio = palabras_de(&f.descripcion);
-                let igi = igi_de(&f);
+        let registros = REGISTROS
+            .iter()
+            .map(|e| {
+                let igi = igi_de(e);
                 let texto_igi = match &igi {
                     Igi::Tasa(t) => format!("{t} %"),
                     Igi::Especial(_) => "Especial".into(),
                     Igi::Prohibida => "Prohibida".into(),
                 };
                 Registro {
-                    texto: niveles
-                        .iter()
-                        .fold(propio.clone(), |t, n| t + &palabras_de(n)),
-                    propio,
-                    clave: format!("{}{}", f.fraccion.replace('.', ""), f.nico),
+                    propio: e.propio,
+                    texto: e.texto,
+                    clave: e.clave,
                     fila: Fila {
                         igi: texto_igi.into(),
-                        contexto: contexto(&f.descripcion, &niveles).into(),
-                        fraccion: f.fraccion.into(),
-                        nico: f.nico.into(),
-                        descripcion: f.descripcion.replace('\n', " ").into(),
-                        unidad: f.unidad.into(),
+                        contexto: e.contexto.into(),
+                        fraccion: e.fraccion.into(),
+                        nico: e.nico.into(),
+                        descripcion: e.descripcion.into(),
+                        unidad: e.unidad.into(),
                         favorita: false,
                     },
                     igi,
@@ -443,9 +398,10 @@ impl Catalogo {
     }
 
     pub fn posicion(&self, fraccion: &str, nico: &str) -> Option<usize> {
-        self.registros
-            .iter()
-            .position(|r| r.fila.fraccion == fraccion && r.fila.nico == nico)
+        let clave = |i: u32| (REGISTROS[i as usize].fraccion, REGISTROS[i as usize].nico);
+        let p = POR_CLAVE.partition_point(|&i| clave(i) < (fraccion, nico));
+        let i = *POR_CLAVE.get(p)?;
+        (clave(i) == (fraccion, nico)).then_some(i as usize)
     }
 
     /// Fracciones con cuota en la app, en el listado de la SE, y las que solo están en uno.
