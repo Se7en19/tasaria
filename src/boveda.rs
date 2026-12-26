@@ -32,18 +32,28 @@ pub fn llave_nueva() -> Result<Llave, String> {
 
 // ponytail: en hexadecimal el archivo pesa el doble; base64 si llega a pesar varios MB.
 fn a_hex(b: &[u8]) -> String {
-    use std::fmt::Write;
-    b.iter().fold(String::with_capacity(b.len() * 2), |mut s, x| {
-        _ = write!(s, "{x:02x}");
-        s
-    })
+    const DIGITOS: &[u8; 16] = b"0123456789abcdef";
+    let mut hex = Vec::with_capacity(b.len() * 2);
+    for x in b {
+        hex.extend_from_slice(&[DIGITOS[usize::from(x >> 4)], DIGITOS[usize::from(x & 15)]]);
+    }
+    String::from_utf8(hex).expect("hexadecimal es ASCII")
 }
 
+/// Acepta mayúsculas y minúsculas. Cualquier otro carácter o un largo impar: `None`.
 fn de_hex(s: &str) -> Option<Vec<u8>> {
-    if !s.len().is_multiple_of(2) || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+    fn valor(c: u8) -> Option<u8> {
+        match c {
+            b'0'..=b'9' => Some(c - b'0'),
+            b'a'..=b'f' => Some(c - b'a' + 10),
+            b'A'..=b'F' => Some(c - b'A' + 10),
+            _ => None,
+        }
+    }
+    if !s.len().is_multiple_of(2) {
         return None;
     }
-    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect()
+    s.as_bytes().chunks_exact(2).map(|p| Some(valor(p[0])? << 4 | valor(p[1])?)).collect()
 }
 
 /// Texto cifrado con su nonce.
