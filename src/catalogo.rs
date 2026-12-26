@@ -13,22 +13,32 @@ mod datos;
 pub use datos::normaliza;
 use datos::{Acuerdo, Preferencias, Regulaciones, Tasas, palabras_de};
 
+/// Un texto de `TEXTOS`, por sus posiciones de inicio y fin.
+#[derive(Clone, Copy)]
+struct Tramo(u32, u32);
+
+impl Tramo {
+    fn txt(self) -> &'static str {
+        &TEXTOS[self.0 as usize..self.1 as usize]
+    }
+}
+
 /// Una fracción de la tarifa, ya preparada por `build.rs` (`REGISTROS` y `POR_CLAVE`).
 struct Estatico {
-    fraccion: &'static str,
-    nico: &'static str,
-    descripcion: &'static str,
-    unidad: &'static str,
+    fraccion: Tramo,
+    nico: Tramo,
+    descripcion: Tramo,
+    unidad: Tramo,
     igi_mantisa: i128,
     igi_escala: u32,
-    igi_texto: &'static str,
-    igi_especial: Option<&'static str>,
+    igi_texto: Tramo,
+    igi_especial: Option<Tramo>,
     prohibida: bool,
     /// Posición en `CONTEXTOS`.
     contexto: usize,
-    propio: &'static str,
-    texto: &'static str,
-    clave: &'static str,
+    propio: Tramo,
+    texto: Tramo,
+    clave: Tramo,
 }
 
 include!(concat!(env!("OUT_DIR"), "/registros.rs"));
@@ -156,8 +166,8 @@ fn decimal(f: f64) -> Decimal {
 fn igi_de(f: &Estatico) -> Igi {
     match f.igi_especial {
         _ if f.prohibida => Igi::Prohibida,
-        Some(e) if e == "Prohibida" => Igi::Prohibida,
-        Some(e) => Igi::Especial(e.into()),
+        Some(e) if e.txt() == "Prohibida" => Igi::Prohibida,
+        Some(e) => Igi::Especial(e.txt().into()),
         None => Igi::Tasa(Decimal::from_i128_with_scale(f.igi_mantisa, f.igi_escala)),
     }
 }
@@ -165,27 +175,27 @@ fn igi_de(f: &Estatico) -> Igi {
 // ponytail: los catálogos van dentro del binario; cambiar cuando se decida cómo se actualizan.
 impl Catalogo {
     pub fn cargar() -> Self {
-        let contextos: Vec<SharedString> = CONTEXTOS.iter().map(|&c| c.into()).collect();
+        let contextos: Vec<SharedString> = CONTEXTOS.iter().map(|c| c.txt().into()).collect();
         let registros = REGISTROS
             .iter()
             .map(|e| {
                 let igi = igi_de(e);
                 let texto_igi = match &igi {
-                    Igi::Tasa(_) => e.igi_texto,
+                    Igi::Tasa(_) => e.igi_texto.txt(),
                     Igi::Especial(_) => "Especial".into(),
                     Igi::Prohibida => "Prohibida".into(),
                 };
                 Registro {
-                    propio: e.propio,
-                    texto: e.texto,
-                    clave: e.clave,
+                    propio: e.propio.txt(),
+                    texto: e.texto.txt(),
+                    clave: e.clave.txt(),
                     fila: Fila {
                         igi: texto_igi.into(),
                         contexto: contextos[e.contexto].clone(),
-                        fraccion: e.fraccion.into(),
-                        nico: e.nico.into(),
-                        descripcion: e.descripcion.into(),
-                        unidad: e.unidad.into(),
+                        fraccion: e.fraccion.txt().into(),
+                        nico: e.nico.txt().into(),
+                        descripcion: e.descripcion.txt().into(),
+                        unidad: e.unidad.txt().into(),
                         favorita: false,
                     },
                     igi,
@@ -366,7 +376,7 @@ impl Catalogo {
     }
 
     pub fn posicion(&self, fraccion: &str, nico: &str) -> Option<usize> {
-        let clave = |i: u32| (REGISTROS[i as usize].fraccion, REGISTROS[i as usize].nico);
+        let clave = |i: u32| (REGISTROS[i as usize].fraccion.txt(), REGISTROS[i as usize].nico.txt());
         let p = POR_CLAVE.partition_point(|&i| clave(i) < (fraccion, nico));
         let i = *POR_CLAVE.get(p)?;
         (clave(i) == (fraccion, nico)).then_some(i as usize)

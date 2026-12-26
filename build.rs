@@ -46,6 +46,19 @@ fn contexto(descripcion: &str, niveles: &[&str]) -> String {
     partes.join(" / ")
 }
 
+/// Todos los textos de la tarifa en un bloque. Cada valor es un tramo de él: así el programa no
+/// guarda un puntero por texto, y no hace falta reubicarlos al abrirse.
+#[derive(Default)]
+struct Bloque(String);
+
+impl Bloque {
+    fn tramo(&mut self, texto: &str) -> String {
+        let inicio = self.0.len();
+        self.0.push_str(texto);
+        format!("Tramo({inicio}, {})", self.0.len())
+    }
+}
+
 /// Un registro de la tarifa, con lo que se calcula a partir de sus textos.
 fn registros(salida: &mut String) {
     let fracciones: Vec<Fraccion> = leer("ligie.json");
@@ -54,7 +67,8 @@ fn registros(salida: &mut String) {
     // Muchas fracciones comparten contexto: cada texto se guarda una vez.
     let mut contextos: Vec<String> = Vec::new();
     let mut indice_contexto: HashMap<String, usize> = HashMap::new();
-    salida.push_str("static REGISTROS: &[Estatico] = &[\n");
+    let mut bloque = Bloque::default();
+    let mut cuerpo = String::new();
     for (i, f) in fracciones.iter().enumerate() {
         let partida = format!("{}.{}", &f.fraccion[..2], &f.fraccion[2..4]);
         let partida = ley.partidas.get(&partida).unwrap_or_else(|| panic!("falta la partida {partida} en descripciones.json"));
@@ -64,36 +78,39 @@ fn registros(salida: &mut String) {
         let texto = niveles.iter().fold(propio.clone(), |t, n| t + &datos::palabras_de(n));
         let clave = format!("{}{}", f.fraccion.replace('.', ""), f.nico);
         let tasa: Decimal = f.igi_general.to_string().parse().expect("tasa fuera de rango");
+        let c = contexto(&f.descripcion, &niveles);
+        let id_contexto = *indice_contexto.entry(c.clone()).or_insert_with(|| {
+            contextos.push(bloque.tramo(&c));
+            contextos.len() - 1
+        });
+        let especial = match &f.igi_especial {
+            Some(e) => format!("Some({})", bloque.tramo(e)),
+            None => "None".into(),
+        };
         writeln!(
-            salida,
-            "    Estatico {{ fraccion: {:?}, nico: {:?}, descripcion: {:?}, unidad: {:?}, igi_mantisa: {:?}, igi_escala: {:?}, igi_texto: {:?}, igi_especial: {:?}, prohibida: {:?}, contexto: {}, propio: {:?}, texto: {:?}, clave: {:?} }},",
-            f.fraccion,
-            f.nico,
-            f.descripcion.replace('\n', " "),
-            f.unidad,
+            cuerpo,
+            "    Estatico {{ fraccion: {}, nico: {}, descripcion: {}, unidad: {}, igi_mantisa: {:?}, igi_escala: {:?}, igi_texto: {}, igi_especial: {especial}, prohibida: {:?}, contexto: {id_contexto}, propio: {}, texto: {}, clave: {} }},",
+            bloque.tramo(&f.fraccion),
+            bloque.tramo(&f.nico),
+            bloque.tramo(&f.descripcion.replace('\n', " ")),
+            bloque.tramo(&f.unidad),
             tasa.mantissa(),
             tasa.scale(),
-            format!("{tasa} %"),
-            f.igi_especial,
+            bloque.tramo(&format!("{tasa} %")),
             f.prohibida_importacion,
-            {
-                let c = contexto(&f.descripcion, &niveles);
-                *indice_contexto.entry(c.clone()).or_insert_with(|| {
-                    contextos.push(c);
-                    contextos.len() - 1
-                })
-            },
-            propio,
-            texto,
-            clave,
+            bloque.tramo(&propio),
+            bloque.tramo(&texto),
+            bloque.tramo(&clave),
         )
         .unwrap();
         orden.push((f.fraccion.clone(), f.nico.clone(), i));
     }
+    salida.push_str("static REGISTROS: &[Estatico] = &[\n");
+    salida.push_str(&cuerpo);
     salida.push_str("];\n");
-    salida.push_str("static CONTEXTOS: &[&str] = &[\n");
+    salida.push_str("static CONTEXTOS: &[Tramo] = &[\n");
     for c in &contextos {
-        writeln!(salida, "    {c:?},").unwrap();
+        writeln!(salida, "    {c},").unwrap();
     }
     salida.push_str("];\n");
     // Índice por fracción y NICO: la primera posición de cada clave, en orden.
@@ -103,6 +120,7 @@ fn registros(salida: &mut String) {
         write!(salida, "{i},").unwrap();
     }
     salida.push_str("];\n");
+    salida.push_str(&format!("static TEXTOS: &str = {:?};\n", bloque.0));
 }
 
 /// Cuántas tasas preferenciales y cuántas fracciones con permiso o NOM hay.
