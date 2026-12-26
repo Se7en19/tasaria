@@ -14,13 +14,13 @@ catálogos (42 MB de texto). El archivo de antes y el de después deben ser igua
 | # | Qué | Cuándo pasa | Antes | Después | Estado |
 |---|---|---|---|---|---|
 | 1 | Cambiar una línea y correr las pruebas | Muchas veces al día, al programar | 87 s (`--release`) | 21 s (`cargo test`) | Hecho |
-| 2 | Guardar un cambio, con 300 operaciones (4.7 MB) | Cada vez que se deja de escribir; detiene la ventana | 161 ms | 58 ms | Hecho |
-| 2 | Lo mismo con 10 y con 3,000 operaciones | | 4.8 y 2,994 ms | 1.4 y 918 ms | Hecho |
-| 3 | Escribir una letra en el importador de Ajustes, con 300 operaciones | Cada tecla | 134 ms | 56 ms | Hecho |
+| 2 | Guardar un cambio, con 300 operaciones (4.7 MB) | Cada vez que se deja de escribir; detiene la ventana | 156 ms | 48 ms | Hecho |
+| 2 | Lo mismo con 10 y con 3,000 operaciones | | 4.8 y 2,336 ms | 1.2 y 821 ms | Hecho |
+| 3 | Escribir una letra en el importador de Ajustes, con 300 operaciones | Cada tecla | 130 ms | 46 ms | Hecho |
 | 4 | Abrir la app hasta el primer cuadro | Cada vez que se abre | 265 ms | 116 ms | Hecho |
-| 4 | De eso, cargar los catálogos | | 160 ms | 6.7 ms | Hecho |
-| 5 | Poner al día el tablero, con 300 y 3,000 operaciones | En cada guardado y al filtrar | 27 y 275 ms | 1.2 y 13 ms | Hecho |
-| 6 | Exportar el CSV con 300 y 3,000 operaciones | Rara vez | 29 y 321 ms | 1.1 y 9 ms | Hecho |
+| 4 | De eso, cargar los catálogos | | 156 ms | 6 ms | Hecho |
+| 5 | Poner al día el tablero, con 300 y 3,000 operaciones | En cada guardado y al filtrar | 25 y 250 ms | 1 y 13 ms | Hecho |
+| 6 | Exportar el CSV con 300 y 3,000 operaciones | Rara vez | 25 y 260 ms | 0.6 y 9 ms | Hecho |
 | 7 | Tamaño del programa | Al descargar | 49.9 MB (17.2 comprimido) | 48.3 MB (17.5 comprimido) | Sin mejora |
 | 8 | Portada, carga inicial en 4G | Cada visita | 841 KB | 303 KB | Hecho (pósteres diferidos, capturas de 1280 px) |
 | 8 | Portada, bytes tras recorrerla en móvil 4G | Cada visita | 5,100 KB | 2,282 KB | Hecho |
@@ -28,6 +28,7 @@ catálogos (42 MB de texto). El archivo de antes y el de después deben ser igua
 | 8 | Cabeceras de caché de `_next/static` | Cada visita | `max-age=3` | | Pendiente: necesita tu sí y un despliegue |
 | 8 | Documentación | Cada visita | 206–233 KB | sin cambio | Sin mejora |
 
+Medida final: mediana de tres pasadas de cada versión, alternadas y sin otros agentes trabajando.
 El arranque se midió con el equipo libre y las dos versiones seguidas; la primera medida, de 417 ms, fue con carga.
 
 ## Probado y descartado
@@ -50,6 +51,16 @@ pantalla (2 a 6 ms), abrir una operación (0.6 ms), exportar el pedimento (1 ms)
 - Huella de los catálogos (42 MB de texto): idéntica byte a byte.
 - 122 capturas de la app, en claro, oscuro, angosto y con letra grande: 119 idénticas píxel a píxel. Las otras 3 son de la
   bitácora y solo cambia la hora en que se guardó.
+- La 1.5.0 abre lo que escribe esta versión, y al revés.
+- Un revisor que no escribió los cambios probó guardados al azar en una y dos ventanas, y 3.3 millones de consultas al
+  catálogo contra la 1.5.0. Sin diferencias.
+
+## Fallos que ya estaban en la 1.5.0
+
+- **Arreglado, en su propio commit:** si se borraba `operaciones.json` con la app abierta, el siguiente guardado creaba
+  un archivo solo con ese cambio y lo demás se perdía sin aviso.
+- **Sin arreglar:** dos ventanas que guardan en el mismo instante usan el mismo archivo temporal y pueden pisarse. No se
+  reprodujo; se vio al leer el código.
 
 ## Pendiente, con tu sí
 
