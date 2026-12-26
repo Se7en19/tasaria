@@ -183,6 +183,8 @@ pub struct Almacen {
     llavero: Rc<dyn Llavero>,
     llave: Option<(Llave, Cabecera)>,
     estado: Estado,
+    /// Lo último que esta ventana leyó o escribió. Si el archivo sigue igual, `datos` ya es lo que hay en disco.
+    visto: Option<Vec<u8>>,
 }
 
 /// Por qué no se leyó un respaldo.
@@ -216,12 +218,17 @@ fn interpretar(bytes: &[u8], cual: &str) -> Result<Archivo, String> {
 }
 
 /// `None` si el archivo no existe.
-fn leer(ruta: &Path) -> Result<Option<Archivo>, String> {
+fn leer_bytes(ruta: &Path) -> Result<Option<Vec<u8>>, String> {
     match fs::read(ruta) {
-        Ok(b) => interpretar(&b, "El archivo de operaciones").map(Some),
+        Ok(b) => Ok(Some(b)),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("No se pudo leer el archivo de operaciones: {e}")),
     }
+}
+
+/// `None` si el archivo no existe.
+fn leer(ruta: &Path) -> Result<Option<Archivo>, String> {
+    leer_bytes(ruta)?.map(|b| interpretar(&b, "El archivo de operaciones")).transpose()
 }
 
 fn descifrar(sobre: &Sobre, llave: &Llave) -> Option<Datos> {
@@ -248,7 +255,7 @@ fn cifrar(datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, 
 }
 
 /// Reemplaza el archivo solo después de comprobar que lo que quedó en disco es lo cifrado.
-fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<(), String> {
+fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, String> {
     let bytes = cifrar(datos, llave, cabecera)?;
     let guardar = || -> std::io::Result<()> {
         let carpeta = ruta.parent().expect("la ruta tiene carpeta");
@@ -272,7 +279,8 @@ fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> R
         }
         fs::rename(&temporal, ruta)
     };
-    guardar().map_err(|e| format!("No se pudo guardar: {e}"))
+    guardar().map_err(|e| format!("No se pudo guardar: {e}"))?;
+    Ok(bytes)
 }
 
 const CERRADO: &str = "Tus datos están cerrados. Vuelve a abrir Tasaria.";
@@ -282,7 +290,7 @@ pub const SIN_LLAVERO: &str = "Este equipo no tiene un llavero disponible. Crea 
 impl Almacen {
     /// Si el archivo no se puede leer, devuelve el motivo.
     pub fn abrir(ruta: PathBuf, llavero: Rc<dyn Llavero>) -> (Self, Option<String>) {
-        let mut a = Almacen { ruta, datos: Datos::default(), llavero, llave: None, estado: Estado::PorCrear };
+        let mut a = Almacen { ruta, datos: Datos::default(), llavero, llave: None, estado: Estado::PorCrear, visto: None };
         match leer(&a.ruta) {
             Ok(None) => {}
             Ok(Some(Archivo::Claro(d))) => a.datos = d,
@@ -293,7 +301,7 @@ impl Almacen {
                     && let Some(llave) = a.llavero.leer(&s.cabecera.id)
                     && let Some(datos) = descifrar(&s, &llave)
                 {
-                    a.entrar(datos, llave, s.cabecera);
+                    a.entrar(datos, llave, s.cabecera, None);
                 }
             }
             Err(e) => {
@@ -304,9 +312,10 @@ impl Almacen {
         (a, None)
     }
 
-    fn entrar(&mut self, datos: Datos, llave: Llave, cabecera: Cabecera) {
+    fn entrar(&mut self, datos: Datos, llave: Llave, cabecera: Cabecera, visto: Option<Vec<u8>>) {
         self.datos = datos;
         self.llave = Some((llave, cabecera));
+        self.visto = visto;
         self.estado = Estado::Abierto;
     }
 
@@ -327,9 +336,16 @@ impl Almacen {
     }
 
     /// Lo que hay en disco, con la cabecera de disco: otra ventana pudo cambiar la contraseña.
+    /// Si el archivo es igual a lo último que esta ventana leyó o escribió, no hay que descifrarlo.
     fn actual(&self) -> Result<(Datos, Llave, Cabecera), String> {
         let (llave, cabecera) = self.llave.as_ref().ok_or(CERRADO)?;
-        match leer(&self.ruta)? {
+        let bytes = leer_bytes(&self.ruta)?;
+        if let (Some(b), Some(visto)) = (&bytes, &self.visto)
+            && b == visto
+        {
+            return Ok((self.datos.clone(), llave.clone(), cabecera.clone()));
+        }
+        match bytes.map(|b| interpretar(&b, "El archivo de operaciones")).transpose()? {
             None => Ok((Datos::default(), llave.clone(), cabecera.clone())),
             Some(Archivo::Cifrado(s)) => match descifrar(&s, llave) {
                 Some(d) => Ok((d, llave.clone(), s.cabecera)),
@@ -372,11 +388,11 @@ impl Almacen {
         if contrasena.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
             return Err(SIN_LLAVERO.into());
         }
-        if let Err(e) = escribir(&self.ruta, &datos, &llave, &cabecera) {
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).map_err(|e| {
             self.llavero.borrar(&cabecera.id);
-            return Err(e);
-        }
-        self.entrar(datos, llave, cabecera);
+            e
+        })?;
+        self.entrar(datos, llave, cabecera, Some(bytes));
         Ok(())
     }
 
@@ -386,7 +402,7 @@ impl Almacen {
         let llave = s.cabecera.abrir(secreto).ok_or(SECRETO)?;
         let datos = descifrar(&s, &llave).ok_or("El código es correcto, pero el archivo está dañado. No se modificó.")?;
         let recordada = s.cabecera.tiene_contrasena() || self.llavero.guardar(&s.cabecera.id, &llave);
-        self.entrar(datos, llave, s.cabecera);
+        self.entrar(datos, llave, s.cabecera, None);
         Ok(recordada)
     }
 
@@ -414,15 +430,15 @@ impl Almacen {
         if nueva.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
             return Err("Este equipo no tiene un llavero disponible. La contraseña sigue activa.".into());
         }
-        if let Err(e) = escribir(&self.ruta, &datos, &llave, &cabecera) {
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).map_err(|e| {
             // Sigue con contraseña: la llave no debe quedarse en el llavero.
             if self.tiene_contrasena() {
                 self.llavero.borrar(&cabecera.id);
             }
-            return Err(e);
-        }
+            e
+        })?;
         let id = cabecera.id.clone();
-        self.entrar(datos, llave, cabecera);
+        self.entrar(datos, llave, cabecera, Some(bytes));
         if nueva.is_some() && !self.llavero.borrar(&id) {
             return Err("La contraseña quedó activa, pero la llave sigue en el llavero del sistema. Bórrala ahí: se llama «tasaria».".into());
         }
@@ -447,8 +463,8 @@ impl Almacen {
     pub fn cambiar<R>(&mut self, cambio: impl FnOnce(&mut Datos) -> R) -> Result<R, String> {
         let (mut datos, llave, cabecera) = self.actual()?;
         let r = cambio(&mut datos);
-        escribir(&self.ruta, &datos, &llave, &cabecera)?;
-        self.entrar(datos, llave, cabecera);
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera)?;
+        self.entrar(datos, llave, cabecera, Some(bytes));
         Ok(r)
     }
 
@@ -490,8 +506,8 @@ impl Almacen {
             carpeta: a.carpeta,
             ..respaldo
         };
-        escribir(&self.ruta, &datos, &llave, &cabecera)?;
-        self.entrar(datos, llave, cabecera);
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera)?;
+        self.entrar(datos, llave, cabecera, Some(bytes));
         Ok(())
     }
 
@@ -819,6 +835,33 @@ pub mod pruebas {
         a.guardar(Operacion::default(), None, true).unwrap();
         b.guardar(Operacion::default(), None, true).unwrap();
         assert_eq!(b.datos.operaciones.len(), 2);
+    }
+
+    /// Otra ventana cambia el archivo entre dos guardados: no se pierde nada y lo que queda en memoria es lo del disco.
+    #[test]
+    fn lo_de_otra_ventana_no_se_pierde() {
+        let c = Carpeta::nueva("otra-ventana");
+        let ruta = c.0.join("datos.json");
+        let (mut a, _) = abrir(ruta.clone());
+        a.guardar(Operacion { guardada: 1, ..Default::default() }, None, true).unwrap();
+        let (mut b, _) = abrir(ruta.clone());
+        b.guardar(Operacion { guardada: 2, ..Default::default() }, None, true).unwrap();
+        a.cambiar(|d| d.paleta = 2).unwrap();
+        assert_eq!(a.datos.operaciones.len(), 2);
+        let (fresca, _) = abrir(ruta.clone());
+        assert_eq!(format!("{:?}", a.datos), format!("{:?}", fresca.datos));
+
+        // Otra ventana pone contraseña: lo que guarda esta después la conserva.
+        let (mut b, _) = abrir(ruta.clone());
+        b.cambiar_contrasena(CODIGO, Some("una frase larga")).unwrap();
+        a.cambiar(|d| d.paleta = 3).unwrap();
+        assert!(a.tiene_contrasena());
+
+        // Un archivo sin cifrar en su lugar: no se sobrescribe.
+        let claro = r#"{"version": 1, "operaciones": []}"#;
+        fs::write(&ruta, claro).unwrap();
+        assert!(a.cambiar(|d| d.paleta = 4).is_err());
+        assert_eq!(fs::read_to_string(&ruta).unwrap(), claro);
     }
 
     /// La unidad y el domicilio de la 1.2.0 pasan a los campos de hoy sin cambiar el valor.
