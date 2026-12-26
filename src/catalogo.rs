@@ -1,5 +1,6 @@
 //! Catálogos incluidos en el programa y búsqueda de fracciones.
 use crate::{Fila, unidades};
+use slint::SharedString;
 use crate::calculo::{Bien, CuotaPais, Igi, Mercancia, Preferencia, Trato};
 use rust_decimal::Decimal;
 use serde::{Deserialize, de::DeserializeOwned};
@@ -18,10 +19,13 @@ struct Estatico {
     nico: &'static str,
     descripcion: &'static str,
     unidad: &'static str,
-    igi_general: f64,
+    igi_mantisa: i128,
+    igi_escala: u32,
+    igi_texto: &'static str,
     igi_especial: Option<&'static str>,
     prohibida: bool,
-    contexto: &'static str,
+    /// Posición en `CONTEXTOS`.
+    contexto: usize,
     propio: &'static str,
     texto: &'static str,
     clave: &'static str,
@@ -154,19 +158,20 @@ fn igi_de(f: &Estatico) -> Igi {
         _ if f.prohibida => Igi::Prohibida,
         Some(e) if e == "Prohibida" => Igi::Prohibida,
         Some(e) => Igi::Especial(e.into()),
-        None => Igi::Tasa(decimal(f.igi_general)),
+        None => Igi::Tasa(Decimal::from_i128_with_scale(f.igi_mantisa, f.igi_escala)),
     }
 }
 
 // ponytail: los catálogos van dentro del binario; cambiar cuando se decida cómo se actualizan.
 impl Catalogo {
     pub fn cargar() -> Self {
+        let contextos: Vec<SharedString> = CONTEXTOS.iter().map(|&c| c.into()).collect();
         let registros = REGISTROS
             .iter()
             .map(|e| {
                 let igi = igi_de(e);
                 let texto_igi = match &igi {
-                    Igi::Tasa(t) => format!("{t} %"),
+                    Igi::Tasa(_) => e.igi_texto,
                     Igi::Especial(_) => "Especial".into(),
                     Igi::Prohibida => "Prohibida".into(),
                 };
@@ -176,7 +181,7 @@ impl Catalogo {
                     clave: e.clave,
                     fila: Fila {
                         igi: texto_igi.into(),
-                        contexto: e.contexto.into(),
+                        contexto: contextos[e.contexto].clone(),
                         fraccion: e.fraccion.into(),
                         nico: e.nico.into(),
                         descripcion: e.descripcion.into(),

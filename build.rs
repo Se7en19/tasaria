@@ -1,5 +1,6 @@
 //! Prepara en tiempo de compilación lo que la app lee al abrirse: la tarifa con sus textos ya
 //! normalizados (`datos/ligie.json` y `datos/descripciones.json`) y los conteos de tasas y permisos.
+use rust_decimal::Decimal;
 use serde::Deserialize;
 use std::{collections::HashMap, fmt::Write, path::PathBuf};
 
@@ -50,6 +51,9 @@ fn registros(salida: &mut String) {
     let fracciones: Vec<Fraccion> = leer("ligie.json");
     let ley: Descripciones = leer("descripciones.json");
     let mut orden: Vec<(String, String, usize)> = Vec::with_capacity(fracciones.len());
+    // Muchas fracciones comparten contexto: cada texto se guarda una vez.
+    let mut contextos: Vec<String> = Vec::new();
+    let mut indice_contexto: HashMap<String, usize> = HashMap::new();
     salida.push_str("static REGISTROS: &[Estatico] = &[\n");
     for (i, f) in fracciones.iter().enumerate() {
         let partida = format!("{}.{}", &f.fraccion[..2], &f.fraccion[2..4]);
@@ -59,23 +63,37 @@ fn registros(salida: &mut String) {
         let propio = datos::palabras_de(&f.descripcion);
         let texto = niveles.iter().fold(propio.clone(), |t, n| t + &datos::palabras_de(n));
         let clave = format!("{}{}", f.fraccion.replace('.', ""), f.nico);
+        let tasa: Decimal = f.igi_general.to_string().parse().expect("tasa fuera de rango");
         writeln!(
             salida,
-            "    Estatico {{ fraccion: {:?}, nico: {:?}, descripcion: {:?}, unidad: {:?}, igi_general: {:?}, igi_especial: {:?}, prohibida: {:?}, contexto: {:?}, propio: {:?}, texto: {:?}, clave: {:?} }},",
+            "    Estatico {{ fraccion: {:?}, nico: {:?}, descripcion: {:?}, unidad: {:?}, igi_mantisa: {:?}, igi_escala: {:?}, igi_texto: {:?}, igi_especial: {:?}, prohibida: {:?}, contexto: {}, propio: {:?}, texto: {:?}, clave: {:?} }},",
             f.fraccion,
             f.nico,
             f.descripcion.replace('\n', " "),
             f.unidad,
-            f.igi_general,
+            tasa.mantissa(),
+            tasa.scale(),
+            format!("{tasa} %"),
             f.igi_especial,
             f.prohibida_importacion,
-            contexto(&f.descripcion, &niveles),
+            {
+                let c = contexto(&f.descripcion, &niveles);
+                *indice_contexto.entry(c.clone()).or_insert_with(|| {
+                    contextos.push(c);
+                    contextos.len() - 1
+                })
+            },
             propio,
             texto,
             clave,
         )
         .unwrap();
         orden.push((f.fraccion.clone(), f.nico.clone(), i));
+    }
+    salida.push_str("];\n");
+    salida.push_str("static CONTEXTOS: &[&str] = &[\n");
+    for c in &contextos {
+        writeln!(salida, "    {c:?},").unwrap();
     }
     salida.push_str("];\n");
     // Índice por fracción y NICO: la primera posición de cada clave, en orden.
