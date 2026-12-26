@@ -343,7 +343,7 @@ impl Almacen {
         if let (Some(b), Some(visto)) = (&bytes, &self.visto)
             && b == visto
         {
-            return Ok((self.datos.clone(), llave.clone(), cabecera.clone()));
+            return Ok((self.datos.clone().al_dia(), llave.clone(), cabecera.clone()));
         }
         match bytes.map(|b| interpretar(&b, "El archivo de operaciones")).transpose()? {
             None => Ok((Datos::default(), llave.clone(), cabecera.clone())),
@@ -388,9 +388,8 @@ impl Almacen {
         if contrasena.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
             return Err(SIN_LLAVERO.into());
         }
-        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).map_err(|e| {
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).inspect_err(|_| {
             self.llavero.borrar(&cabecera.id);
-            e
         })?;
         self.entrar(datos, llave, cabecera, Some(bytes));
         Ok(())
@@ -430,12 +429,11 @@ impl Almacen {
         if nueva.is_none() && !self.llavero.guardar(&cabecera.id, &llave) {
             return Err("Este equipo no tiene un llavero disponible. La contraseña sigue activa.".into());
         }
-        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).map_err(|e| {
+        let bytes = escribir(&self.ruta, &datos, &llave, &cabecera).inspect_err(|_| {
             // Sigue con contraseña: la llave no debe quedarse en el llavero.
             if self.tiene_contrasena() {
                 self.llavero.borrar(&cabecera.id);
             }
-            e
         })?;
         let id = cabecera.id.clone();
         self.entrar(datos, llave, cabecera, Some(bytes));

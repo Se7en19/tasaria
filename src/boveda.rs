@@ -59,7 +59,7 @@ fn de_hex(s: &str) -> Option<Vec<u8>> {
     }
     // Sin salir a la mitad: con datos al azar, una decisión por carácter cuesta más que la tabla.
     let mut malos = 0;
-    let bytes = s.as_bytes().chunks_exact(2).map(|p| {
+    let bytes = s.as_bytes().as_chunks::<2>().0.iter().map(|p| {
         let (a, b) = (VALORES[usize::from(p[0])], VALORES[usize::from(p[1])]);
         malos |= a | b;
         a << 4 | b & 15
@@ -296,6 +296,9 @@ pub mod pruebas {
         assert_eq!(de_hex(&a_hex(&(0..=255).collect::<Vec<u8>>())).unwrap(), (0..=255).collect::<Vec<u8>>());
         assert!(de_hex("abc").is_none() && de_hex("0g").is_none() && de_hex(" 1").is_none() && de_hex("éé").is_none());
         assert!(de_hex("0é").is_none() && de_hex("é0").is_none() && de_hex("").is_some_and(|v| v.is_empty()));
+        // Un solo carácter malo se nota en cualquier lugar de un texto largo.
+        let largo = "a7".repeat(100);
+        assert!((0..200).all(|i| { let mut t = largo.clone(); t.replace_range(i..=i, "g"); de_hex(&t).is_none() }));
         // Cada par de caracteres ASCII: vale si son dígitos hexadecimales, en mayúscula o minúscula.
         for a in 0u8..128 {
             for b in 0u8..128 {

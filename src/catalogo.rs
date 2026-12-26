@@ -182,8 +182,8 @@ impl Catalogo {
                 let igi = igi_de(e);
                 let texto_igi = match &igi {
                     Igi::Tasa(_) => e.igi_texto.txt(),
-                    Igi::Especial(_) => "Especial".into(),
-                    Igi::Prohibida => "Prohibida".into(),
+                    Igi::Especial(_) => "Especial",
+                    Igi::Prohibida => "Prohibida",
                 };
                 Registro {
                     propio: e.propio.txt(),
