@@ -122,10 +122,8 @@ impl Estudio {
             op.invoke_calcular();
             op.invoke_guardar();
         }
-        for fraccion in ["7304.19.01", "7204.21.01", "8471.30.01"] {
-            op.invoke_buscar(fraccion.into());
-            op.invoke_usar(0);
-            op.invoke_marcar_favorita();
+        for (fraccion, nico) in [("7304.19.01", "01"), ("7204.21.01", "00"), ("8471.30.01", "01")] {
+            t.invoke_marcar(fraccion.into(), nico.into());
         }
         op.invoke_nueva();
         self.v.global::<Aviso>().invoke_confirmar();
@@ -239,11 +237,14 @@ fn captura() {
         op.set_ver_pedimento(true);
         op.invoke_editar_pedimento(0, 1, "ABC".into(), 0);
         e.guarda(&carpeta, &format!("pedimento-{sufijo}"));
-        // Lo capturado no se guarda: se limpia para la siguiente vuelta.
+        // Lo capturado se guardó solo: se borra, para que las listas lleven solo los ejemplos.
         e.v.global::<Op>().invoke_nueva();
+        let t = e.v.global::<Tablero>();
+        t.invoke_borrar(t.get_recientes().row_data(0).unwrap().id);
         e.guarda(&carpeta, &format!("dialogo-{sufijo}"));
         e.v.global::<Aviso>().invoke_confirmar();
         let t = e.v.global::<Tablero>();
+        assert_eq!(t.get_todas(), "5");
         let ids: Vec<i32> = t.get_operaciones().iter().map(|o| o.id).collect();
         for i in [4, 2, 0] {
             t.invoke_marcar_comparar(ids[i]);
