@@ -41,7 +41,9 @@ export global Tema {
     out property <color> lateral: oscuro ? #0E0E0E : #EEEEEE;
     out property <color> encima: oscuro ? #FFFFFF0F : #0000000D;
     out property <color> superficie: oscuro ? #121212 : #FFFFFF;
-    out property <color> seleccion: oscuro ? #1C1C1C : #EEEEEE;
+    out property <color> seleccion: oscuro ? #282828 : #EEEEEE;
+    // Mientras se presiona una fila o una entrada.
+    out property <color> presion: oscuro ? #FFFFFF1F : #0000001A;
     out property <color> texto: oscuro ? #F2F2F2 : #161616;
     out property <color> texto-2: oscuro ? #ADADAD : #4F4F4F;
     out property <color> tenue: oscuro ? #8F8F8F : #646464;
@@ -51,7 +53,8 @@ export global Tema {
     out property <color> acento: c.acento;
     out property <color> acento-encima: c.acento-encima;
     out property <color> sobre-acento: c.sobre-acento;
-    out property <color> tinta: #232323;
+    // Más clara en oscuro: sobre los paneles negros, #232323 no se distingue.
+    out property <color> tinta: oscuro ? #333333 : #232323;
     out property <color> sobre-tinta: #F5F5F5;
     out property <color> sobre-tinta-tenue: #BABABA;
     out property <color> aviso: oscuro ? #FF9E80 : #A8380F;
@@ -111,6 +114,7 @@ export component Ayuda inherits Rectangle {
         height: 16px;
         source: @image-url("iconos/info.svg");
         colorize: toque.has-hover ? Tema.acento : Tema.tenue;
+        opacity: toque.pressed ? 0.7 : 1;
     }
     toque := TouchArea {
         // Más grande que el dibujo.
@@ -166,7 +170,7 @@ export component Panel inherits Rectangle {
     VerticalLayout {
         padding: 24px;
         spacing: 16px;
-        Text { text: root.titulo; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; }
+        Text { text: root.titulo; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 500; }
         @children
     }
 }
@@ -378,10 +382,10 @@ export component Renglon inherits Rectangle {
     callback elegido();
 
     VerticalLayout {
-        if root.subtotal: Rectangle { height: 1px; background: Tema.tinta; }
+        if root.subtotal: Rectangle { height: 1px; background: Tema.texto; }
         cabeza := Rectangle {
             height: 36px * Tema.letra;
-            background: root.abierto ? Tema.seleccion : transparent;
+            background: toque.pressed ? Tema.presion : root.abierto ? Tema.seleccion : transparent;
             border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
             border-color: Tema.acento;
             border-radius: 4px;
@@ -427,7 +431,7 @@ export component Renglon inherits Rectangle {
                 changed has-focus => {
                     if (self.has-focus) { root.activado(); }
                 }
-                TouchArea {
+                toque := TouchArea {
                     clicked => { foco.focus(); root.activado(); }
                 }
             }

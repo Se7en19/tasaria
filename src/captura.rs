@@ -154,7 +154,7 @@ fn cambios(e: &mut Estudio, carpeta: &str, sufijo: &str) {
     e.guarda(carpeta, &format!("simulacion-{sufijo}"));
     e.v.global::<Op>().invoke_salir_simulacion();
     e.v.global::<Op>().set_partidas(slint::ModelRc::new(slint::VecModel::from(vec![
-        crate::Partida { descripcion: "Tubo de acero sin costura".into(), detalle: "1000 KGM × 28.5 USD".into() },
+        crate::Partida { descripcion: "Tubo de acero sin costura".into(), detalle: "1,000 KGM × 28.5 USD".into() },
         crate::Partida { descripcion: "Brida de acero para tubo".into(), detalle: "200 H87 × 4.75 USD".into() },
         crate::Partida { descripcion: "Codo de acero, 90 grados".into(), detalle: "150 H87 × 3.2 USD".into() },
         crate::Partida { descripcion: "Válvula de bola".into(), detalle: "40 H87 × 18.75 USD".into() },
@@ -457,20 +457,20 @@ fn video() {
     }
     c.graba(20);
     // La cuenta de cada renglón.
-    c.clic(1198.0, 142.0);
+    c.clic(1198.0, 159.0);
     c.graba(75);
-    c.clic(1190.0, 142.0);
-    // Nombre y guardar.
+    c.clic(1190.0, 159.0);
+    // El nombre; la operación se guarda sola.
     c.clic(450.0, 78.0);
     c.teclea("Tubería, diciembre");
-    c.clic(1205.0, 78.0);
-    c.graba(34);
+    c.mover(1000.0, 590.0);
+    c.graba(50);
     // Operaciones y filtro.
     c.clic(30.0, 139.0);
     c.graba(40);
-    c.clic(655.0, 269.0);
+    c.clic(645.0, 142.0);
     c.graba(35);
-    c.clic(569.0, 269.0);
+    c.clic(541.0, 142.0);
     c.graba(20);
     // Consulta de la tarifa y regreso al inicio, donde empieza el video.
     c.clic(120.0, 243.0);
@@ -506,12 +506,12 @@ fn video() {
     c.e.esperar(20);
     c.marca("faltante");
     c.graba(45);
-    c.clic(1000.0, 331.0);
+    c.clic(1000.0, 352.0);
     c.graba(30);
-    c.clic(1065.0, 457.0);
+    c.clic(1065.0, 478.0);
     c.teclea("27056.03");
     c.graba(20);
-    c.clic(1000.0, 523.0);
+    c.clic(1000.0, 544.0);
     c.graba(25);
     for _ in 0..2 {
         pulsa(&c.e.v, Key::Tab);
@@ -530,7 +530,7 @@ fn video() {
     c.e.esperar(20);
     c.marca("pedimento");
     c.graba(30);
-    c.clic(764.0, 78.0);
+    c.clic(1196.0, 85.0);
     c.graba(20);
     c.clic(311.0, 209.0);
     c.visible = false;

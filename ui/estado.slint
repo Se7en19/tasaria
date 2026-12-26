@@ -133,6 +133,15 @@ export global Nav {
     callback ir(int);
 }
 
+// El nombre de un botón que solo tiene icono, mientras el puntero está encima.
+export global Pista {
+    in-out property <string> texto;
+    // Centro y borde superior del botón, en la ventana.
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> alto;
+}
+
 // Avisos breves y diálogo de confirmación.
 export global Aviso {
     in-out property <string> texto;
@@ -374,6 +383,8 @@ export global Tablero {
     callback buscar-tarifa(string);
     callback ver-fraccion(int);
     callback usar-fraccion(string, string);
+    // Empieza otra operación con esa fracción; la abierta no cambia.
+    callback nueva-con(string, string);
     callback marcar(string, string);
 
     // Favoritas

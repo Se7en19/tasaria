@@ -1,6 +1,6 @@
 //! Lo que cambió entre dos versiones de una operación, dato por dato.
 use crate::almacen::Operacion;
-use crate::calculo::{numero, pesos};
+use crate::calculo::{con_miles, decimales, miles, numero, pesos};
 use crate::catalogo::Catalogo;
 use crate::exportar::{CONCEPTOS, nombre_tratado};
 use crate::pedimento::{self, Tipo};
@@ -24,20 +24,16 @@ const CIFRAS: [&str; 13] = [
     "IGI escrito", "Cuota escrita", "IEPS escrito", "DTA escrito", "Cantidad para el IEPS", "Peso bruto en kilogramos",
 ];
 
-/// "Sube 0.5 USD". `None` si el dato no es una cantidad o las dos no van en la misma moneda o unidad.
+/// "Sube 0.50 USD", con los decimales de lo comparado. `None` si el dato no es una cantidad o las dos no van en la misma moneda o unidad.
 fn cuanto(concepto: &str, antes: &str, despues: &str) -> Option<String> {
     let partes = |v: &str| {
         let (n, resto) = v.split_once(' ').unwrap_or((v, ""));
-        Some((numero(n).ok()??, resto.to_string()))
+        Some((numero(n).ok()??, decimales(n), resto.to_string()))
     };
-    let ((a, unidad), (d, otra)) = (partes(antes)?, partes(despues)?);
+    let ((a, da, unidad), (d, dd, otra)) = (partes(antes)?, partes(despues)?);
     let dif = d.checked_sub(a).filter(|dif| !dif.is_zero())?;
     let verbo = if dif.is_sign_negative() { "Baja" } else { "Sube" };
-    let mut dif = dif.abs().normalize();
-    // "0.50", no "0.5".
-    if dif.scale() == 1 {
-        dif.rescale(2);
-    }
+    let dif = miles(dif.abs(), da.max(dd));
     (CIFRAS.contains(&concepto) && unidad == otra).then(|| format!("{verbo} {dif} {unidad}").trim_end().to_string())
 }
 
@@ -85,7 +81,7 @@ fn datos(c: &Catalogo, o: &Operacion) -> Vec<(String, String, Option<Decimal>)> 
     let k = &o.captura;
     let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}").trim_end().to_string() };
     let gasto = |[importe, moneda, tc]: &[String; 3]| {
-        let base = junto(importe, moneda);
+        let base = junto(&con_miles(importe), moneda);
         if base.is_empty() || tc.is_empty() { base } else { format!("{base}, a {tc} MXN") }
     };
     let bien = c.bienes.iter().find(|b| b.clave == k.ieps[0]).map_or(k.ieps[0].clone(), |b| b.nombre.clone());
@@ -95,20 +91,20 @@ fn datos(c: &Catalogo, o: &Operacion) -> Vec<(String, String, Option<Decimal>)> 
         ("País de origen", k.pais.clone()),
         ("Trato preferencial", nombre_tratado(&k.tratado).to_string()),
         ("Fecha", k.fecha.clone()),
-        ("Cantidad", junto(&k.cantidad, c.unidad_de(k))),
-        ("Cantidad para la tarifa", k.cantidad_tarifa.clone()),
-        ("Precio unitario", junto(&k.precio, &k.moneda)),
+        ("Cantidad", junto(&con_miles(&k.cantidad), c.unidad_de(k))),
+        ("Cantidad para la tarifa", con_miles(&k.cantidad_tarifa)),
+        ("Precio unitario", junto(&con_miles(&k.precio), &k.moneda)),
         ("Tipo de cambio", junto(&k.tipo_cambio, &format!("MXN/{}", k.moneda))),
         ("Incoterm", k.incoterm.clone()),
         ("Flete", gasto(&k.gastos[0])),
         ("Seguro", gasto(&k.gastos[1])),
         ("Otros incrementables", gasto(&k.gastos[2])),
-        ("IGI escrito", k.importes[0].clone()),
-        ("Cuota escrita", k.importes[1].clone()),
-        ("IEPS escrito", k.importes[2].clone()),
-        ("DTA escrito", k.importes[3].clone()),
+        ("IGI escrito", con_miles(&k.importes[0])),
+        ("Cuota escrita", con_miles(&k.importes[1])),
+        ("IEPS escrito", con_miles(&k.importes[2])),
+        ("DTA escrito", con_miles(&k.importes[3])),
         ("Bien gravado con IEPS", bien),
-        ("Cantidad para el IEPS", k.ieps[1].clone()),
+        ("Cantidad para el IEPS", con_miles(&k.ieps[1])),
     ]
     .map(|(n, v)| (n.to_string(), v, None))
     .into();
@@ -179,6 +175,10 @@ mod pruebas {
         assert!(comparar(&c, &a, &a).iter().all(|f| !f.cambio));
         // Solo se restan cifras de la misma moneda o unidad. Un número de factura no sube ni baja.
         assert_eq!(cuanto("Precio unitario", "28.50 USD", "29.00 USD").as_deref(), Some("Sube 0.50 USD"));
+        assert_eq!(cuanto("Precio unitario", "29.00 USD", "28.00 USD").as_deref(), Some("Baja 1.00 USD"));
+        assert_eq!(cuanto("Cantidad", "1,000 kilos", "2,500.5 kilos").as_deref(), Some("Sube 1,500.5 kilos"));
+        // Una factura ajena puede traer cualquier cantidad de decimales.
+        assert_eq!(con_miles(&format!("1000000000.{}", "0".repeat(70_000))).len(), "1,000,000,000.".len() + 20);
         assert_eq!(cuanto("Precio unitario", "28.50 USD", "29.00 EUR"), None);
         assert_eq!(cuanto("Número de factura", "123", "124"), None);
     }

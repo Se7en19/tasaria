@@ -1,6 +1,6 @@
 // Piezas del tablero: iconos, botones, cifras, tablas.
 import { Tema, Foco } from "controles.slint";
-import { Tour } from "estado.slint";
+import { Tour, Pista } from "estado.slint";
 
 export component Icono inherits Image {
     in property <color> tono: Tema.tenue;
@@ -23,6 +23,18 @@ export component Boton inherits Rectangle {
     // El icono va después del texto.
     in property <bool> icono-final;
     callback pulsado();
+    // Sin texto, el nombre aparece al dejar el puntero encima.
+    property <bool> pista: root.texto == "" && toque.has-hover;
+    changed pista => {
+        if (self.pista) {
+            Pista.x = self.absolute-position.x + self.width / 2;
+            Pista.y = self.absolute-position.y;
+            Pista.alto = self.height;
+            Pista.texto = root.nombre;
+        } else if (Pista.texto == root.nombre) {
+            Pista.texto = "";
+        }
+    }
     public function enfocar() { foco.focus(); }
     out property <bool> enfocado: foco.has-focus;
 
@@ -81,7 +93,8 @@ export component Boton inherits Rectangle {
         }
         toque := TouchArea {
             mouse-cursor: pointer;
-            clicked => { root.pulsado(); }
+            // El botón puede desaparecer al pulsarlo: su nombre se quita antes.
+            clicked => { Pista.texto = ""; root.pulsado(); }
         }
     }
 }
@@ -143,8 +156,9 @@ export component Segmentos inherits Rectangle {
             font-weight: i == root.actual ? 500 : 400;
             horizontal-alignment: center;
             overflow: elide;
+            opacity: toque.pressed ? 0.7 : 1;
         }
-        TouchArea {
+        toque := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.elegir(i); }
         }
@@ -163,6 +177,7 @@ export component Interruptor inherits Rectangle {
     height: 26px;
     border-radius: 13px;
     background: root.activo ? Tema.acento : Tema.borde;
+    opacity: toque.pressed ? 0.7 : 1;
     animate background { duration: Tema.breve; }
     Rectangle {
         x: root.activo ? 20px : 2px;
@@ -191,7 +206,7 @@ export component Interruptor inherits Rectangle {
             if (e.text == Key.Return || e.text == " ") { root.alternar(); return accept; }
             reject
         }
-        TouchArea {
+        toque := TouchArea {
             mouse-cursor: pointer;
             clicked => { root.alternar(); }
         }
@@ -216,6 +231,7 @@ export component Casilla inherits Rectangle {
         background: root.marcada ? Tema.acento : Tema.superficie;
         border-width: root.marcada ? 0px : 1px;
         border-color: toque.has-hover ? Tema.acento : Tema.borde;
+        opacity: toque.pressed ? 0.7 : 1;
         if root.marcada: Icono { width: 14px; height: 14px; source: @image-url("iconos/check.svg"); tono: Tema.sobre-acento; }
     }
     toque := TouchArea { mouse-cursor: pointer; clicked => { root.alternada(); } }
@@ -328,7 +344,7 @@ export component Cifra inherits Rectangle {
             Text { text: root.titulo; color: Tema.tenue; font-size: 13px * Tema.letra; horizontal-stretch: 1; overflow: elide; }
             Icono { source: root.icono; tono: root.tono == Tema.texto ? Tema.tenue : root.tono; }
         }
-        Text { text: root.valor; color: root.tono; font-size: 26px * Tema.letra; font-weight: 600; letter-spacing: -0.5px; overflow: elide; }
+        Text { text: root.valor; color: root.tono; font-size: 24px * Tema.letra; font-weight: 500; letter-spacing: -0.5px; overflow: elide; }
         Text { text: root.nota; color: Tema.tenue; font-size: 12px * Tema.letra; overflow: elide; }
     }
 }
@@ -372,7 +388,7 @@ export component Titulo inherits VerticalLayout {
     horizontal-stretch: 1;
     alignment: center;
     spacing: 2px;
-    Text { text: root.texto; color: Tema.texto; font-size: 24px * Tema.letra; font-weight: 600; letter-spacing: -0.4px; overflow: elide; }
+    Text { text: root.texto; color: Tema.texto; font-size: 24px * Tema.letra; font-weight: 500; letter-spacing: -0.4px; overflow: elide; }
     if root.detalle != "": Text { text: root.detalle; color: Tema.tenue; font-size: 13px * Tema.letra; overflow: elide; }
 }
 
@@ -422,7 +438,7 @@ export component Nombre inherits Rectangle {
             text: root.marcador;
             color: Tema.tenue;
             font-size: 20px * Tema.letra;
-            font-weight: 600;
+            font-weight: 500;
             letter-spacing: -0.3px;
             vertical-alignment: center;
             overflow: elide;
@@ -433,7 +449,7 @@ export component Nombre inherits Rectangle {
             height: parent.height;
             color: Tema.texto;
             font-size: 20px * Tema.letra;
-            font-weight: 600;
+            font-weight: 500;
             letter-spacing: -0.3px;
             single-line: true;
             vertical-alignment: center;
@@ -500,15 +516,18 @@ export component Tabla inherits Rectangle {
 export component FilaTabla inherits Rectangle {
     in property <bool> elegida;
     in property <string> nombre;
+    // Un clic lleva a otra pantalla. Sin esto, un clic elige la fila y muestra su detalle al lado.
+    in property <bool> abre;
     callback tocada();
     callback doble();
     height: 48px * Tema.letra;
-    background: root.elegida ? Tema.seleccion : toque.has-hover ? Tema.encima : transparent;
+    background: toque.pressed ? Tema.presion : root.elegida ? Tema.seleccion : toque.has-hover ? Tema.encima : transparent;
     accessible-role: list-item;
     accessible-label: root.nombre;
     accessible-item-selected: root.elegida;
     accessible-action-default => { root.tocada(); }
     toque := TouchArea {
+        mouse-cursor: root.abre ? pointer : default;
         clicked => { root.tocada(); }
         double-clicked => { root.doble(); }
     }
@@ -532,6 +551,7 @@ export component Marca inherits Rectangle {
 // Texto que se pulsa, para acciones menores.
 export component Vinculo inherits Rectangle {
     in property <string> texto;
+    in property <string> nombre: root.texto;
     callback pulsado();
     width: rotulo.preferred-width + 8px;
     height: 24px * Tema.letra;
@@ -541,12 +561,13 @@ export component Vinculo inherits Rectangle {
     rotulo := Text {
         text: root.texto;
         color: toque.has-hover ? Tema.acento-encima : Tema.acento;
+        opacity: toque.pressed ? 0.7 : 1;
         font-size: 13px * Tema.letra;
         font-weight: 500;
     }
     foco := FocusScope {
         accessible-role: button;
-        accessible-label: root.texto;
+        accessible-label: root.nombre;
         accessible-action-default => { root.pulsado(); }
         key-pressed(e) => {
             if (e.text == Key.Return || e.text == " ") { root.pulsado(); return accept; }

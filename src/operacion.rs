@@ -1,7 +1,7 @@
 //! La operación que se está capturando: lectura del formulario, cálculo, guardar y abrir.
 use crate::almacen::{Captura, Operacion};
 use crate::app::{Accion, App, total_entre};
-use crate::calculo::{Entrada, Estado, Gasto, anio, liquidar, miles, numero, pesos};
+use crate::calculo::{Entrada, Estado, Gasto, anio, con_miles, liquidar, miles, numero, pesos};
 use crate::factura;
 use crate::pedimento::{self, Tipo};
 use crate::unidades;
@@ -826,10 +826,6 @@ impl App {
             };
             let op = v.global::<Op>();
             let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}") };
-            let con_miles = |t: &str| match numero(t) {
-                Ok(Some(n)) => miles(n, n.scale()),
-                _ => t.to_string(),
-            };
             let datos = [
                 ("Referencia", c.nombre.clone()),
                 ("Fracción", if c.fraccion.is_empty() { String::new() } else { format!("{} NICO {}", c.fraccion, c.nico) }),

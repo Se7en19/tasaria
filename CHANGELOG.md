@@ -2,6 +2,22 @@
 
 Tasaria usa números `x.y.z`. Cada versión publicada tiene su etiqueta `vx.y.z` y su [release en GitHub](https://github.com/Se7en19/tasaria/releases).
 
+## Sin publicar
+
+### Cambios
+- Elegir una fracción favorita en Inicio abre una operación nueva. Antes cambiaba la operación abierta, y el cambio se guardaba solo.
+- **Usar en la operación** pide confirmación si la operación abierta ya tiene otra fracción.
+- Las cifras tienen ancho fijo: los importes se alinean en las columnas.
+- En Operaciones y Favoritas basta un clic para abrir una fila. El filtro de estado dice cuántas operaciones hay de cada uno, y la tabla muestra más filas.
+- Inicio dice si el desglose incluye operaciones parciales, y muestra «Falta» en lugar de «$0.00 parcial». Los pendientes de los catálogos quedan solo en **Datos**.
+- En el cálculo, **Pedimento** es el botón principal. Los botones que solo tienen icono dicen su nombre al dejar el puntero encima.
+- La estrella de una fracción favorita se rellena.
+- En el tema oscuro se distinguen mejor el total, la raya del subtotal y la fila elegida.
+- Las diferencias usan el mismo formato que los datos: «1,000 kilos», «Baja 1.00 USD».
+
+### Correcciones
+- La barra de desplazamiento ya no toca los importes de la liquidación.
+
 ## [1.4.0] - 2026-12-24
 
 ### Nuevo

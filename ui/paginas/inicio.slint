@@ -1,7 +1,7 @@
 // Inicio: cifras, operaciones recientes y desglose. Todo sale de operaciones guardadas.
 import { ScrollView } from "std-widgets.slint";
-import { Tema, Nota } from "../controles.slint";
-import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, FilaTabla, Vacio, Icono } from "../piezas.slint";
+import { Tema } from "../controles.slint";
+import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, FilaTabla, Vacio } from "../piezas.slint";
 import { Tablero, Op, Nav, Barra } from "../estado.slint";
 
 component Seccion inherits Caja {
@@ -17,7 +17,7 @@ component Seccion inherits Caja {
                 text: root.titulo;
                 color: Tema.texto;
                 font-size: 15px * Tema.letra;
-                font-weight: 600;
+                font-weight: 500;
                 horizontal-stretch: 1;
                 vertical-alignment: center;
                 overflow: elide;
@@ -65,7 +65,27 @@ export component Inicio inherits Rectangle {
     property <bool> compacto: true;
     changed width => { self.compacto = self.width < 940px * Tema.letra; }
     init => { self.compacto = self.width < 940px * Tema.letra; }
-    ScrollView {
+    // Sin operaciones: una frase y una acción.
+    if !root.hay: VerticalLayout {
+        alignment: center;
+        spacing: 16px;
+        Text {
+            text: "Aún no hay operaciones guardadas";
+            color: Tema.texto-2;
+            horizontal-alignment: center;
+        }
+        HorizontalLayout {
+            alignment: center;
+            Boton {
+                tipo: 1;
+                con-icono: true;
+                icono: @image-url("../iconos/plus.svg");
+                texto: "Capturar la primera";
+                pulsado => { Op.nueva(); }
+            }
+        }
+    }
+    if root.hay: ScrollView {
         VerticalLayout {
             padding: 24px;
             padding-top: 8px;
@@ -120,29 +140,16 @@ export component Inicio inherits Rectangle {
                 spacing: 16px;
                 Seccion {
                     titulo: "Operaciones recientes";
-                    enlace: root.hay ? "Ver todas" : "";
+                    enlace: "Ver todas";
                     seguir => { Nav.ir(1); }
                     horizontal-stretch: 2;
                     preferred-width: 560px * Tema.letra;
                     min-height: 300px;
-                    if !root.hay: VerticalLayout {
-                        alignment: center;
-                        padding: 24px;
-                        spacing: 12px;
-                        Text {
-                            text: "Aún no hay operaciones guardadas";
-                            color: Tema.texto-2;
-                            horizontal-alignment: center;
-                        }
-                        HorizontalLayout {
-                            alignment: center;
-                            Boton { texto: "Capturar la primera"; pulsado => { Op.nueva(); } }
-                        }
-                    }
-                    if root.hay: VerticalLayout {
+                    VerticalLayout {
                         alignment: start;
                         for fila in Tablero.recientes: FilaTabla {
                             nombre: fila.nombre + ", " + fila.total;
+                            abre: true;
                             tocada => { Tablero.abrir(fila.id); }
                             Columnas {
                                 VerticalLayout { alignment: center; Insignia { estado: fila.estado; } }
@@ -159,7 +166,8 @@ export component Inicio inherits Rectangle {
                     }
                 }
                 Seccion {
-                    titulo: "Desglose de contribuciones, MXN";
+                    // La cifra de arriba suma solo las completas; este desglose, también las parciales.
+                    titulo: Tablero.parciales == "0" ? "Desglose de contribuciones, MXN" : "Desglose con parciales, MXN";
                     horizontal-stretch: 1;
                     preferred-width: 320px * Tema.letra;
                     if Tablero.desglose.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
@@ -180,8 +188,9 @@ export component Inicio inherits Rectangle {
                         alignment: start;
                         for fila[i] in Tablero.favoritas: VerticalLayout {
                             if i < 4: FilaTabla {
-                                nombre: "Usar " + fila.fraccion + " " + fila.descripcion;
-                                tocada => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
+                                nombre: "Nueva operación con " + fila.fraccion + " " + fila.descripcion;
+                                abre: true;
+                                tocada => { Tablero.nueva-con(fila.fraccion, fila.nico); }
                                 Columnas {
                                     VerticalLayout {
                                         alignment: center;
@@ -201,28 +210,6 @@ export component Inicio inherits Rectangle {
                     preferred-width: 280px * Tema.letra;
                     if Tablero.origenes.length == 0: Vacio { texto: "Aparece al guardar operaciones"; }
                     if Tablero.origenes.length > 0: Barras { datos: Tablero.origenes; }
-                }
-                Seccion {
-                    titulo: "Por revisar en los datos";
-                    enlace: "Ver datos";
-                    seguir => { Nav.ir(7); }
-                    horizontal-stretch: 1;
-                    preferred-width: 280px * Tema.letra;
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-                        alignment: start;
-                        for texto[i] in Tablero.pendientes: VerticalLayout {
-                            if i < 3: HorizontalLayout {
-                                spacing: 8px;
-                                VerticalLayout {
-                                    alignment: start;
-                                    Icono { source: @image-url("../iconos/triangle-alert.svg"); tono: Tema.aviso; }
-                                }
-                                Nota { text: texto; color: Tema.texto-2; horizontal-stretch: 1; }
-                            }
-                        }
-                    }
                 }
             }
         }

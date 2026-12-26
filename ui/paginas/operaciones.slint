@@ -1,7 +1,7 @@
 // Operaciones guardadas: cifras, filtros y tabla.
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Tema, Campo, Lista } from "../controles.slint";
-import { Boton, Cifra, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, Tabla, FilaTabla, Vacio, Segmentos, Casilla } from "../piezas.slint";
+import { Boton, Caja, Titulo, Celda, Encabezado, Columnas, Divisor, Insignia, Tabla, FilaTabla, Vacio, Segmentos, Casilla } from "../piezas.slint";
 import { Tablero, Op } from "../estado.slint";
 
 component Listado inherits Rectangle {
@@ -49,26 +49,6 @@ component Listado inherits Rectangle {
             }
         }
         HorizontalLayout {
-            spacing: 16px;
-            vertical-stretch: 0;
-            Cifra { titulo: "Todas"; valor: Tablero.todas; nota: "Guardadas"; icono: @image-url("../iconos/files.svg"); }
-            Cifra {
-                titulo: "Completas";
-                valor: Tablero.completas;
-                nota: "Sin datos faltantes";
-                tono: Tablero.completas == "0" ? Tema.texto : Tema.acento;
-                icono: @image-url("../iconos/circle-check.svg");
-            }
-            Cifra {
-                titulo: "Parciales";
-                valor: Tablero.parciales;
-                nota: "Les falta algún dato";
-                tono: Tablero.parciales == "0" ? Tema.texto : Tema.aviso;
-                icono: @image-url("../iconos/triangle-alert.svg");
-            }
-            Cifra { titulo: "Sin total"; valor: Tablero.sin-total; nota: "Captura incompleta"; icono: @image-url("../iconos/circle-dashed.svg"); }
-        }
-        HorizontalLayout {
             spacing: 8px;
             vertical-stretch: 0;
             Campo {
@@ -82,8 +62,8 @@ component Listado inherits Rectangle {
                 alignment: center;
                 Segmentos {
                     nombre: "Estado";
-                    ancho: (root.compacto ? 78px : 86px) * Tema.letra;
-                    opciones: ["Todas", "Completas", "Parciales", "Sin total"];
+                    ancho: (root.compacto ? 92px : 104px) * Tema.letra;
+                    opciones: ["Todas " + Tablero.todas, "Completas " + Tablero.completas, "Parciales " + Tablero.parciales, "Sin total " + Tablero.sin-total];
                     actual <=> Tablero.filtro-estado;
                     cambiado => { root.sel = -1; Tablero.filtrar(); }
                 }
@@ -109,7 +89,7 @@ component Listado inherits Rectangle {
             VerticalLayout {
                 Columnas {
                     height: 36px * Tema.letra;
-                    Rectangle { width: 32px * Tema.letra; }
+                    Rectangle { width: 32px; }
                     Encabezado { text: "Estado"; width: 96px * Tema.letra; }
                     Encabezado { text: "Operación"; horizontal-stretch: 1; }
                     Encabezado { text: "Origen"; width: 110px * Tema.letra; }
@@ -147,8 +127,8 @@ component Listado inherits Rectangle {
                             height: 52px * Tema.letra;
                             elegida: i == root.sel;
                             nombre: fila.nombre + ", " + fila.origen + ", " + fila.total;
-                            tocada => { root.sel = i; }
-                            doble => { Tablero.abrir(fila.id); }
+                            abre: true;
+                            tocada => { root.sel = i; Tablero.abrir(fila.id); }
                             Columnas {
                                 Casilla {
                                     marcada: fila.marcada;
@@ -212,6 +192,7 @@ component Listado inherits Rectangle {
 // Las operaciones marcadas, una por columna. Bajo cada importe, la diferencia contra la primera.
 component Comparacion inherits FocusScope {
     focus-on-tab-navigation: false;
+    init => { self.focus(); }
     capture-key-pressed(e) => {
         if (e.text == Key.Escape) { Tablero.comparando = false; return accept; }
         reject
@@ -230,7 +211,6 @@ component Comparacion inherits FocusScope {
                 alignment: center;
                 Boton {
                     texto: "Volver a operaciones";
-                    init => { self.enfocar(); }
                     pulsado => { Tablero.comparando = false; }
                 }
             }
@@ -247,7 +227,7 @@ component Comparacion inherits FocusScope {
                         horizontal-stretch: 1;
                         VerticalLayout {
                             spacing: 6px;
-                            Celda { text: op.nombre; font-weight: 600; horizontal-alignment: right; }
+                            Celda { text: op.nombre; font-weight: 500; horizontal-alignment: right; }
                             HorizontalLayout { alignment: end; Insignia { estado: op.estado; } }
                         }
                     }

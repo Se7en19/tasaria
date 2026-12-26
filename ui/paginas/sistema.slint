@@ -53,7 +53,7 @@ export component Datos inherits Rectangle {
                 VerticalLayout {
                     padding: 20px;
                     spacing: 12px;
-                    Text { text: "Por revisar"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; }
+                    Text { text: "Por revisar"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 500; }
                     for texto in Tablero.pendientes: HorizontalLayout {
                         spacing: 8px;
                         VerticalLayout {
@@ -90,8 +90,8 @@ component Ajuste inherits HorizontalLayout {
 
 component Seccion inherits Text {
     color: Tema.texto;
-    font-size: 18px * Tema.letra;
-    font-weight: 600;
+    font-size: 17px * Tema.letra;
+    font-weight: 500;
 }
 
 // Secciones de Ajustes. Un solo punto de Tab; las flechas cambian de sección.
@@ -119,7 +119,7 @@ component Secciones inherits Rectangle {
             property <bool> aqui: i == Nav.seccion;
             height: 34px * Tema.letra;
             border-radius: 8px;
-            background: self.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
+            background: toque.pressed ? Tema.presion : self.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
             border-width: self.aqui && foco.has-focus ? 2px : 0px;
             border-color: Tema.acento;
             animate background { duration: Tema.breve; }
@@ -133,7 +133,7 @@ component Secciones inherits Rectangle {
                 text: nombre;
                 color: parent.aqui ? Tema.texto : Tema.texto-2;
                 font-size: 13px * Tema.letra;
-                font-weight: parent.aqui ? 600 : 500;
+                font-weight: parent.aqui ? 500 : 400;
                 overflow: elide;
             }
             toque := TouchArea {
@@ -215,7 +215,7 @@ export component Ajustes inherits FocusScope {
                 HorizontalLayout {
                     height: 52px * Tema.letra;
                     padding-left: 22px;
-                    Text { text: "Ajustes"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 600; vertical-alignment: center; }
+                    Text { text: "Ajustes"; color: Tema.texto; font-size: 15px * Tema.letra; font-weight: 500; vertical-alignment: center; }
                 }
                 Divisor { }
                 HorizontalLayout {
@@ -408,7 +408,7 @@ export component Ajustes inherits FocusScope {
                                     VerticalLayout {
                                         alignment: center;
                                         horizontal-stretch: 1;
-                                        Text { text: "Tasaria"; color: Tema.texto; font-size: 18px * Tema.letra; font-weight: 600; }
+                                        Text { text: "Tasaria"; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 500; }
                                         Nota { text: "Versión " + Tablero.version; }
                                     }
                                 }

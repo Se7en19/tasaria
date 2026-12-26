@@ -240,6 +240,19 @@ pub fn miles(n: Decimal, decimales: u32) -> String {
     }
 }
 
+/// Cuántos decimales se escribieron, hasta 20. `Decimal` da formato en 32 caracteres: con `LIMITE`, más no caben y falla.
+pub fn decimales(texto: &str) -> u32 {
+    texto.trim().split_once('.').map_or(0, |(_, d)| d.len().min(20) as u32)
+}
+
+/// Lo escrito con separador de miles y sus mismos decimales. Lo que no es un número queda igual.
+pub fn con_miles(texto: &str) -> String {
+    match numero(texto) {
+        Ok(Some(n)) => miles(n, decimales(texto)),
+        _ => texto.to_string(),
+    }
+}
+
 fn renglon(estado: Estado, importe: Option<Decimal>, detalle: impl Into<String>) -> Renglon {
     Renglon {
         estado,

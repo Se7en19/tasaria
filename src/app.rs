@@ -1,6 +1,6 @@
 //! Une la interfaz con los datos: navegación, avisos, diálogo y listas del tablero.
 use crate::almacen::{Almacen, Captura, Datos, Estado, Falla, Iniciales, Operacion};
-use crate::calculo::{Liquidacion, pesos};
+use crate::calculo::{Liquidacion, con_miles, pesos};
 use crate::diferencias::{self, Cambio, diferencia, importe};
 use crate::factura::{self, Factura};
 use crate::catalogo::{Catalogo, Cuota, TipoCuota, normaliza};
@@ -49,6 +49,10 @@ pub enum Accion {
     Borrar(i32),
     /// Poner en la operación una línea de la factura leída.
     Partida(usize),
+    /// Cambiar la fracción de la operación en pantalla.
+    Fraccion(usize),
+    /// Empezar otra operación con esta fracción.
+    NuevaCon(usize),
     BorrarTodo,
     Restaurar,
     Empezar,
@@ -207,6 +211,14 @@ impl App {
                     self.nueva(v);
                 }
                 self.poner_partida(v, i);
+            }
+            Accion::Fraccion(i) => {
+                self.elegir_fraccion(v, i);
+                self.ir(v, 2);
+            }
+            Accion::NuevaCon(i) => {
+                self.nueva(v);
+                self.elegir_fraccion(v, i);
             }
             Accion::BorrarTodo => self.borrar_todo(v),
             Accion::Restaurar => self.restaurar(v),
@@ -432,8 +444,8 @@ impl App {
             fila_texto("País de origen", &|c| c.pais.clone()),
             fila_texto("Fecha", &|c| c.fecha.clone()),
             fila_texto("Trato preferencial", &|c| exportar::nombre_tratado(&c.tratado).to_string()),
-            fila_texto("Cantidad", &|c| junto(&c.cantidad, self.catalogo.unidad_de(c))),
-            fila_texto("Precio unitario", &|c| junto(&c.precio, &c.moneda)),
+            fila_texto("Cantidad", &|c| junto(&con_miles(&c.cantidad), self.catalogo.unidad_de(c))),
+            fila_texto("Precio unitario", &|c| junto(&con_miles(&c.precio), &c.moneda)),
             fila_texto("Tipo de cambio", &|c| junto(&c.tipo_cambio, &format!("MXN/{}", c.moneda))),
             fila_texto("Incoterm", &|c| c.incoterm.clone()),
         ];
@@ -601,7 +613,7 @@ impl App {
         let o = |t: &str, si_no: &str| if t.is_empty() { si_no.to_string() } else { t.to_string() };
         op.set_partidas(modelo(factura.lineas.iter().map(|l| Partida {
             descripcion: o(&l.descripcion, "Sin descripción").into(),
-            detalle: format!("{} {} × {} {}", o(&l.cantidad, "sin cantidad"), l.unidad, o(&l.precio, "sin precio"), l.moneda).into(),
+            detalle: format!("{} {} × {} {}", o(&con_miles(&l.cantidad), "sin cantidad"), l.unidad, o(&con_miles(&l.precio), "sin precio"), l.moneda).into(),
         })));
         *self.factura.borrow_mut() = factura;
         op.set_ver_partidas(true);
@@ -690,7 +702,8 @@ impl App {
                         let con_dato: Vec<Decimal> = con_total.iter().filter_map(|o| o.renglones[i]).collect();
                         let n = sumar(con_dato.iter().copied());
                         let valor = match con_dato.len() {
-                            0 => "Falta".into(),
+                            // "$0.00 parcial" se leería como cero.
+                            c if c < con_total.len() && n.is_zero() => "Falta".into(),
                             c if c < con_total.len() => format!("{} parcial", pesos(n)),
                             _ => pesos(n),
                         };
@@ -794,9 +807,20 @@ impl App {
     }
 
     fn usar_fraccion(&self, v: &Ventana, fraccion: &str, nico: &str) {
-        if let Some(i) = self.catalogo.posicion(fraccion, nico) {
-            self.elegir_fraccion(v, i);
-            self.ir(v, 2);
+        let Some(i) = self.catalogo.posicion(fraccion, nico) else { return };
+        let actual = self.seleccion.borrow().fraccion;
+        match actual {
+            None => self.hacer(v, Accion::Fraccion(i)),
+            // Elegirla otra vez borraría lo capturado.
+            Some(a) if a == i => self.ir(v, 2),
+            // La operación se guarda sola: sin permiso, un clic cambiaría algo ya guardado.
+            Some(a) => {
+                let pregunta = format!(
+                    "La operación abierta usa la {}. Con la {fraccion} se borran los importes y el bien de IEPS que escribiste.",
+                    self.catalogo.registros[a].fila.fraccion
+                );
+                self.preguntar(v, "¿Cambiar la fracción?", &pregunta, "Cambiar", Accion::Fraccion(i));
+            }
         }
     }
 
@@ -1089,6 +1113,11 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Tablero, on_buscar_tarifa, |app, v, texto| app.buscar_tarifa(&v, &texto));
     al!(Tablero, on_ver_fraccion, |app, v, i| app.ver_fraccion(&v, i));
     al!(Tablero, on_usar_fraccion, |app, v, f, n| app.usar_fraccion(&v, &f, &n));
+    al!(Tablero, on_nueva_con, |app, v, f, n| {
+        if let Some(i) = app.catalogo.posicion(&f, &n) {
+            app.con_permiso(&v, Accion::NuevaCon(i));
+        }
+    });
     al!(Tablero, on_marcar, |app, v, f, n| app.marcar(&v, &f, &n));
     al!(Tablero, on_buscar_cuotas, |app, v| app.buscar_cuotas(&v));
     al!(Tablero, on_buscar_aduanas, |app, v, texto| app.buscar_aduanas(&v, &texto));

@@ -19,7 +19,6 @@ colors:
     accent-hover: "#0A503B"
     on-accent: "#FFFFFF"
     ink: "#232323"
-    ink-raised: "#333333"
     on-ink: "#F5F5F5"
     on-ink-muted: "#BABABA"
     warning: "#A8380F"
@@ -30,7 +29,7 @@ colors:
     canvas: "#0A0A0A"
     surface: "#121212"
     sidebar: "#0E0E0E"
-    selected: "#1C1C1C"
+    selected: "#282828"
     text: "#F2F2F2"
     text-secondary: "#ADADAD"
     text-muted: "#8F8F8F"
@@ -39,8 +38,7 @@ colors:
     accent: "#8EDCC0"
     accent-hover: "#B0E8D4"
     on-accent: "#06231A"
-    ink: "#232323"
-    ink-raised: "#333333"
+    ink: "#333333"
     on-ink: "#F5F5F5"
     on-ink-muted: "#BABABA"
     warning: "#FF9E80"
@@ -55,9 +53,19 @@ typography:
     lineHeight: 40px
   page-title:
     fontFamily: Inter
-    fontSize: 22px
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 32px
+  name:
+    fontFamily: Inter
+    fontSize: 20px
     fontWeight: 500
     lineHeight: 28px
+  dialog-title:
+    fontFamily: Inter
+    fontSize: 17px
+    fontWeight: 500
+    lineHeight: 24px
   section:
     fontFamily: Inter
     fontSize: 15px
@@ -86,6 +94,7 @@ typography:
 rounded:
   control: 8px
   panel: 12px
+  dialog: 16px
 spacing:
   xs: 4px
   sm: 8px
@@ -98,7 +107,7 @@ motion:
     duration: 120ms
     timingFunction: cubic-bezier(0.22, 1, 0.36, 1)
   disclosure:
-    duration: 180ms
+    duration: 220ms
     timingFunction: cubic-bezier(0.22, 1, 0.36, 1)
 components:
   sidebar:
@@ -110,7 +119,7 @@ components:
     textColor: "{colors.light.text}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    height: 36px
+    height: 34px
   panel:
     backgroundColor: "{colors.light.surface}"
     textColor: "{colors.light.text}"
@@ -169,7 +178,7 @@ components:
 
 # Tasaria
 
-Versión 5, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajusta con las opiniones de usuarios reales.
+Versión 6, 25/12/2026. Describe la app construida: cálculo y tablero. Se ajusta con las opiniones de usuarios reales.
 
 ## Overview
 
@@ -191,7 +200,8 @@ Versión 5, 23/12/2026. Describe la app construida: cálculo y tablero. Se ajust
 
 Superficies, líneas y textos son los grises neutros de la página (`web/app/tonos.css`). El color queda para acciones y estados. El icono conserva la tinta `#111728`.
 
-- **Tinta (`ink`):** marca y bloque del total. Es el peso visual de la app.
+- **Tinta (`ink`):** marca y bloque del total. Es el peso visual de la app. En oscuro es más clara, para que el bloque se distinga del panel.
+- **Selección (`selected`):** la fila elegida siempre destaca más que la fila bajo el puntero.
 - **Menta (`accent`):** botón principal, foco, vínculos y lo que la persona capturó.
 - **Negro (`text`):** lo que viene del catálogo o lo que la app calcula.
 - **Coral (`warning`):** falta un dato que la app ya sabe que necesita. Es cálido frente a la menta, así que se nota sobre los grises.
@@ -214,19 +224,20 @@ No hay más colores. El color nunca es la única señal. El tema oscuro usa el g
 
 ## Typography
 
-**Inter** para la interfaz, la marca y las cifras, con `tnum` en importes y fechas. **IBM Plex Mono** solo para claves. Ambas tienen licencia OFL. Las cifras de Inter tienen ancho fijo con `tnum`.
+**Inter** para la interfaz, la marca y las cifras, con `tnum` en importes y fechas. **IBM Plex Mono** solo para claves. Ambas tienen licencia OFL. El archivo `ui/fonts/Inter.ttf` está modificado: sus cifras normales son las de ancho fijo, porque Slint no permite pedir `tnum`. Si cambias la letra, repite ese ajuste.
 
-Pesos 400 y 500. Mayúscula solo al inicio de la frase. Ningún texto baja de 12px. Ajustes ofrece tres tamaños: normal, grande (1.12) y mayor (1.25). El factor `Tema.letra` multiplica letra, alturas de fila, columnas y ancho mínimo de la ventana: úsalo en cada medida nueva que contenga texto. Formato único: `$#,###.##`, `## %`, `dd/mm/aaaa`, `0000.00.00`.
+Pesos 400 y 500. Tamaños: 32 el total, 24 títulos de página y cifras de resumen, 20 nombre de la operación y claves del detalle, 17 títulos de diálogo, 15 paneles, 14, 13 y 12. Mayúscula solo al inicio de la frase. Ningún texto baja de 12px. Ajustes ofrece tres tamaños: normal, grande (1.12) y mayor (1.25). El factor `Tema.letra` multiplica letra, alturas de fila, columnas y ancho mínimo de la ventana: úsalo en cada medida nueva que contenga texto. Formato único: `$#,###.##`, `## %`, `dd/mm/aaaa`, `0000.00.00`.
 
 ## Layout
 
-Ventana de referencia: 1280 × 800. Mínima: 720 × 600. El sistema operativo dibuja la barra de título. La ventana no se desplaza: solo se desplaza la columna del formulario.
+Ventana de referencia: 1280 × 800. Mínima: 900 × 600. El sistema operativo dibuja la barra de título. La ventana no se desplaza: solo se desplaza la columna del formulario.
 
 - Barra lateral gris del lienzo, 232px. En la pantalla de cálculo y en ventanas angostas se contrae a iconos.
 - Barra superior: contraer, buscar en la tarifa (Ctrl K) y cambiar de tema.
 - Encabezado de página con el título y una acción principal.
-- Inicio: cifras, recientes, desglose, favoritas, países y pendientes.
+- Inicio: cifras, recientes, desglose, favoritas y países. Sin operaciones: una frase y un botón. Lo pendiente de los catálogos va en Datos: en Inicio restaba fuerza a «Falta».
 - Cálculo: tres paneles a la izquierda y la liquidación fija a la derecha, con el total en tinta. Los campos se reparten el ancho con `FlexboxLayout`.
+- Operaciones: filtros con su conteo y la tabla. Sin tarjetas: repetían los filtros.
 - Tarifa y cuotas: tabla y panel de detalle.
 - Barra de estado, 28px.
 
@@ -234,15 +245,15 @@ Retícula de 4px. 16px entre paneles, 24px dentro de cada panel. El espacio vac�
 
 ## Elevation & Depth
 
-Los paneles flotan apenas sobre el lienzo: borde de 1px y sombra `0 1px 2px rgba(17,23,40,0.06)`. Menús y diálogos: `0 8px 24px rgba(17,23,40,0.12)`. Sin vidrio, desenfoque ni brillos.
+Los paneles son planos, con borde de 1px. Menús: `0 8px 24px` negro al 20 %. Diálogos: `0 16px 40px` negro al 35 %, sobre la página atenuada. Sin vidrio, desenfoque ni brillos.
 
 ## Shapes
 
-Controles 8px, paneles 12px. Sin píldoras. Un panel nunca contiene otro panel. El bloque del total va al pie de la liquidación.
+Controles 8px, paneles 12px, diálogos 16px. Sin píldoras. Un panel nunca contiene otro panel. El bloque del total va al pie de la liquidación.
 
 ## Motion & Micro-interaction
 
-La respuesta aparece al presionar. Las cifras no se animan. Abrir el detalle de un renglón tarda 180ms. El foco aparece sin transición. Con movimiento reducido no hay animación.
+La respuesta aparece al presionar: las filas se oscurecen y los controles bajan a 70 % de opacidad. Las cifras no se animan y el detalle de un renglón se abre al instante. Los diálogos entran en 220ms, con 8px de subida. El foco aparece sin transición. Con movimiento reducido no hay animación.
 
 ## Voice & Content Strategy
 
@@ -260,6 +271,11 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Aviso.** Una línea abajo, al centro: tinta, o frambuesa si es un error. Lleva una X. Si nombra algo recién guardado, lleva **Abrir**. Dura 4 s; 6 s si es error o tiene **Abrir**; con el puntero encima, espera. Se desvanece en 450 ms.
 - **Tour.** Sale una vez y se repite en Ajustes. Atenúa la ventana, deja clara una parte con un contorno de 2px en `accent` y la explica en una tarjeta de 360px: paso, título, dos o tres frases, **Omitir tour**, **Anterior** y **Siguiente**. La tarjeta va a un lado de lo alto y debajo o encima de lo bajo. No escribe datos.
 - **Versión nueva.** Un botón en la barra superior, junto al tema: «Versión x.y.z disponible». Se queda hasta actualizar. Sin ventanas ni avisos que interrumpan.
+- **Acciones del cálculo.** Sin borde, salvo una: **Pedimento** es el botón principal. En la simulación lo es **Guardar copia**, y en el pedimento, **Generar los 5 archivos**. Leer una factura lleva el icono de entrada; el de descarga es solo para exportar.
+- **Favorita.** Estrella rellena en `accent` si lo es. El botón no cambia de ancho.
+- **Nombre de un icono.** Un botón sin texto dice su nombre a los 400ms de tener el puntero encima, en tinta.
+- **Clic en una fila.** Si la fila lleva a otra pantalla, basta un clic. Si tiene detalle al lado, un clic la elige y dos la usan.
+- **Cambiar la fracción.** Desde Inicio, una favorita empieza otra operación. Desde Tarifa o Favoritas, si la operación abierta ya tiene otra fracción, se pide permiso.
 - **Panel.** Título corto y campos. Sin subtítulo.
 - **Campo.** Etiqueta arriba, siempre visible. Unidad o moneda dentro del campo. El ancho sigue al contenido y los números van a la derecha. El error aparece debajo, solo cuando ocurre.
 - **Importe con moneda.** Flete, seguro y otros incrementables llevan su lista de moneda (USD, EUR, CAD, JPY, MXN). Vacía, dice "Moneda". Si la moneda no es MXN ni la de la factura, aparece un campo para su tipo de cambio. La app no supone ningún tipo de cambio.
@@ -267,11 +283,11 @@ Español de México, breve y formal. Sin signos de exclamación ni emojis.
 - **Sin captura.** El importe muestra "—". Nunca 0.
 - **Dato faltante.** El importe se sustituye por "Falta" en coral, con la acción para capturarlo.
 - **Total.** Bloque de tinta. "Total", "Total parcial" o "Sin total", con una sola línea que dice qué falta.
-- **Cifra de resumen.** Etiqueta, número y una línea. Un icono pequeño nombra el estado. Sin minigráficas ni flechas.
+- **Cifra de resumen.** Solo en Inicio. Etiqueta, número y una línea. Un icono pequeño nombra el estado. Sin minigráficas ni flechas.
 - **Lista desplegable.** Se dibuja propia; un `ComboBox` invisible encima da teclado, menú y accesibilidad.
 - **Tabla.** Encabezado fijo, filas de 40px, líneas horizontales. Selección y foco se distinguen.
 - **Resultado de fracción.** Bajo la descripción, en 12px y `text-muted`, los niveles superiores de la ley, del más cercano a la partida.
-- **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Cinco secciones a la izquierda (Apariencia, Valores iniciales, Importador, Archivos y Acerca de), en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
+- **Ventana de Ajustes.** Centrada, 760 × 520 como máximo, sobre la página atenuada. Siete secciones a la izquierda (Apariencia, Valores iniciales, Importador, Archivos, Seguridad, Acerca de y Tour), en el gris de la barra lateral; filas con línea fina a la derecha, sin paneles. Se cierra con Esc, la X o un clic afuera. Tab no sale de ella.
 - **Muestras de color.** Círculos de 20px en una fila, con el nombre del elegido debajo. El elegido lleva un aro separado. Un solo punto de Tab; las flechas cambian el color.
 - **Diferencias.** Para quien no sabe leer un `git diff`: una fila por dato, con las columnas **Dato**, **Antes**, **Después** y **Qué pasó**, en palabras («Sube», «Baja», «Cambió», «Se agregó»). Sin signos ni flechas. Arriba, la frase del total: «El total baja $X: de $A a $B». Dos grupos: **Datos capturados** e **Importes calculados**. Colores: ver «Colores de las diferencias». Lo que sube o baja lo dice en las cantidades y los importes; una clave o un número de factura solo «Cambió». Lo que no cambió queda oculto. La usan la comparación de dos operaciones, el historial y la simulación.
 - **Comparar.** Con tres operaciones, una columna por operación. Bajo cada importe, en 12px, la diferencia contra la primera: `sube` si es mayor y `baja` si es menor, con su signo.

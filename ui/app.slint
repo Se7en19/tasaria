@@ -2,7 +2,7 @@
 import { Tema, Foco, Linea, Nota } from "controles.slint";
 import { Icono, Boton, Marca, Divisor, Senal } from "piezas.slint";
 import { Recorrido } from "tour.slint";
-import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour } from "estado.slint";
+import { Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour, Pista } from "estado.slint";
 import { Calculo } from "paginas/calculo.slint";
 import { Inicio } from "paginas/inicio.slint";
 import { Operaciones } from "paginas/operaciones.slint";
@@ -13,7 +13,7 @@ import { Diferencias, Partidas } from "paginas/diferencias.slint";
 import "fonts/Inter.ttf";
 import "fonts/IBMPlexMono-Regular.ttf";
 
-export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour }
+export { Tema, Linea, Nav, Aviso, Op, Seguro, Tablero, Fila, FilaOp, Barra, FilaCuota, FilaIncoterm, FilaDato, FilaRegla, FilaComparada, ValorComparado, LineaDif, Partida, Tour, PasoTour, Pista }
 
 component Entrada inherits Rectangle {
     in property <string> texto;
@@ -25,7 +25,7 @@ component Entrada inherits Rectangle {
 
     height: 34px * Tema.letra;
     border-radius: 8px;
-    background: root.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
+    background: toque.pressed ? Tema.presion : root.aqui ? Tema.aqui : toque.has-hover ? Tema.encima : transparent;
     border-width: (foco.has-focus ? 2px : 0px) * Tema.letra;
     border-color: Tema.acento;
     animate background { duration: Tema.breve; }
@@ -40,7 +40,7 @@ component Entrada inherits Rectangle {
         text: root.texto;
         color: root.aqui ? Tema.texto : Tema.texto-2;
         font-size: 13px * Tema.letra;
-        font-weight: root.aqui ? 600 : 500;
+        font-weight: root.aqui ? 500 : 400;
         overflow: elide;
     }
     if !root.plegada && root.conteo != "" && root.conteo != "0": Text {
@@ -101,7 +101,7 @@ component Lateral inherits Rectangle {
                 text: "Tasaria";
                 color: Tema.texto;
                 font-size: 17px * Tema.letra;
-                font-weight: 600;
+                font-weight: 500;
                 letter-spacing: -0.2px;
                 vertical-alignment: center;
                 horizontal-stretch: 1;
@@ -124,12 +124,18 @@ component Lateral inherits Rectangle {
 }
 
 component Dialogo inherits Rectangle {
+    property <bool> visto;
+    init => { self.visto = true; }
     background: #00000073;
+    opacity: root.visto ? 1 : 0;
+    animate opacity { duration: Tema.medio; }
     // El fondo no deja pasar clics.
     TouchArea { }
     Rectangle {
         width: 400px * Tema.letra;
         height: caja.preferred-height;
+        y: (parent.height - self.height) / 2 + (root.visto ? 0px : 8px);
+        animate y { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
         border-radius: 16px;
         background: Tema.superficie;
         border-width: 1px;
@@ -142,7 +148,7 @@ component Dialogo inherits Rectangle {
         caja := VerticalLayout {
             padding: 24px;
             spacing: 8px;
-            Text { text: Aviso.titulo; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 600; wrap: word-wrap; }
+            Text { text: Aviso.titulo; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 500; wrap: word-wrap; }
             Text { text: Aviso.pregunta; color: Tema.texto-2; font-size: 14px * Tema.letra; wrap: word-wrap; }
             HorizontalLayout {
                 padding-top: 16px;
@@ -409,4 +415,27 @@ export component Ventana inherits Window {
     if Op.ver-partidas: Partidas { cerrar => { Op.ver-partidas = false; atajos.focus(); } }
 
     if Aviso.abierto: Dialogo { }
+
+    // Nombre de los botones con solo un icono. Va encima de todo.
+    pista := Rectangle {
+        property <bool> lista;
+        property <bool> hay: Pista.texto != "";
+        changed hay => { self.lista = false; }
+        x: clamp(Pista.x - self.width / 2, 8px, root.width - self.width - 8px);
+        y: Pista.y + Pista.alto + 6px + self.height > root.height ? Pista.y - self.height - 6px : Pista.y + Pista.alto + 6px;
+        width: nombre-pista.preferred-width + 20px;
+        height: 28px * Tema.letra;
+        visible: self.lista && self.hay;
+        border-radius: 6px;
+        background: Tema.tinta;
+        accessible-role: none;
+        nombre-pista := Text { text: Pista.texto; color: Tema.sobre-tinta; font-size: 12px * Tema.letra; font-weight: 500; }
+        Timer {
+            interval: 400ms;
+            running: pista.hay && !pista.lista;
+            triggered => { pista.lista = true; }
+        }
+    }
+    property <int> pagina-vista: Nav.pagina;
+    changed pagina-vista => { Pista.texto = ""; }
 }

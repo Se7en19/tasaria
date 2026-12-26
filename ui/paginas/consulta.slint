@@ -116,8 +116,8 @@ export component Tarifa inherits Rectangle {
                                 Boton {
                                     tipo: 2;
                                     con-icono: true;
-                                    icono: @image-url("../iconos/star.svg");
-                                    texto: Tablero.detalle.favorita ? "Favorita" : "";
+                                    icono: Tablero.detalle.favorita ? @image-url("../iconos/star-llena.svg") : @image-url("../iconos/star.svg");
+                                    frente: Tablero.detalle.favorita ? Tema.acento : Tema.texto;
                                     nombre: Tablero.detalle.favorita ? "Quitar de favoritas" : "Agregar a favoritas";
                                     pulsado => { Tablero.marcar(Tablero.detalle.fraccion, Tablero.detalle.nico); }
                                 }
@@ -313,7 +313,7 @@ component Incoterms inherits HorizontalLayout {
                     alignment: start;
                     VerticalLayout {
                         spacing: 2px;
-                        Text { text: root.fila.codigo; color: Tema.texto; font-size: 20px * Tema.letra; font-weight: 600; }
+                        Text { text: root.fila.codigo; color: Tema.texto; font-size: 20px * Tema.letra; font-weight: 500; }
                         Text { text: root.fila.nombre; color: Tema.texto-2; font-size: 14px * Tema.letra; wrap: word-wrap; }
                     }
                     Dato {
@@ -507,8 +507,8 @@ export component Favoritas inherits Rectangle {
                         for fila[i] in Tablero.favoritas: FilaTabla {
                             elegida: i == root.sel;
                             nombre: fila.fraccion + " " + fila.descripcion;
-                            tocada => { root.sel = i; }
-                            doble => { Tablero.usar-fraccion(fila.fraccion, fila.nico); }
+                            abre: true;
+                            tocada => { root.sel = i; Tablero.usar-fraccion(fila.fraccion, fila.nico); }
                             Columnas {
                                 Celda { text: fila.fraccion; width: 84px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }
                                 Celda { text: fila.nico; width: 36px * Tema.letra; font-family: "IBM Plex Mono"; font-size: 13px * Tema.letra; }

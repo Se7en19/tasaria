@@ -53,7 +53,7 @@ component Renglon inherits VerticalLayout {
     if dato.seccion != "": Rectangle {
         background: Tema.seleccion;
         height: 28px * Tema.letra;
-        Text { x: 16px; text: dato.seccion; color: Tema.texto; font-size: 12px * Tema.letra; font-weight: 600; vertical-alignment: center; height: parent.height; }
+        Text { x: 16px; text: dato.seccion; color: Tema.texto; font-size: 12px * Tema.letra; font-weight: 500; vertical-alignment: center; height: parent.height; }
     }
     Rectangle {
         accessible-role: text;
@@ -76,6 +76,8 @@ component Renglon inherits VerticalLayout {
 export component Diferencias inherits FocusScope {
     callback cerrar();
     focus-on-tab-navigation: false;
+    // El foco va a la vista, no a un botón: así ninguno parece el principal.
+    init => { self.focus(); }
     function desplazar(d: length) {
         lista.content-y = max(min(0px, lista.content-y + d), min(0px, lista.visible-height - lista.content-height));
     }
@@ -119,7 +121,6 @@ export component Diferencias inherits FocusScope {
                 alignment: center;
                 Boton {
                     texto: "Volver";
-                    init => { self.enfocar(); }
                     pulsado => { root.cerrar(); }
                 }
             }
@@ -131,7 +132,7 @@ export component Diferencias inherits FocusScope {
                 text: Tablero.dif-total;
                 color: Tablero.dif-signo > 0 ? Tema.sube : Tablero.dif-signo < 0 ? Tema.baja : Tema.texto;
                 font-size: 17px * Tema.letra;
-                font-weight: 600;
+                font-weight: 500;
                 wrap: word-wrap;
             }
             Text { text: Tablero.dif-resumen; color: Tema.texto-2; wrap: word-wrap; }
@@ -149,8 +150,8 @@ export component Diferencias inherits FocusScope {
                     color-dato: Tema.texto;
                     color-antes: Tema.antes;
                     color-despues: Tema.despues;
-                    peso-antes: 600;
-                    peso: 600;
+                    peso-antes: 500;
+                    peso: 500;
                 }
                 Divisor { }
                 lista := ScrollView {
@@ -170,11 +171,17 @@ export component Diferencias inherits FocusScope {
 export component Partidas inherits Rectangle {
     callback cerrar();
     property <int> sel: 0;
+    property <bool> visto;
+    init => { self.visto = true; }
     background: #00000073;
+    opacity: root.visto ? 1 : 0;
+    animate opacity { duration: Tema.medio; }
     TouchArea { }
     Rectangle {
         width: min(640px * Tema.letra, root.width - 48px);
         height: min(520px, root.height - 48px);
+        y: (parent.height - self.height) / 2 + (root.visto ? 0px : 8px);
+        animate y { duration: Tema.medio; easing: cubic-bezier(0.22, 1, 0.36, 1); }
         border-radius: 16px;
         background: Tema.superficie;
         border-width: 1px;
@@ -196,7 +203,7 @@ export component Partidas inherits Rectangle {
                     padding: 24px;
                     padding-bottom: 12px;
                     spacing: 4px;
-                    Text { text: "Elige una línea de la factura"; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 600; }
+                    Text { text: "Elige una línea de la factura"; color: Tema.texto; font-size: 17px * Tema.letra; font-weight: 500; }
                     Text { text: "Cada operación lleva una sola mercancía."; color: Tema.tenue; font-size: 12px * Tema.letra; }
                 }
                 Divisor { }
@@ -205,11 +212,11 @@ export component Partidas inherits Rectangle {
                     changed objetivo => { self.ensure-row-visible(self.objetivo, ScrollBehavior.instant); }
                     for partida[i] in Op.partidas: Rectangle {
                         height: 52px * Tema.letra;
-                        background: i == root.sel ? Tema.seleccion : Tema.superficie;
+                        background: toque.pressed ? Tema.presion : i == root.sel ? Tema.seleccion : toque.has-hover ? Tema.encima : transparent;
                         accessible-role: list-item;
                         accessible-label: partida.descripcion + " " + partida.detalle;
                         accessible-action-default => { Op.usar-partida(i); }
-                        TouchArea { mouse-cursor: pointer; clicked => { Op.usar-partida(i); } }
+                        toque := TouchArea { mouse-cursor: pointer; clicked => { Op.usar-partida(i); } }
                         VerticalLayout {
                             padding-left: 24px;
                             padding-right: 24px;

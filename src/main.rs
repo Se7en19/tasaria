@@ -596,7 +596,7 @@ pub mod pruebas {
         t.invoke_comparar();
         assert!(t.get_ver_dif() && !t.get_comparando(), "dos se ven como diferencias");
         // La marcada primero no importa: la anterior es la que se creó primero.
-        assert_eq!(lineas(&v, "Cantidad"), fila("1000 kilos", "2000 kilos", "Sube 1000 kilos"));
+        assert_eq!(lineas(&v, "Cantidad"), fila("1,000 kilos", "2,000 kilos", "Sube 1,000 kilos"));
         assert_eq!(lineas(&v, "Cuota compensatoria"), fila("Falta", "$10.00", "Se agregó"));
         assert!(lineas(&v, "PRV y CNT").is_empty(), "lo que no cambió no se ve");
         assert!(lineas(&v, "Total")[0].2.starts_with("Sube $"));
@@ -687,7 +687,7 @@ pub mod pruebas {
         assert_eq!((t.get_dif_paso(), t.get_dif_pasos()), (2, 2));
         assert_eq!(lineas(&v, "Cantidad"), fila("900 kilos", "800 kilos", "Baja 100 kilos"));
         pulsa(&v, Key::LeftArrow);
-        assert_eq!((t.get_dif_paso(), lineas(&v, "Cantidad")[0].0.as_str()), (1, "1000 kilos"));
+        assert_eq!((t.get_dif_paso(), lineas(&v, "Cantidad")[0].0.as_str()), (1, "1,000 kilos"));
         pulsa(&v, Key::LeftArrow);
         assert_eq!(t.get_dif_paso(), 1);
         pulsa(&v, Key::Escape);
@@ -701,7 +701,7 @@ pub mod pruebas {
         op.invoke_exportar();
         assert!(v.global::<Aviso>().get_es_error());
         op.invoke_ver_simulacion();
-        assert_eq!(lineas(&v, "Cantidad")[0].1, "2000 kilos");
+        assert_eq!(lineas(&v, "Cantidad")[0].1, "2,000 kilos");
         assert_eq!(t.get_dif_pasos(), 0);
         pulsa(&v, Key::Escape);
         op.invoke_salir_simulacion();
@@ -912,6 +912,31 @@ pub mod pruebas {
         assert_eq!(ventana(&c).global::<Tablero>().get_completas(), "2");
     }
 
+    /// En las listas que llevan a otra pantalla basta un clic, y un botón de solo icono dice su nombre.
+    #[test]
+    fn un_clic_abre_y_el_icono_dice_su_nombre() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("clic");
+        let v = ventana(&c);
+        v.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+        let (op, nav, pista) = (v.global::<Op>(), v.global::<Nav>(), v.global::<Pista>());
+        control(&v, 'n');
+        captura_regresion(&v, || ());
+        control(&v, 's');
+        control(&v, 'n');
+        nav.invoke_ir(1);
+        let button = slint::platform::PointerEventButton::Left;
+        let en = |x: f32, y: f32| slint::LogicalPosition::new(x, y);
+        // Duplicar, en la primera fila.
+        v.window().dispatch_event(WindowEvent::PointerMoved { position: en(1189.0, 239.0) });
+        assert_eq!(pista.get_texto(), "Duplicar 7304.19.01, China");
+        v.window().dispatch_event(WindowEvent::PointerMoved { position: en(500.0, 239.0) });
+        assert_eq!(pista.get_texto(), "");
+        v.window().dispatch_event(WindowEvent::PointerPressed { position: en(500.0, 239.0), button });
+        v.window().dispatch_event(WindowEvent::PointerReleased { position: en(500.0, 239.0), button });
+        assert_eq!((nav.get_pagina(), op.get_cantidad(), op.get_guardada()), (2, "1000".into(), true));
+    }
+
     #[test]
     fn favoritas_tarifa_y_cuotas() {
         i_slint_backend_testing::init_no_event_loop();
@@ -929,6 +954,26 @@ pub mod pruebas {
         assert!(op.get_sel_clave().starts_with("7204.21.01"));
         op.invoke_marcar_favorita();
         assert_eq!(t.get_favoritas().row_count(), 0);
+
+        // Con una fracción ya puesta, otra no la reemplaza sin permiso; la misma no borra lo capturado.
+        let aviso = v.global::<Aviso>();
+        op.set_captura_ieps("3".into());
+        t.invoke_usar_fraccion("7204.21.01".into(), "00".into());
+        assert_eq!((aviso.get_abierto(), op.get_captura_ieps()), (false, "3".into()));
+        t.invoke_usar_fraccion("8471.30.01".into(), "01".into());
+        assert!(aviso.get_abierto() && op.get_sel_clave().starts_with("7204.21.01"));
+        aviso.invoke_cancelar();
+        assert_eq!(op.get_captura_ieps(), "3");
+        t.invoke_usar_fraccion("8471.30.01".into(), "01".into());
+        aviso.invoke_confirmar();
+        assert!(op.get_sel_clave().starts_with("8471.30.01") && op.get_captura_ieps().is_empty());
+        // Desde Inicio empieza otra operación: la abierta se guarda como estaba.
+        op.invoke_guardar();
+        let id = t.get_operaciones().row_data(0).unwrap().id;
+        t.invoke_nueva_con("7204.21.01".into(), "00".into());
+        assert!(!aviso.get_abierto() && !op.get_guardada() && op.get_sel_clave().starts_with("7204.21.01"));
+        t.invoke_abrir(id);
+        assert!(op.get_sel_clave().starts_with("8471.30.01"));
 
         let todas = t.get_cuotas().row_count();
         t.set_filtro_cuotas(3);
