@@ -37,3 +37,10 @@ i-slint-backend-testing = "=1.19.1"
 
 [profile.release]
 strip = true
+
+# Para programar basta `cargo test`: el cifrado va optimizado y solo se compila de nuevo lo que cambia.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
