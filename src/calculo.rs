@@ -58,14 +58,14 @@ impl Gasto {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Igi {
     Tasa(Decimal),
     Especial(String),
     Prohibida,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct CuotaPais {
     pub aplica: bool,
     /// `None` cuando la cuota no es un porcentaje del valor.
@@ -84,7 +84,7 @@ pub enum Preferencia {
 }
 
 /// Trato preferencial que eligió la persona. La app nunca lo aplica por su cuenta.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Trato {
     pub tratado: String,
     pub tasa: Preferencia,
@@ -93,7 +93,7 @@ pub struct Trato {
     pub fuente: String,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Mercancia {
     pub igi: Igi,
     pub trato: Option<Trato>,
@@ -119,7 +119,7 @@ impl Mercancia {
 }
 
 /// Un bien que causa IEPS (LIEPS art. 2o., fracción I). Lo elige la persona: la fracción no basta.
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct Bien {
     pub clave: String,
     pub nombre: String,

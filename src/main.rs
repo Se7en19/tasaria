@@ -11,6 +11,8 @@ mod diferencias;
 mod exportar;
 mod factura;
 mod m3;
+#[cfg(test)]
+mod medidas;
 mod operacion;
 mod pdf;
 mod pedimento;
