@@ -247,7 +247,7 @@ fn cifrar(datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, 
     serde_json::to_vec_pretty(&Sobre::nuevo(cabecera, llave, &claro)?).map_err(|e| e.to_string())
 }
 
-/// Reemplaza el archivo solo después de comprobar que lo escrito se puede abrir.
+/// Reemplaza el archivo solo después de comprobar que lo que quedó en disco es lo cifrado.
 fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<(), String> {
     let bytes = cifrar(datos, llave, cabecera)?;
     let guardar = || -> std::io::Result<()> {
@@ -264,8 +264,10 @@ fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> R
         f.write_all(&bytes)?;
         f.sync_all()?;
         drop(f);
-        let sobre: Sobre = serde_json::from_slice(&fs::read(&temporal)?)?;
-        if descifrar(&sobre, llave).is_none() {
+        // Lo releído del disco debe ser lo cifrado, abrirse con la llave y leerse como datos.
+        let releido = fs::read(&temporal)?;
+        let sobre: Sobre = serde_json::from_slice(&releido)?;
+        if releido != bytes || descifrar(&sobre, llave).is_none() {
             return Err(std::io::Error::other("lo escrito no se pudo comprobar"));
         }
         fs::rename(&temporal, ruta)
@@ -673,6 +675,23 @@ pub mod pruebas {
         assert!(matches!(otro.leer_respaldo(&copia, None), Err(Falla::PideSecreto)));
         assert!(matches!(otro.leer_respaldo(&copia, Some("no es")), Err(Falla::Otra(_))));
         assert_eq!(otro.leer_respaldo(&copia, Some(CODIGO)).unwrap().operaciones.len(), 1);
+    }
+
+    /// Una bitácora demasiado anidada se escribiría, pero no se podría leer: no reemplaza el archivo.
+    #[test]
+    fn no_guarda_lo_que_no_se_podria_leer() {
+        let c = Carpeta::nueva("anidado");
+        let ruta = c.0.join("datos.json");
+        let (mut a, _) = abrir(ruta.clone());
+        a.guardar(Operacion::default(), None, true).unwrap();
+        let antes = fs::read(&ruta).unwrap();
+        let mut profunda = Operacion { id: 9, ..Default::default() };
+        for _ in 0..200 {
+            profunda = Operacion { anteriores: vec![profunda], ..Default::default() };
+        }
+        assert!(a.cambiar(|d| d.operaciones.push(profunda)).is_err());
+        assert_eq!(fs::read(&ruta).unwrap(), antes);
+        assert_eq!(abrir(ruta).0.datos.operaciones.len(), 1);
     }
 
     /// Un archivo como lo escribía la 1.0.0.
