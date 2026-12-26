@@ -40,20 +40,33 @@ fn a_hex(b: &[u8]) -> String {
     String::from_utf8(hex).expect("hexadecimal es ASCII")
 }
 
+/// Lo que vale cada carácter; 255 si no es una cifra hexadecimal.
+const VALORES: [u8; 256] = {
+    let mut t = [255; 256];
+    let mut i = 0;
+    while i < 16 {
+        t[b"0123456789abcdef"[i] as usize] = i as u8;
+        t[b"0123456789ABCDEF"[i] as usize] = i as u8;
+        i += 1;
+    }
+    t
+};
+
 /// Acepta mayúsculas y minúsculas. Cualquier otro carácter o un largo impar: `None`.
 fn de_hex(s: &str) -> Option<Vec<u8>> {
-    fn valor(c: u8) -> Option<u8> {
-        match c {
-            b'0'..=b'9' => Some(c - b'0'),
-            b'a'..=b'f' => Some(c - b'a' + 10),
-            b'A'..=b'F' => Some(c - b'A' + 10),
-            _ => None,
-        }
-    }
     if !s.len().is_multiple_of(2) {
         return None;
     }
-    s.as_bytes().chunks_exact(2).map(|p| Some(valor(p[0])? << 4 | valor(p[1])?)).collect()
+    // Sin salir a la mitad: con datos al azar, una decisión por carácter cuesta más que la tabla.
+    let mut malos = 0;
+    let bytes = s.as_bytes().chunks_exact(2).map(|p| {
+        let (a, b) = (VALORES[usize::from(p[0])], VALORES[usize::from(p[1])]);
+        malos |= a | b;
+        a << 4 | b & 15
+    });
+    let bytes = bytes.collect();
+    // Las cifras valen 15 o menos.
+    (malos < 16).then_some(bytes)
 }
 
 /// Texto cifrado con su nonce.

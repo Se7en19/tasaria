@@ -254,7 +254,7 @@ fn cifrar(datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, 
     serde_json::to_vec_pretty(&Sobre::nuevo(cabecera, llave, &claro)?).map_err(|e| e.to_string())
 }
 
-/// Reemplaza el archivo solo después de comprobar que lo que quedó en disco es lo cifrado.
+/// Reemplaza el archivo solo después de comprobar que lo escrito se puede abrir.
 fn escribir(ruta: &Path, datos: &Datos, llave: &Llave, cabecera: &Cabecera) -> Result<Vec<u8>, String> {
     let bytes = cifrar(datos, llave, cabecera)?;
     let guardar = || -> std::io::Result<()> {
