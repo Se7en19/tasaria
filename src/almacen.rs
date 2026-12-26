@@ -346,7 +346,8 @@ impl Almacen {
             return Ok((self.datos.clone().al_dia(), llave.clone(), cabecera.clone()));
         }
         match bytes.map(|b| interpretar(&b, "El archivo de operaciones")).transpose()? {
-            None => Ok((Datos::default(), llave.clone(), cabecera.clone())),
+            // Se borró con la app abierta: lo que está en memoria es lo único que queda.
+            None => Ok((self.datos.clone().al_dia(), llave.clone(), cabecera.clone())),
             Some(Archivo::Cifrado(s)) => match descifrar(&s, llave) {
                 Some(d) => Ok((d, llave.clone(), s.cabecera)),
                 None => Err("El archivo cambió fuera de esta ventana. Cierra y vuelve a abrir Tasaria.".into()),
@@ -689,6 +690,18 @@ pub mod pruebas {
         assert!(matches!(otro.leer_respaldo(&copia, None), Err(Falla::PideSecreto)));
         assert!(matches!(otro.leer_respaldo(&copia, Some("no es")), Err(Falla::Otra(_))));
         assert_eq!(otro.leer_respaldo(&copia, Some(CODIGO)).unwrap().operaciones.len(), 1);
+    }
+
+    /// Si alguien borra el archivo con la app abierta, el siguiente guardado lo vuelve a crear completo.
+    #[test]
+    fn borrar_el_archivo_no_pierde_lo_abierto() {
+        let c = Carpeta::nueva("borrado");
+        let ruta = c.0.join("datos.json");
+        let (mut a, _) = abrir(ruta.clone());
+        a.guardar(Operacion::default(), None, true).unwrap();
+        fs::remove_file(&ruta).unwrap();
+        a.guardar(Operacion::default(), None, true).unwrap();
+        assert_eq!(abrir(ruta).0.datos.operaciones.len(), 2);
     }
 
     /// Una bitácora demasiado anidada se escribiría, pero no se podría leer: no reemplaza el archivo.
