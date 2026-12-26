@@ -475,7 +475,18 @@ pub mod pruebas {
         assert_eq!(grupo.row_data(1).unwrap().valor, "eje010203ab1");
         assert_eq!(grupo.iter().find(|c| c.etiqueta.starts_with("Vinculación")).unwrap().indice, 1);
 
-        // Una operación nueva empieza vacía, y un dato mal escrito se dice en su campo.
+        // Una operación nueva no hereda los datos de la abierta.
+        control(&v, 'n');
+        let op = v.global::<Op>();
+        assert_eq!(op.get_pedimento().row_data(0).unwrap().campos.row_data(1).unwrap().valor, "");
+    }
+
+    /// Un dato mal escrito se dice en su campo, y con el pedimento a la vista el cálculo no recibe teclas.
+    #[test]
+    fn pedimento_vacio_con_teclado() {
+        i_slint_backend_testing::init_no_event_loop();
+        let c = Carpeta::nueva("pedimento-teclado");
+        let v = ventana(&c);
         control(&v, 'n');
         let op = v.global::<Op>();
         assert_eq!(op.get_pedimento().row_data(0).unwrap().campos.row_data(1).unwrap().valor, "");
