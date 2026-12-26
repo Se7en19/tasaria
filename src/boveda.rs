@@ -266,6 +266,23 @@ pub mod pruebas {
         assert!(a.abrir(&llave_nueva().unwrap()).is_none());
     }
 
+    #[test]
+    fn hex_acepta_mayusculas_y_rechaza_lo_demas() {
+        assert_eq!(a_hex(&[0x0a, 0xff, 0x7f]), "0aff7f");
+        assert_eq!(de_hex("00ff7F").unwrap(), [0, 255, 127]);
+        assert_eq!(de_hex(&a_hex(&(0..=255).collect::<Vec<u8>>())).unwrap(), (0..=255).collect::<Vec<u8>>());
+        assert!(de_hex("abc").is_none() && de_hex("0g").is_none() && de_hex(" 1").is_none() && de_hex("éé").is_none());
+        assert!(de_hex("0é").is_none() && de_hex("é0").is_none() && de_hex("").is_some_and(|v| v.is_empty()));
+        // Cada par de caracteres ASCII: vale si son dígitos hexadecimales, en mayúscula o minúscula.
+        for a in 0u8..128 {
+            for b in 0u8..128 {
+                let s = format!("{}{}", a as char, b as char);
+                let esperado = (a as char).to_digit(16).zip((b as char).to_digit(16)).map(|(x, y)| vec![(x * 16 + y) as u8]);
+                assert_eq!(de_hex(&s), esperado, "{s}");
+            }
+        }
+    }
+
     /// Toca el llavero real: se corre a mano con `cargo test --release llavero_real -- --ignored`.
     #[test]
     #[ignore]

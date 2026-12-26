@@ -815,4 +815,40 @@ pub mod pruebas {
         // Ya al día, no cambia otra vez.
         assert_eq!(d.clone().al_dia().operaciones, d.operaciones);
     }
+
+    /// Un archivo que escribió la 1.5.0, con la contraseña `CODIGO`, sin cambiar una letra.
+    const DE_LA_1_5: &str = r#"{
+  "version": 2,
+  "id": "d398c78bed5397a8c5b804b1c4b7e185",
+  "codigo": {
+    "sal": "947b62d469f88bf5e617cd97d515b08f",
+    "llave": {
+      "nonce": "2f63b7732574d5a4833df743",
+      "datos": "a31d5615343e465ef9f35ed44d9fef01eb904017f33fc02873dcd9478aab8633f91f56d88e203b99e2f6338d36d6476f"
+    }
+  },
+  "contrasena": null,
+  "contenido": {
+    "nonce": "508cb6e49a7dfb188d787843",
+    "datos": "ff40609455eade6a4fd63f81f045c5a75dba4eee3d57892994c87857f04d4b3b171afe144aa717cd1a1a6c505087048ac69dc389bec1a0c4b08da7c0eb6be7b1cba370109fe0c61c251b6ca9ddff26c3bdc99723bfe59a72e092a1d63706fbb01bac4f065826e6b5b3dbcdcdb2b7a397b35a3eed43b6effb455069e5b15b55be9bbd4b9ea82a29c72e91cfd72f42b043ae944a242697bbf5ba3a660a806de34f2f9c03aa91624714f49be82aa5fe3f4bf789aece00282b3a5ab5dff6466be1eabba1bae675fa52adc872e65d2d5d6cd57d4090eec7d6b28b21429783e12f70f1ca8e60d2b59f3546c9124883a0289de27df3c469ea177b09e07522ca16b587f804bf4e65d7f024fdaedbfd59894d52ab5dcbdbcf1932f56cf3452aa24ee74c233a8814a89d24728eb8d30a2ba0b70ae9f126a02945cec435d56521dd0696dfedda0c55c193b23d342d63b57431c2d0dd0ad9c38710c5da1363afdd0aa5594143c9626ece67c2573be40c38edfae19bccbeac946ac325766afa46c96090bf3cbc7da7c10d7f21ba41e3bd1cd873c9393f40a223769d34ea88f9cd59386ef61e70cb42377ea44f484623eb2dac3cc614f9805c901984c4fd208e73f760a52d97386fef5a56c66847e2998dedc909603a42d44fad9b8815b2e29f4a07a9d474471f9af72f2ab51b84aad9ccee0ad251458ddcbe2f7eb1d8eb7951a4791ad718e9715f90f52de14197dc44f159b4945589ff8da8591643191ad7dc32c9fc0fb7ded28a2d9e39e69f59e16b893221000cc09a28c9513740cdc84b55c04a060af527cff96400fb11b40b112732367fd1eff0ecb071159021fea79e1580153106c0d3831c24b6798726ef40b7a90006f3e1b7a13bcdbaf7f53cab9996cd0c175d60d54cb022dc546cf8ba3361fc1d47bc2967341a54777c3583810b867f6cf7023cf68cace1299867f30f48fc284f3d"
+  }
+}"#;
+
+    /// Lo que la 1.5.0 escribió se abre, y lo nuevo se escribe con el mismo formato.
+    #[test]
+    fn abre_lo_escrito_por_la_1_5() {
+        let c = Carpeta::nueva("version-1-5");
+        let ruta = c.0.join("datos.json");
+        fs::write(&ruta, DE_LA_1_5).unwrap();
+        let (mut a, error) = Almacen::abrir(ruta.clone(), Memoria::nueva(true));
+        assert!(error.is_none() && a.estado() == Estado::Cerrado);
+        a.desbloquear(CODIGO).unwrap();
+        assert_eq!((a.datos.operaciones[0].captura.nombre.as_str(), a.datos.operaciones[0].total, a.datos.paleta), ("Ejemplo ñandú", Some(5.into()), 2));
+        a.cambiar(|d| d.paleta = 1).unwrap();
+        let escrito: serde_json::Value = serde_json::from_slice(&fs::read(&ruta).unwrap()).unwrap();
+        assert_eq!((escrito["version"].as_u64(), escrito["contenido"]["nonce"].as_str().map(str::len)), (Some(2), Some(24)));
+        let (mut b, _) = Almacen::abrir(ruta, Memoria::nueva(true));
+        b.desbloquear(CODIGO).unwrap();
+        assert_eq!((b.datos.paleta, b.datos.operaciones.len()), (1, 1));
+    }
 }
