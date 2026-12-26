@@ -22,7 +22,11 @@ catálogos (42 MB de texto). El archivo de antes y el de después deben ser igua
 | 5 | Poner al día el tablero, con 300 y 3,000 operaciones | En cada guardado y al filtrar | 27 y 275 ms | 1.2 y 13 ms | Hecho |
 | 6 | Exportar el CSV con 300 y 3,000 operaciones | Rara vez | 29 y 321 ms | 1.1 y 9 ms | Hecho |
 | 7 | Tamaño del programa | Al descargar | 49.9 MB (17.2 comprimido) | 48.3 MB (17.5 comprimido) | Sin mejora |
-| 8 | Sitio web y documentación | Cada visita | Por medir | | En curso |
+| 8 | Portada, carga inicial en 4G | Cada visita | 841 KB | 303 KB | Hecho (pósteres diferidos, capturas de 1280 px) |
+| 8 | Portada, bytes tras recorrerla en móvil 4G | Cada visita | 5,100 KB | 2,282 KB | Hecho |
+| 8 | Vídeos de la portada (4.6 MB) | Al recorrer | 4.6 MB | 4.6 MB | Pendiente: recodificar necesita tu sí |
+| 8 | Cabeceras de caché de `_next/static` | Cada visita | `max-age=3` | | Pendiente: necesita tu sí y un despliegue |
+| 8 | Documentación | Cada visita | 206–233 KB | sin cambio | Sin mejora |
 
 El arranque se midió con el equipo libre y las dos versiones seguidas; la primera medida, de 417 ms, fue con carga.
 
@@ -40,3 +44,10 @@ disco es distinto en un solo byte: entonces se descifra como antes. Vive en la m
 
 Ya es rápido y no se toca: buscar una fracción (0.05 a 2.4 ms), calcular (0.007 ms), abrir y pintar cualquier
 pantalla (2 a 6 ms), abrir una operación (0.6 ms), exportar el pedimento (1 ms).
+
+## Pendiente, con tu sí
+
+1. Recodificar `landing/video`: `pedimento.mp4` pasa de 4.35 a 2.33 MB con H.264 CRF 28 (PSNR 45 dB). Prueba hecha en /tmp.
+2. Cabeceras de caché para `_next/static` y los medios. Falta confirmar que `amplify.jsonc` admite `customHeaders`, y desplegar para verificar.
+3. Error visible en producción: en tema claro, la figura del pedimento (sección «Entrega») muestra las capturas claro y oscuro juntas. Causa: `.entrega figure a { display:block }` anula `.solo-oscuro`. Arreglarlo cambia el aspecto: decides cuál queda.
+4. Captura de pedimento de 2x en móvil (142 KB): ganancia pequeña, no hecha.
