@@ -7,12 +7,14 @@ const esClaro = () => (document.documentElement.dataset.theme || (matchMedia('(p
 // `nombre`: archivo de /video, en oscuro; con «-claro» es el del tema claro. El CSS elige la portada.
 // En bucle. Se detiene al mantenerlo presionado, fuera de la pantalla o con el botón.
 // Sin JavaScript usa los controles del navegador.
-export default function Video({ refVideo, nombre, alt, entero, ...r }) {
+export default function Video({ refVideo, nombre, alt, entero, ahora, ...r }) {
   const t = useT();
   const propio = useRef(null), ref = refVideo ?? propio;
   const [js, setJs] = useState(false), [quiere, setQuiere] = useState(true);
   const [visible, setVisible] = useState(false), [sostenido, setSostenido] = useState(false);
   const [claro, setClaro] = useState(false);
+  // La portada se pinta desde el HTML. Los demás pósteres llegan al acercarse, así no pesan al abrir la página.
+  const [cerca, setCerca] = useState(!!ahora);
   const src = `/video/${nombre}${claro ? '-claro' : ''}.mp4`;
   const [local, setLocal] = useState({}), fuente = local[src] ?? src;
 
@@ -23,7 +25,9 @@ export default function Video({ refVideo, nombre, alt, entero, ...r }) {
     quieto.addEventListener('change', leer);
     const vista = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
     vista.observe(ref.current);
-    return () => { quieto.removeEventListener('change', leer); vista.disconnect(); };
+    const pronto = new IntersectionObserver(([e]) => e.isIntersecting && setCerca(true), { rootMargin: '600px 0px' });
+    pronto.observe(ref.current);
+    return () => { quieto.removeEventListener('change', leer); vista.disconnect(); pronto.disconnect(); };
   }, [ref]);
 
   useEffect(() => {
@@ -53,8 +57,10 @@ export default function Video({ refVideo, nombre, alt, entero, ...r }) {
   const soltar = () => setSostenido(false);
   return (
     <>
-      <video ref={ref} src={fuente} controls={!js} muted loop playsInline preload="none" aria-label={alt}
-        style={{ '--oscuro': `url(/video/${nombre}.webp)`, '--claro': `url(/video/${nombre}-claro.webp)` }}
+      {/* Sin JavaScript no hay observador: el póster llega por esta hoja de estilo. */}
+      <noscript><style>{`video[data-poster="${nombre}"]{--oscuro:url(/video/${nombre}.webp);--claro:url(/video/${nombre}-claro.webp)}`}</style></noscript>
+      <video ref={ref} src={fuente} data-poster={nombre} controls={!js} muted loop playsInline preload="none" aria-label={alt}
+        style={cerca ? { '--oscuro': `url(/video/${nombre}.webp)`, '--claro': `url(/video/${nombre}-claro.webp)` } : undefined}
         onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setSostenido(true); } }}
         onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
         onContextMenu={(e) => sostenido && e.preventDefault()} {...r} />

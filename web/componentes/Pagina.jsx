@@ -94,7 +94,7 @@ export default function Pagina({ en }) {
               <Apunte n={1}>{t('Herramienta de apoyo para México. No sustituye al agente aduanal ni a la autoridad.', 'A support tool for imports into Mexico. It does not replace a customs broker or the authority. The app interface is in Spanish.')}</Apunte>
             </div>
             <div className="marco muestra-app">
-              <Video nombre="liquidacion" width={836} height={1328} alt={t('La liquidación de Tasaria se completa renglón por renglón', 'The Tasaria assessment fills in line by line')} />
+              <Video ahora nombre="liquidacion" width={836} height={1328} alt={t('La liquidación de Tasaria se completa renglón por renglón', 'The Tasaria assessment fills in line by line')} />
             </div>
           </div>
         </section>
