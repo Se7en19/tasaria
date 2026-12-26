@@ -11,17 +11,32 @@ catálogos (42 MB de texto). El archivo de antes y el de después deben ser igua
 
 ## Lista, por tiempo × veces que pasa
 
-| # | Qué | Cuándo pasa | Hoy | Estado |
-|---|---|---|---|---|
-| 1 | Cambiar una línea y correr las pruebas | Muchas veces al día, al programar | 87 s (`--release`), 166 s (sin él) | Pendiente |
-| 2 | Guardar un cambio, con 300 operaciones (4.7 MB) | Cada vez que se deja de escribir; detiene la ventana | 161 ms | Pendiente |
-| 2 | Lo mismo con 10 y con 3,000 operaciones | | 4.8 ms y 2,994 ms | Pendiente |
-| 3 | Escribir una letra en el importador de Ajustes, con 300 operaciones | Cada tecla | 134 ms | Pendiente |
-| 4 | Abrir la app hasta el primer cuadro | Cada vez que se abre | 417 ms, de ellos 240 del catálogo | Pendiente |
-| 5 | Poner al día el tablero, con 300 y 3,000 operaciones | En cada guardado y al filtrar | 27 y 275 ms | Pendiente |
-| 6 | Exportar el CSV con 300 y 3,000 operaciones | Rara vez | 29 y 321 ms | Pendiente |
-| 7 | Tamaño del programa | Al descargar y al abrir en frío | 49.9 MB | Pendiente |
-| 8 | Sitio web y documentación | Cada visita | Por medir | Pendiente |
+| # | Qué | Cuándo pasa | Antes | Después | Estado |
+|---|---|---|---|---|---|
+| 1 | Cambiar una línea y correr las pruebas | Muchas veces al día, al programar | 87 s (`--release`) | 21 s (`cargo test`) | Hecho |
+| 2 | Guardar un cambio, con 300 operaciones (4.7 MB) | Cada vez que se deja de escribir; detiene la ventana | 161 ms | 58 ms | Hecho |
+| 2 | Lo mismo con 10 y con 3,000 operaciones | | 4.8 y 2,994 ms | 1.4 y 918 ms | Hecho |
+| 3 | Escribir una letra en el importador de Ajustes, con 300 operaciones | Cada tecla | 134 ms | 56 ms | Hecho |
+| 4 | Abrir la app hasta el primer cuadro | Cada vez que se abre | 265 ms | 116 ms | Hecho |
+| 4 | De eso, cargar los catálogos | | 160 ms | 6.7 ms | Hecho |
+| 5 | Poner al día el tablero, con 300 y 3,000 operaciones | En cada guardado y al filtrar | 27 y 275 ms | 1.2 y 13 ms | Hecho |
+| 6 | Exportar el CSV con 300 y 3,000 operaciones | Rara vez | 29 y 321 ms | 1.1 y 9 ms | Hecho |
+| 7 | Tamaño del programa | Al descargar | 49.9 MB (17.2 comprimido) | 48.3 MB (17.5 comprimido) | Sin mejora |
+| 8 | Sitio web y documentación | Cada visita | Por medir | | En curso |
+
+El arranque se midió con el equipo libre y las dos versiones seguidas; la primera medida, de 417 ms, fue con carga.
+
+## Probado y descartado
+
+- **LTO:** el programa baja a 44.6 MB (16.7 comprimido), pero abre igual (114 contra 116 ms) y compilar una versión tarda
+  el triple.
+- **Dependencias con `opt-level = 3` al programar:** las pruebas ahorran 1 s y la primera compilación pasa de 6 a 10 minutos.
+- **Comprobar lo guardado solo comparando bytes:** era más rápido, pero dejaba de probar que el archivo se puede abrir.
+
+## Memoria intermedia
+
+`Almacen::visto` guarda los bytes cifrados del último archivo que escribió esta ventana. Caduca en cuanto el archivo del
+disco es distinto en un solo byte: entonces se descifra como antes. Vive en la memoria de la app y no se comparte.
 
 Ya es rápido y no se toca: buscar una fracción (0.05 a 2.4 ms), calcular (0.007 ms), abrir y pintar cualquier
 pantalla (2 a 6 ms), abrir una operación (0.6 ms), exportar el pedimento (1 ms).
