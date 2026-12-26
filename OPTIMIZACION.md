@@ -32,8 +32,8 @@ El arranque se midió con el equipo libre y las dos versiones seguidas; la prime
 
 ## Probado y descartado
 
-- **LTO:** el programa baja a 44.6 MB (16.7 comprimido), pero abre igual (114 contra 116 ms) y compilar una versión tarda
-  el triple.
+- **LTO:** el programa baja a 44.6 MB (16.7 comprimido), pero abre igual (114 contra 116 ms) y compilar desde cero pasa
+  de unos 4 a más de 6 minutos.
 - **Dependencias con `opt-level = 3` al programar:** las pruebas ahorran 1 s y la primera compilación pasa de 6 a 10 minutos.
 - **Comprobar lo guardado solo comparando bytes:** era más rápido, pero dejaba de probar que el archivo se puede abrir.
 
@@ -44,6 +44,12 @@ disco es distinto en un solo byte: entonces se descifra como antes. Vive en la m
 
 Ya es rápido y no se toca: buscar una fracción (0.05 a 2.4 ms), calcular (0.007 ms), abrir y pintar cualquier
 pantalla (2 a 6 ms), abrir una operación (0.6 ms), exportar el pedimento (1 ms).
+
+## Que nada cambió
+
+- Huella de los catálogos (42 MB de texto): idéntica byte a byte.
+- 122 capturas de la app, en claro, oscuro, angosto y con letra grande: 119 idénticas píxel a píxel. Las otras 3 son de la
+  bitácora y solo cambia la hora en que se guardó.
 
 ## Pendiente, con tu sí
 
