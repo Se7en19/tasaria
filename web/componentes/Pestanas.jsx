@@ -30,7 +30,7 @@ export default function Pestanas({ grupo = 'aplicacion' }) {
       </div>
       {texto && <p className="explica" aria-live="polite">{t(...texto)} <a href={`${t('/documentacion/', '/documentacion/en/')}${t(...ancla)}`}>{t('Cómo funciona', 'How it works')}</a></p>}
       <div className="lamina" key={img}>
-        {['claro', 'oscuro'].map((tema) => <img key={tema} className={`solo-${tema}`} src={`/capturas/${img}-${tema}.webp`} width="2560" height="1600" loading="lazy" decoding="async" alt={t(...alt)} />)}
+        {['claro', 'oscuro'].map((tema) => <img key={tema} className={`solo-${tema}`} src={`/capturas/${img}-${tema}.webp`} srcSet={`/capturas/${img}-${tema}-1280.webp 1280w, /capturas/${img}-${tema}.webp 2560w`} sizes="(max-width: 1280px) 100vw, 1194px" width="2560" height="1600" loading="lazy" decoding="async" alt={t(...alt)} />)}
       </div>
     </>
   );
