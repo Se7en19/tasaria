@@ -25,7 +25,7 @@ export default function Video({ refVideo, nombre, alt, entero, ahora, ...r }) {
     quieto.addEventListener('change', leer);
     const vista = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
     vista.observe(ref.current);
-    const pronto = new IntersectionObserver(([e]) => e.isIntersecting && setCerca(true), { rootMargin: '600px 0px' });
+    const pronto = new IntersectionObserver(([e]) => e.isIntersecting && setCerca(true), { rootMargin: '1200px 0px' });
     pronto.observe(ref.current);
     return () => { quieto.removeEventListener('change', leer); vista.disconnect(); pronto.disconnect(); };
   }, [ref]);
@@ -57,13 +57,14 @@ export default function Video({ refVideo, nombre, alt, entero, ahora, ...r }) {
   const soltar = () => setSostenido(false);
   return (
     <>
-      {/* Sin JavaScript no hay observador: el póster llega por esta hoja de estilo. */}
-      <noscript><style>{`video[data-poster="${nombre}"]{--oscuro:url(/video/${nombre}.webp);--claro:url(/video/${nombre}-claro.webp)}`}</style></noscript>
       <video ref={ref} src={fuente} data-poster={nombre} controls={!js} muted loop playsInline preload="none" aria-label={alt}
         style={cerca ? { '--oscuro': `url(/video/${nombre}.webp)`, '--claro': `url(/video/${nombre}-claro.webp)` } : undefined}
         onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setSostenido(true); } }}
         onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
-        onContextMenu={(e) => sostenido && e.preventDefault()} {...r} />
+        onContextMenu={(e) => sostenido && e.preventDefault()} {...r}>
+        {/* Sin JavaScript no hay observador: el póster llega por esta hoja de estilo. */}
+        <noscript><style>{`video[data-poster="${nombre}"]{--oscuro:url(/video/${nombre}.webp);--claro:url(/video/${nombre}-claro.webp)}`}</style></noscript>
+      </video>
       {js && (
         <button className="pausa" type="button" aria-label={`${quiere ? t('Pausar', 'Pause') : t('Reproducir', 'Play')}: ${alt}`} onClick={() => setQuiere(!quiere)}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={quiere ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} /></svg>
