@@ -25,7 +25,7 @@ function alternar() {
 export default function Cabecera() {
   const t = useT();
   const otro = { href: t('/en/', '/'), hrefLang: t('en', 'es-MX'), lang: t('en', 'es-MX') };
-  const Enlaces = () => [...enlaces, [t('/documentacion/', '/documentacion/en/'), 'Documentación', 'Docs']].map(([a, es, en]) => <a key={a} href={a}>{t(es, en)}</a>);
+  const ligas = [...enlaces, [t('/documentacion/', '/documentacion/en/'), 'Documentación', 'Docs']].map(([a, es, en]) => <a key={a} href={a}>{t(es, en)}</a>);
   useEffect(() => {
     elegir(document.documentElement.dataset.theme);
     const otra = (e) => { if (e.key === 'starlight-theme') elegir(e.newValue); };
@@ -35,7 +35,7 @@ export default function Cabecera() {
   return (
     <header className="cabecera">
       <a className="marca" translate="no" href="#contenido" aria-label={t('Tasaria, inicio', 'Tasaria, home')}><Marca />Tasaria</a>
-      <nav className="enlaces" aria-label={t('Principal', 'Main')}><Enlaces /></nav>
+      <nav className="enlaces" aria-label={t('Principal', 'Main')}>{ligas}</nav>
       <div className="accesos">
         <a className="cuadro idioma" {...otro} aria-label={t('English version', 'Versión en español')}>{t('EN', 'ES')}</a>
         <a className="cuadro github" aria-label={t('Código en GitHub', 'Code on GitHub')} href="https://github.com/Se7en19/tasaria"><GitHub /></a>
@@ -44,7 +44,7 @@ export default function Cabecera() {
         <button className="cuadro abrir" type="button" popoverTarget="menu" aria-label={t('Menú', 'Menu')}><Icono de="menu" /></button>
       </div>
       <nav id="menu" popover="auto" aria-label={t('Menú', 'Menu')} onClick={(e) => e.target.closest('a') && e.currentTarget.hidePopover()}>
-        <Enlaces /><a {...otro}>{t('English', 'Español')}</a><a href="https://github.com/Se7en19/tasaria">{t('Código en GitHub', 'Code on GitHub')}</a>
+        {ligas}<a {...otro}>{t('English', 'Español')}</a><a href="https://github.com/Se7en19/tasaria">{t('Código en GitHub', 'Code on GitHub')}</a>
       </nav>
     </header>
   );
