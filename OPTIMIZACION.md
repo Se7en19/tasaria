@@ -100,5 +100,5 @@ los cambios no encontraron diferencias.
 ### Visto y no hecho
 
 - `mostrar_cambios` copia la operación entera solo para contar versiones: microsegundos.
-- `landing/index.html`, `estilo.css`, `pagina.js` y `cuenta.js` (770 líneas) ya no se publican. Se pueden borrar.
+- La página anterior (`landing/index.html`, `estilo.css`, `pagina.js` y `cuenta.js`, 770 líneas) se borró el 27/12/2026.
 - Los archivos de `ui/*.slint` no se partieron.
