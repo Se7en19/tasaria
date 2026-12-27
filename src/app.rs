@@ -430,6 +430,14 @@ impl App {
             let (a, b) = if a.id < b.id { (a, b) } else { (b, a) };
             return self.ver_diferencias(v, "Rectificación", (a, &a.captura.nombre), (b, &b.captura.nombre));
         }
+        let t = v.global::<Tablero>();
+        t.set_comparadas(modelo(ops.iter().map(|o| self.fila_op(o))));
+        t.set_comparacion(modelo(self.filas_comparadas(&ops)));
+        t.set_comparando(true);
+    }
+
+    /// Los datos capturados y los importes de cada operación, con la diferencia contra la primera.
+    fn filas_comparadas(&self, ops: &[Operacion]) -> Vec<FilaComparada> {
         let junto = |a: &str, b: &str| if a.is_empty() { String::new() } else { format!("{a} {b}").trim_end().to_string() };
         let fila_texto = |concepto: &str, dato: &dyn Fn(&Captura) -> String| FilaComparada {
             concepto: concepto.into(),
@@ -457,11 +465,7 @@ impl App {
                 valores: modelo(ops.iter().enumerate().map(|(i, o)| {
                     let n = dato(o);
                     let diferencia = match (n, primera) {
-                        (Some(n), Some(p)) if i > 0 => match n.saturating_sub(p) {
-                            d if d.is_zero() => "Igual".into(),
-                            d if d.is_sign_negative() => format!("−{}", pesos(d.abs())),
-                            d => format!("+{}", pesos(d)),
-                        },
+                        (Some(_), Some(_)) if i > 0 => Some(diferencia(primera, n)).filter(|d| !d.is_empty()).unwrap_or("Igual".into()),
                         _ => String::new(),
                     };
                     ValorComparado {
@@ -483,10 +487,7 @@ impl App {
             filas.push(importes(&|o| o.renglones[i], concepto, i == 2));
         }
         filas.push(importes(&|o| o.total, "Total", true));
-        let t = v.global::<Tablero>();
-        t.set_comparadas(modelo(ops.iter().map(|o| self.fila_op(o))));
-        t.set_comparacion(modelo(filas));
-        t.set_comparando(true);
+        filas
     }
 
     fn ver_diferencias(&self, v: &Ventana, titulo: &str, (antes, nombre_antes): (&Operacion, &str), (despues, nombre_despues): (&Operacion, &str)) {
