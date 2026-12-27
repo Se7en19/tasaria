@@ -68,3 +68,37 @@ pantalla (2 a 6 ms), abrir una operación (0.6 ms), exportar el pedimento (1 ms)
 
 - Guardar con 3,000 operaciones todavía detiene la ventana 0.8 s.
 - La captura del pedimento de 2x pesa 142 KB en un teléfono. La ganancia sería pequeña.
+
+## Segunda ronda (27/12/2026): limpieza del código
+
+Se buscó otra mejora de 10 veces y no se encontró. Lo más lento sigue siendo guardar: 3 ms con 10 operaciones,
+55 ms con 300 y 0.9 s con 3,000. El archivo de la persona que usa la app pesa 2.7 KB.
+
+Reparto de un guardado con 300 operaciones (2.3 MB de datos): leer lo escrito para comprobarlo, 17–25 ms;
+el resto (copiar, convertir a JSON, cifrar, liberar) entre 2 y 8 ms cada paso. No se quita la comprobación:
+es la que garantiza que el archivo se puede abrir.
+
+| Qué | Antes | Después |
+|---|---|---|
+| `pedimento::armar` | 385 líneas | 6, y funciones de 48 o menos |
+| `m3::armar` | 176 | 13, y funciones de 34 o menos |
+| `app::conectar` | 245 | 58 |
+| `calculo::liquidar` | 105 | 61 |
+| `Pagina` (web) | 235 | 28, un componente por sección |
+
+Los tiempos no cambian: 110 medidas, mediana de tres pasadas, sin agentes trabajando. La huella de los catálogos es
+idéntica y de 122 capturas solo cambian 3, en la hora de guardado de la bitácora. Tres revisores que no escribieron
+los cambios no encontraron diferencias.
+
+### Fallos que ya estaban (sin arreglar)
+
+- El pedimento no valida los campos de lista: un valor fuera de la lista sale como dato completo. Solo se vio al leer.
+- M3: un contenedor de más de 12 caracteres se anota como pendiente, pero el registro 504 se escribe con el número vacío.
+- El RFC y la CURP aceptan fechas imposibles, como el 31 de febrero.
+- `liquidar` se detiene con cifras cercanas al máximo de `Decimal`; la pantalla limita lo capturado a 1,000,000,000.
+
+### Visto y no hecho
+
+- `mostrar_cambios` copia la operación entera solo para contar versiones: microsegundos.
+- `landing/index.html`, `estilo.css`, `pagina.js` y `cuenta.js` (770 líneas) ya no se publican. Se pueden borrar.
+- Los archivos de `ui/*.slint` no se partieron.
