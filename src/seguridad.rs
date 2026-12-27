@@ -106,10 +106,8 @@ impl App {
         }
     }
 
-    fn intentar(&self, v: &Ventana) -> Result<(), String> {
-        let s = v.global::<Seguro>();
-        let modo = s.get_modo();
-        let (secreto, nueva) = (s.get_secreto(), s.get_nueva());
+    /// Lo escrito en la pantalla, antes de tocar el archivo.
+    fn revisar(&self, s: &Seguro, modo: i32, pide_nueva: bool) -> Result<(), String> {
         if modo == modo::CREAR || modo == modo::CODIGO {
             let codigo = boveda::limpiar_codigo(&self.codigo.borrow());
             let fin = boveda::limpiar_codigo(&s.get_fin());
@@ -117,8 +115,8 @@ impl App {
                 return Err("No coincide con los últimos 4 caracteres del código.".into());
             }
         }
-        let pide_nueva = modo == modo::CONTRASENA || (modo == modo::CREAR && s.get_sin_llavero());
         if pide_nueva {
+            let nueva = s.get_nueva();
             if nueva.chars().count() < boveda::MINIMO_CONTRASENA {
                 return Err(format!("Usa al menos {} caracteres.", boveda::MINIMO_CONTRASENA));
             }
@@ -126,6 +124,15 @@ impl App {
                 return Err("Las contraseñas no son iguales.".into());
             }
         }
+        Ok(())
+    }
+
+    fn intentar(&self, v: &Ventana) -> Result<(), String> {
+        let s = v.global::<Seguro>();
+        let modo = s.get_modo();
+        let (secreto, nueva) = (s.get_secreto(), s.get_nueva());
+        let pide_nueva = modo == modo::CONTRASENA || (modo == modo::CREAR && s.get_sin_llavero());
+        self.revisar(&s, modo, pide_nueva)?;
         let aviso = match modo {
             modo::CREAR => {
                 let codigo = self.codigo.borrow().clone();
