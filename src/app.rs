@@ -165,6 +165,47 @@ fn orden_fecha(texto: &str) -> u32 {
     a * 10_000 + m * 100 + d
 }
 
+/// Suma de cada contribución. Solo operaciones con total: sin él, los renglones no están completos.
+/// Un renglón sin dato en alguna es una suma parcial, nunca un cero.
+fn desglose(ops: &[Operacion]) -> ModelRc<Barra> {
+    let con_total: Vec<&Operacion> = ops.iter().filter(|o| o.total.is_some()).collect();
+    if con_total.is_empty() {
+        return modelo([]);
+    }
+    let barra = |i: usize| {
+        let con_dato: Vec<Decimal> = con_total.iter().filter_map(|o| o.renglones[i]).collect();
+        let n = sumar(con_dato.iter().copied());
+        let valor = match con_dato.len() {
+            // "$0.00 parcial" se leería como cero.
+            c if c < con_total.len() && n.is_zero() => "Falta".into(),
+            c if c < con_total.len() => format!("{} parcial", pesos(n)),
+            _ => pesos(n),
+        };
+        (exportar::CONCEPTOS[i].to_string(), n, valor)
+    };
+    barras((3..9).map(barra).collect())
+}
+
+/// El filtro de países y los cuatro orígenes más repetidos.
+fn mostrar_origenes(t: &Tablero, ops: &[Operacion]) {
+    let mut origenes: BTreeMap<&str, u32> = BTreeMap::new();
+    for o in ops.iter().filter(|o| !o.captura.pais.is_empty()) {
+        *origenes.entry(&o.captura.pais).or_default() += 1;
+    }
+    let paises: Vec<SharedString> =
+        std::iter::once("Todos los países").chain(origenes.keys().copied()).map(Into::into).collect();
+    if t.get_paises_filtro().iter().ne(paises.iter().cloned()) {
+        t.set_filtro_pais(0);
+        t.set_paises_filtro(modelo(paises));
+    }
+    let mut origenes: Vec<_> = origenes.into_iter().collect();
+    origenes.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+    origenes.truncate(4);
+    t.set_origenes(barras(
+        origenes.into_iter().map(|(p, n)| (p.to_string(), n.into(), n.to_string())).collect(),
+    ));
+}
+
 impl App {
     pub fn avisar(&self, v: &Ventana, texto: &str, error: bool) {
         let a = v.global::<Aviso>();
@@ -691,45 +732,8 @@ impl App {
         recientes.sort_by_key(|o| std::cmp::Reverse((o.guardada, o.id)));
         t.set_recientes(modelo(recientes.iter().take(5).map(|o| self.fila_op(o))));
 
-        // Solo operaciones con total: sin él, los renglones no están completos.
-        // Un renglón sin dato en alguna es una suma parcial, nunca un cero.
-        let con_total: Vec<&Operacion> = ops.iter().filter(|o| o.total.is_some()).collect();
-        t.set_desglose(if con_total.is_empty() {
-            modelo([])
-        } else {
-            barras(
-                (3..9)
-                    .map(|i| {
-                        let con_dato: Vec<Decimal> = con_total.iter().filter_map(|o| o.renglones[i]).collect();
-                        let n = sumar(con_dato.iter().copied());
-                        let valor = match con_dato.len() {
-                            // "$0.00 parcial" se leería como cero.
-                            c if c < con_total.len() && n.is_zero() => "Falta".into(),
-                            c if c < con_total.len() => format!("{} parcial", pesos(n)),
-                            _ => pesos(n),
-                        };
-                        (exportar::CONCEPTOS[i].to_string(), n, valor)
-                    })
-                    .collect(),
-            )
-        });
-
-        let mut origenes: BTreeMap<&str, u32> = BTreeMap::new();
-        for o in ops.iter().filter(|o| !o.captura.pais.is_empty()) {
-            *origenes.entry(&o.captura.pais).or_default() += 1;
-        }
-        let paises: Vec<SharedString> =
-            std::iter::once("Todos los países").chain(origenes.keys().copied()).map(Into::into).collect();
-        if t.get_paises_filtro().iter().ne(paises.iter().cloned()) {
-            t.set_filtro_pais(0);
-            t.set_paises_filtro(modelo(paises));
-        }
-        let mut origenes: Vec<_> = origenes.into_iter().collect();
-        origenes.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
-        origenes.truncate(4);
-        t.set_origenes(barras(
-            origenes.into_iter().map(|(p, n)| (p.to_string(), n.into(), n.to_string())).collect(),
-        ));
+        t.set_desglose(desglose(ops));
+        mostrar_origenes(&t, ops);
 
         t.set_favoritas(modelo(almacen.datos.favoritas.iter().filter_map(|(f, n)| {
             let mut fila = self.catalogo.registros[self.catalogo.posicion(f, n)?].fila.clone();
