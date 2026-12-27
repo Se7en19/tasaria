@@ -483,6 +483,56 @@ fn ieps(e: &Entrada, base: &[&Renglon]) -> Renglon {
     )
 }
 
+fn prohibida(e: &Entrada) -> bool {
+    matches!(e.mercancia, Some(Mercancia { igi: Igi::Prohibida, .. }))
+}
+
+/// El importe que escribió la persona gana al calculado. No revive una importación prohibida.
+fn o_captura(e: &Entrada, i: usize, r: Renglon) -> Renglon {
+    match e.capturas[i].filter(|_| !(i == 0 && prohibida(e))) {
+        Some(c) => Renglon {
+            estado: Estado::Completo,
+            importe: Some(c),
+            detalle: format!("Importe que escribiste. {}", r.detalle),
+            capturado: true,
+        },
+        None => r,
+    }
+}
+
+/// `base`: valor en aduana, IGI, cuota compensatoria, IEPS y DTA.
+fn iva(base: &[&Renglon]) -> Renglon {
+    let suma: Decimal = base.iter().filter_map(|r| r.importe).sum();
+    let completo = base.iter().all(|r| r.estado == Estado::Completo);
+    renglon(
+        if completo { Estado::Completo } else { Estado::Parcial },
+        Some(suma * Decimal::new(16, 2)),
+        "16 % × (3 a 7). Art. 27 LIVA, por validar. Sin estímulo fronterizo.",
+    )
+}
+
+/// `contribuciones`: IGI, cuota, IEPS, DTA, IVA y PRV.
+fn total(e: &Entrada, contribuciones: &[&Renglon], estado_aduana: Estado, faltan: &[String]) -> Total {
+    if prohibida(e) {
+        Total { titulo: "Sin total", importe: None, nota: "La importación está prohibida".into() }
+    } else if e.mercancia.is_none() || estado_aduana == Estado::Vacio {
+        let nota = match (e.mercancia.is_none(), estado_aduana == Estado::Vacio) {
+            (true, true) => "Faltan la mercancía y el valor",
+            (true, false) => "Falta la mercancía",
+            _ => "Falta el valor",
+        };
+        Total { titulo: "Sin total", importe: None, nota: nota.into() }
+    } else {
+        let suma: Decimal = contribuciones.iter().filter_map(|r| r.importe).sum();
+        let completo = faltan.is_empty() && estado_aduana == Estado::Completo;
+        Total {
+            titulo: if completo { "Total" } else { "Total parcial" },
+            importe: Some(suma.round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)),
+            nota: if completo { String::new() } else { format!("Falta: {}", faltan.join(", ")) },
+        }
+    }
+}
+
 pub fn liquidar(e: &Entrada) -> Liquidacion {
     let mut faltan = Vec::new();
     let comercial = valor_comercial(e);
@@ -502,18 +552,6 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
     let en_aduana = renglon(estado_aduana, aduana, "(1) + (2)");
 
     // Renglones 4 a 7: se calculan o se capturan.
-    let o_captura = |i: usize, r: Renglon| -> Renglon {
-        let prohibida = i == 0 && matches!(e.mercancia, Some(Mercancia { igi: Igi::Prohibida, .. }));
-        match e.capturas[i].filter(|_| !prohibida) {
-            Some(c) => Renglon {
-                estado: Estado::Completo,
-                importe: Some(c),
-                detalle: format!("Importe que escribiste. {}", r.detalle),
-                capturado: true,
-            },
-            None => r,
-        }
-    };
     let calculado = |i: usize| -> Renglon {
         let Some(v) = aduana else {
             return vacio("");
@@ -527,26 +565,19 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
         if estado_aduana == Estado::Parcial && r.estado == Estado::Completo {
             r.estado = Estado::Parcial;
         }
-        o_captura(i, r)
+        o_captura(e, i, r)
     };
     let [igi, cuota, dta] = [0, 1, 3].map(calculado);
     let ieps = if aduana.is_none() || e.mercancia.is_none() {
         vacio("")
     } else {
-        o_captura(2, ieps(e, &[&en_aduana, &igi, &cuota, &dta]))
+        o_captura(e, 2, ieps(e, &[&en_aduana, &igi, &cuota, &dta]))
     };
 
-    let base = [&en_aduana, &igi, &cuota, &ieps, &dta];
     let iva = if aduana.is_none() || e.mercancia.is_none() {
         vacio("16 % × (3 a 7)")
     } else {
-        let suma: Decimal = base.iter().filter_map(|r| r.importe).sum();
-        let completo = base.iter().all(|r| r.estado == Estado::Completo);
-        renglon(
-            if completo { Estado::Completo } else { Estado::Parcial },
-            Some(suma * Decimal::new(16, 2)),
-            "16 % × (3 a 7). Art. 27 LIVA, por validar. Sin estímulo fronterizo.",
-        )
+        iva(&[&en_aduana, &igi, &cuota, &ieps, &dta])
     };
     let prv = match aduana {
         Some(_) => renglon(
@@ -563,25 +594,7 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
         }
     }
 
-    let prohibida = matches!(e.mercancia, Some(Mercancia { igi: Igi::Prohibida, .. }));
-    let total = if prohibida {
-        Total { titulo: "Sin total", importe: None, nota: "La importación está prohibida".into() }
-    } else if e.mercancia.is_none() || aduana.is_none() {
-        let nota = match (e.mercancia.is_none(), aduana.is_none()) {
-            (true, true) => "Faltan la mercancía y el valor",
-            (true, false) => "Falta la mercancía",
-            _ => "Falta el valor",
-        };
-        Total { titulo: "Sin total", importe: None, nota: nota.into() }
-    } else {
-        let suma: Decimal = [&igi, &cuota, &ieps, &dta, &iva, &prv].iter().filter_map(|r| r.importe).sum();
-        let completo = faltan.is_empty() && estado_aduana == Estado::Completo;
-        Total {
-            titulo: if completo { "Total" } else { "Total parcial" },
-            importe: Some(suma.round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)),
-            nota: if completo { String::new() } else { format!("Falta: {}", faltan.join(", ")) },
-        }
-    };
+    let total = total(e, &[&igi, &cuota, &ieps, &dta, &iva, &prv], estado_aduana, &faltan);
 
     Liquidacion {
         renglones: [comercial, gastos, en_aduana, igi, cuota, ieps, dta, iva, prv],
