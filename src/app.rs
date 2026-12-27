@@ -1013,50 +1013,21 @@ impl App {
     }
 }
 
-pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Option<String>), carpeta: PathBuf) -> Rc<App> {
-    let app = Rc::new(App {
-        cuotas: catalogo.lista_cuotas(),
-        catalogo,
-        almacen: RefCell::new(almacen),
-        descargas: carpeta,
-        seleccion: RefCell::default(),
-        filas: Rc::default(),
-        liquidacion: RefCell::default(),
-        base: RefCell::default(),
-        editando: Cell::new(None),
-        conservar: Cell::default(),
-        vista: RefCell::default(),
-        guardado: RefCell::default(),
-        consultado: Cell::default(),
-        pedimento: RefCell::default(),
-        pendiente: Cell::new(None),
-        respaldo: RefCell::default(),
-        respaldo_cerrado: RefCell::default(),
-        codigo: RefCell::default(),
-        guardando: Cell::default(),
-        simulacion: RefCell::default(),
-        factura: RefCell::default(),
-        diferencias: RefCell::default(),
-        bitacora: Cell::default(),
-        marcadas: RefCell::default(),
-        tarifa: Rc::default(),
-    });
-    let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
-    op.set_filas(app.filas.clone().into());
-    t.set_tarifa(app.tarifa.clone().into());
+/// Registra una respuesta de la ventana. No la mantiene viva: si ya se cerró, no hace nada.
+macro_rules! al {
+    ($de:ident, $registrar:ident, |$app:ident, $v:ident $(, $arg:ident)*| $cuerpo:expr) => {{
+        let ($app, debil) = ($app.clone(), $v.as_weak());
+        $v.global::<$de>().$registrar(move |$($arg),*| {
+            if let Some($v) = debil.upgrade() {
+                $cuerpo
+            }
+        });
+    }};
+}
 
-    macro_rules! al {
-        ($de:ident, $registrar:ident, |$app:ident, $v:ident $(, $arg:ident)*| $cuerpo:expr) => {{
-            let ($app, debil) = (app.clone(), v.as_weak());
-            v.global::<$de>().$registrar(move |$($arg),*| {
-                if let Some($v) = debil.upgrade() {
-                    $cuerpo
-                }
-            });
-        }};
-    }
+/// La pantalla del cálculo, el pedimento, la factura y la simulación.
+fn conectar_operacion(v: &Ventana, app: &Rc<App>) {
     al!(Nav, on_ir, |app, v, pagina| app.ir(&v, pagina));
-
     al!(Op, on_buscar, |app, v, consulta| app.buscar(&v, &consulta));
     al!(Op, on_usar, |app, v, fila| app.usar(&v, fila));
     al!(Op, on_buscar_pais, |app, v, texto| app.buscar_pais(&v, &texto));
@@ -1089,14 +1060,17 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
             }
         });
     });
-    al!(Tablero, on_historial, |app, v, id| app.historial(&v, id));
-    al!(Tablero, on_dif_mover, |app, v, pasos| app.mover_cambio(&v, pasos));
-    al!(Tablero, on_dif_filtrar, |app, v| app.filtrar_diferencias(&v));
     al!(Op, on_marcar_favorita, |app, v| {
         let fila = app.seleccion.borrow().fraccion.map(|i| app.catalogo.registros[i].fila.clone()).unwrap_or_default();
         app.marcar(&v, &fila.fraccion, &fila.nico)
     });
+}
 
+/// Las operaciones guardadas: filtrar, abrir, borrar, comparar y bitácora.
+fn conectar_operaciones(v: &Ventana, app: &Rc<App>) {
+    al!(Tablero, on_historial, |app, v, id| app.historial(&v, id));
+    al!(Tablero, on_dif_mover, |app, v, pasos| app.mover_cambio(&v, pasos));
+    al!(Tablero, on_dif_filtrar, |app, v| app.filtrar_diferencias(&v));
     al!(Tablero, on_filtrar, |app, v| app.filtrar(&v));
     al!(Tablero, on_abrir, |app, v, id| {
         // La que ya está en pantalla solo se muestra.
@@ -1110,6 +1084,12 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         }
     });
     al!(Tablero, on_exportar_csv, |app, v| app.exportar_csv(&v));
+    al!(Tablero, on_marcar_comparar, |app, v, id| app.marcar_comparar(&v, id));
+    al!(Tablero, on_comparar, |app, v| app.comparar(&v));
+}
+
+/// Tarifa, favoritas, cuotas, aduanas e Incoterms.
+fn conectar_consultas(v: &Ventana, app: &Rc<App>) {
     al!(Tablero, on_buscar_tarifa, |app, v, texto| app.buscar_tarifa(&v, &texto));
     al!(Tablero, on_ver_fraccion, |app, v, i| app.ver_fraccion(&v, i));
     al!(Tablero, on_usar_fraccion, |app, v, f, n| app.usar_fraccion(&v, &f, &n));
@@ -1125,15 +1105,41 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Tablero, on_usar_aduana, |app, v, clave, entrada| {
         app.usar_aduana(&v, &clave, if entrada { "aduana_entrada" } else { "aduana_despacho" })
     });
+}
+
+/// Ajustes: apariencia, valores iniciales, importador y aviso de versiones.
+fn conectar_ajustes(v: &Ventana, app: &Rc<App>) {
     al!(Tablero, on_elegir_tema, |app, v, modo| app.elegir_tema(&v, modo));
     al!(Tablero, on_elegir_quieto, |app, v, quieto| app.elegir_quieto(&v, quieto));
-
     al!(Tablero, on_elegir_paleta, |app, v, i| app.elegir_paleta(&v, i));
     al!(Tablero, on_elegir_letra, |app, v, i| app.elegir_letra(&v, i));
     al!(Tablero, on_elegir_iniciales, |app, v| app.elegir_iniciales(&v));
     al!(Tablero, on_editar_importador, |app, v, i, texto, indice| app.editar_importador(&v, i, &texto, indice));
-    al!(Tablero, on_marcar_comparar, |app, v, id| app.marcar_comparar(&v, id));
-    al!(Tablero, on_comparar, |app, v| app.comparar(&v));
+    // Sin `al!`: no usa la app.
+    let debil = v.as_weak();
+    v.global::<Tablero>().on_buscar_version(move || {
+        if let Some(v) = debil.upgrade() {
+            buscar_version(&v);
+        }
+    });
+    al!(Tablero, on_elegir_avisar_versiones, |app, v, activo| {
+        let r = app.almacen.borrow_mut().cambiar(|d| d.avisar_versiones = activo);
+        let t = v.global::<Tablero>();
+        if let Err(e) = r {
+            t.set_avisar_versiones(!activo);
+            return app.avisar(&v, &e, true);
+        }
+        if activo {
+            buscar_version(&v);
+        } else {
+            t.set_version_nueva(Default::default());
+            t.set_consulta_version(Default::default());
+        }
+    });
+}
+
+/// Respaldo, carpetas y borrado de las operaciones.
+fn conectar_archivos(v: &Ventana, app: &Rc<App>) {
     al!(Tablero, on_respaldar, |app, v| app.respaldar(&v));
     al!(Tablero, on_restaurar, |app, v| {
         let (app, debil) = (app.clone(), v.as_weak());
@@ -1169,7 +1175,10 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
         let texto = "No se puede deshacer. Los respaldos y los archivos exportados no se borran.";
         app.preguntar(&v, &titulo, texto, "Borrar todo", Accion::BorrarTodo);
     });
+}
 
+/// Código de recuperación y contraseña.
+fn conectar_seguridad(v: &Ventana, app: &Rc<App>) {
     al!(Seguro, on_aceptar, |app, v| app.aceptar_seguridad(&v));
     al!(Seguro, on_cancelar, |app, v| app.cancelar_seguridad(&v));
     al!(Seguro, on_guardar_hoja, |app, v| {
@@ -1196,7 +1205,10 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
     al!(Seguro, on_codigo_nuevo, |app, v| app.pedir_seguridad(&v, modo::CODIGO));
     al!(Seguro, on_cambiar_contrasena, |app, v| app.pedir_seguridad(&v, modo::CONTRASENA));
     al!(Seguro, on_quitar_contrasena, |app, v| app.pedir_seguridad(&v, modo::QUITAR));
+}
 
+/// El aviso, el diálogo y el tour.
+fn conectar_avisos(v: &Ventana, app: &Rc<App>) {
     al!(Aviso, on_abrir, |app, v| {
         let Some(ruta) = app.guardado.borrow().clone() else { return };
         // De un archivo se abre su carpeta, no el archivo.
@@ -1213,21 +1225,6 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
             Ok(()) => {}
         }
     });
-    al!(Tablero, on_buscar_version, |_app, v| buscar_version(&v));
-    al!(Tablero, on_elegir_avisar_versiones, |app, v, activo| {
-        let r = app.almacen.borrow_mut().cambiar(|d| d.avisar_versiones = activo);
-        let t = v.global::<Tablero>();
-        if let Err(e) = r {
-            t.set_avisar_versiones(!activo);
-            return app.avisar(&v, &e, true);
-        }
-        if activo {
-            buscar_version(&v);
-        } else {
-            t.set_version_nueva(Default::default());
-            t.set_consulta_version(Default::default());
-        }
-    });
     al!(Aviso, on_cancelar, |app, v| {
         app.pendiente.set(None);
         app.respaldo.take();
@@ -1239,6 +1236,47 @@ pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Opt
             app.hacer(&v, accion);
         }
     });
+}
+
+pub fn conectar(v: &Ventana, catalogo: Catalogo, (almacen, error): (Almacen, Option<String>), carpeta: PathBuf) -> Rc<App> {
+    let app = Rc::new(App {
+        cuotas: catalogo.lista_cuotas(),
+        catalogo,
+        almacen: RefCell::new(almacen),
+        descargas: carpeta,
+        seleccion: RefCell::default(),
+        filas: Rc::default(),
+        liquidacion: RefCell::default(),
+        base: RefCell::default(),
+        editando: Cell::new(None),
+        conservar: Cell::default(),
+        vista: RefCell::default(),
+        guardado: RefCell::default(),
+        consultado: Cell::default(),
+        pedimento: RefCell::default(),
+        pendiente: Cell::new(None),
+        respaldo: RefCell::default(),
+        respaldo_cerrado: RefCell::default(),
+        codigo: RefCell::default(),
+        guardando: Cell::default(),
+        simulacion: RefCell::default(),
+        factura: RefCell::default(),
+        diferencias: RefCell::default(),
+        bitacora: Cell::default(),
+        marcadas: RefCell::default(),
+        tarifa: Rc::default(),
+    });
+    let (op, t) = (v.global::<Op>(), v.global::<Tablero>());
+    op.set_filas(app.filas.clone().into());
+    t.set_tarifa(app.tarifa.clone().into());
+
+    conectar_operacion(v, &app);
+    conectar_operaciones(v, &app);
+    conectar_consultas(v, &app);
+    conectar_ajustes(v, &app);
+    conectar_archivos(v, &app);
+    conectar_seguridad(v, &app);
+    conectar_avisos(v, &app);
 
     let (cierre, debil) = (app.clone(), v.as_weak());
     v.window().on_close_requested(move || {
