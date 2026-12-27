@@ -511,6 +511,17 @@ fn iva(base: &[&Renglon]) -> Renglon {
     )
 }
 
+fn prv(aduana: Option<Decimal>) -> Renglon {
+    match aduana {
+        Some(_) => renglon(
+            Estado::Completo,
+            Some(Decimal::from(PRV_CNT)),
+            "Prevalidación $310, contraprestación $290 e IVA $96. Sin fuente citada, por validar.",
+        ),
+        None => vacio("Cuota fija, por validar"),
+    }
+}
+
 /// `contribuciones`: IGI, cuota, IEPS, DTA, IVA y PRV.
 fn total(e: &Entrada, contribuciones: &[&Renglon], estado_aduana: Estado, faltan: &[String]) -> Total {
     if prohibida(e) {
@@ -579,14 +590,7 @@ pub fn liquidar(e: &Entrada) -> Liquidacion {
     } else {
         iva(&[&en_aduana, &igi, &cuota, &ieps, &dta])
     };
-    let prv = match aduana {
-        Some(_) => renglon(
-            Estado::Completo,
-            Some(Decimal::from(PRV_CNT)),
-            "Prevalidación $310, contraprestación $290 e IVA $96. Sin fuente citada, por validar.",
-        ),
-        None => vacio("Cuota fija, por validar"),
-    };
+    let prv = prv(aduana);
 
     for (r, nombre) in [(&igi, "IGI"), (&cuota, "cuota compensatoria"), (&ieps, "IEPS"), (&dta, "DTA")] {
         if r.estado == Estado::Falta {
