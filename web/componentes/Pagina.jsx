@@ -333,4 +333,4 @@ function Pie({ t, D }) {
   );
 }
 
-const Capa = ({ y, clase = '', children }) => <g className={`capa ${clase}`} style={{ '--y': `${y}px` }}><path className="grueso" d="M250 20 480 135 480 149 250 264 20 149 20 135Z" /><path className="cara" d="M250 20 480 135 250 250 20 135Z" />{children}</g>;
+const Capa = ({ y, clase, children }) => <g className={`capa ${clase}`} style={{ '--y': `${y}px` }}><path className="grueso" d="M250 20 480 135 480 149 250 264 20 149 20 135Z" /><path className="cara" d="M250 20 480 135 250 250 20 135Z" />{children}</g>;

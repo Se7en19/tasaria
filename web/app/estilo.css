@@ -115,7 +115,7 @@ p .ref { font-size: 0.7em; }
 .fuentes ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: 100%; }
 .fuentes li { display: grid; align-content: start; gap: 4px; }
 .fuentes strong { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; }
-.fuentes li span, .fuentes .chica { color: var(--texto-3); font-size: 0.875rem; }
+.fuentes li span { color: var(--texto-3); font-size: 0.875rem; }
 
 /* Demostración: la app dentro de un equipo, con su muelle */
 .demo { display: grid; justify-items: center; }
@@ -293,7 +293,6 @@ footer { border-top: 1px solid var(--linea); }
 .pie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; padding-block: 64px 40px; font-size: 0.9375rem; }
 .aviso { display: grid; align-content: start; justify-items: start; gap: 16px; }
 .aviso p { max-width: 52ch; }
-.aviso .marca { color: var(--texto); }
 .pie nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-content: start; }
 .pie nav > div { display: grid; justify-items: start; align-content: start; }
 .pie h2 { padding-bottom: 8px; font-size: 0.9375rem; letter-spacing: 0; }
