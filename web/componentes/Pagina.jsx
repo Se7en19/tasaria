@@ -14,6 +14,8 @@ const REPO = 'https://github.com/Se7en19/tasaria';
 // Aclaraciones: el número pequeño del texto lleva a la nota que está al pie de su sección.
 const R = ({ n }) => <sup className="ref"><a href={`#nota-${n}`} aria-label={`Nota ${n}`}>{n}</a></sup>;
 const Apunte = ({ n, children }) => <p className="apunte" id={`nota-${n}`}><sup>{n}</sup> {children}</p>;
+// Pie de tarjeta: icono, título, frase y vínculo a la documentación.
+const Dice = ({ icono, titulo, texto, href, enlace }) => <div className="dice"><Icono de={icono} /><h3>{titulo}</h3><p>{texto}</p><a href={href}>{enlace}</a></div>;
 const Lista = ({ filas }) => <dl className="muestra">{filas.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
 
 export default function Pagina({ en }) {
@@ -110,11 +112,11 @@ function Diario({ t, D }) {
       <div className="pareja">
         <article className="tarjeta">
           <ol className="vista linea">{avisos.map(([tipo, a, b]) => <li key={a}><span className="sello">{tipo}</span><strong>{a}</strong><span>{b}</span></li>)}</ol>
-          <div className="dice"><Icono de="alerta" /><h3>{t('Datos faltantes, siempre visibles', 'Missing data is always visible')}</h3><p>{t('La aplicación no sustituye un dato ausente por cero. El total permanece parcial hasta que lo completas.', 'The app never replaces a missing value with zero. The total stays partial until you complete it.')}</p><a href={`${D}resolver-faltantes/`}>{t('Resolver datos faltantes', 'Resolve missing data')}</a></div>
+          <Dice icono="alerta" titulo={t('Datos faltantes, siempre visibles', 'Missing data is always visible')} texto={t('La aplicación no sustituye un dato ausente por cero. El total permanece parcial hasta que lo completas.', 'The app never replaces a missing value with zero. The total stays partial until you complete it.')} href={`${D}resolver-faltantes/`} enlace={t('Resolver datos faltantes', 'Resolve missing data')} />
         </article>
         <article className="tarjeta">
           <ol className="vista rastro">{rastro.map(([n, a, b]) => <li key={n}><span>({n})</span><span>{a}</span><strong>{b}</strong></li>)}</ol>
-          <div className="dice"><Icono de="operaciones" /><h3>{t('Trazabilidad por renglón', 'Line by line traceability')}</h3><p>{t('Cada importe conserva su operación, su tasa y la fuente con fecha.', 'Every amount keeps its formula, its rate and a dated source.')}</p><a href={`${D}calculo/`}>{t('Ver el método de cálculo', 'See how it is calculated')}</a></div>
+          <Dice icono="operaciones" titulo={t('Trazabilidad por renglón', 'Line by line traceability')} texto={t('Cada importe conserva su operación, su tasa y la fuente con fecha.', 'Every amount keeps its formula, its rate and a dated source.')} href={`${D}calculo/`} enlace={t('Ver el método de cálculo', 'See how it is calculated')} />
         </article>
       </div>
     </section>
@@ -147,11 +149,11 @@ function Trabajo({ t, D }) {
       <div className="pareja">
         <article className="tarjeta">
           <div className="foto"><Video nombre="operaciones" width={1380} height={908} alt={t('Lista de operaciones guardadas en Tasaria', 'List of saved operations in Tasaria')} /></div>
-          <div className="dice"><Icono de="comparar" /><h3>{t('Operaciones guardadas', 'Saved operations')}</h3><p>{t('Compara hasta tres operaciones y consulta la diferencia en cada importe.', 'Compare up to three operations and see the difference in every amount.')}</p><a href={`${D}operaciones/#${t('comparar', 'compare')}`}>{t('Cómo comparar', 'How to compare')}</a></div>
+          <Dice icono="comparar" titulo={t('Operaciones guardadas', 'Saved operations')} texto={t('Compara hasta tres operaciones y consulta la diferencia en cada importe.', 'Compare up to three operations and see the difference in every amount.')} href={`${D}operaciones/#${t('comparar', 'compare')}`} enlace={t('Cómo comparar', 'How to compare')} />
         </article>
         <article className="tarjeta">
           <div className="foto"><Video nombre="tarifa" width={1424} height={890} alt={t('Búsqueda en la tarifa dentro de Tasaria', 'Tariff search inside Tasaria')} /></div>
-          <div className="dice"><Icono de="tarifa" /><h3>{t('Tarifa y fracciones favoritas', 'Tariff and favorites')}</h3><p>{t('Busca en 11,556 registros con NICO y guarda las fracciones que más usas.', 'Search 11,556 records with NICO and save the tariff items you use most.')}</p><a href={`${D}tarifa/`}>{t('Cómo buscar', 'How to search')}</a></div>
+          <Dice icono="tarifa" titulo={t('Tarifa y fracciones favoritas', 'Tariff and favorites')} texto={t('Busca en 11,556 registros con NICO y guarda las fracciones que más usas.', 'Search 11,556 records with NICO and save the tariff items you use most.')} href={`${D}tarifa/`} enlace={t('Cómo buscar', 'How to search')} />
         </article>
       </div>
     </section>
