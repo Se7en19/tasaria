@@ -1,7 +1,7 @@
 //! La operación que se está capturando: lectura del formulario, cálculo, guardar y abrir.
 use crate::almacen::{Captura, Operacion};
 use crate::app::{Accion, App, total_entre};
-use crate::calculo::{Entrada, Estado, Gasto, anio, con_miles, liquidar, miles, numero, pesos};
+use crate::calculo::{Bien, Entrada, Estado, Gasto, anio, con_miles, liquidar, miles, numero, pesos};
 use crate::factura;
 use crate::pedimento::{self, Tipo};
 use crate::unidades;
@@ -62,6 +62,37 @@ fn limpiar_mercancia(op: &Op) {
     op.set_cantidad_tarifa(SharedString::new());
 }
 
+/// Flete, seguro y otros. Marca los errores de cada campo y lo que el Incoterm no suma.
+fn leer_gastos(op: &Op, incoterm: &str, suma: [bool; 3]) -> [Gasto; 3] {
+    let gasto = |importe, indice, tc| {
+        let (importe, error) = leer(importe, false);
+        let (tipo_cambio, error_tc) = leer(tc, true);
+        let moneda = opcion(op.get_monedas(), indice);
+        (Gasto { importe, moneda, tipo_cambio }, error, error_tc)
+    };
+    let (flete, e, et) = gasto(op.get_flete(), op.get_moneda_flete(), op.get_tc_flete());
+    op.set_error_flete(e);
+    op.set_error_tc_flete(et);
+    let (seguro, e, et) = gasto(op.get_seguro(), op.get_moneda_seguro(), op.get_tc_seguro());
+    op.set_error_seguro(e);
+    op.set_error_tc_seguro(et);
+    let (otros, e, et) = gasto(op.get_otros(), op.get_moneda_otros(), op.get_tc_otros());
+    op.set_error_otros(e);
+    op.set_error_tc_otros(et);
+
+    let nota = |i: usize| -> SharedString {
+        if incoterm.is_empty() || suma[i] {
+            SharedString::new()
+        } else {
+            format!("No se suma: con {incoterm} ya va en el precio.").into()
+        }
+    };
+    op.set_nota_flete(nota(0));
+    op.set_nota_seguro(nota(1));
+    op.set_nota_otros(nota(2));
+    [flete, seguro, otros]
+}
+
 impl App {
     fn leer_entrada(&self, v: &Ventana) -> Entrada {
         let op = v.global::<Op>();
@@ -88,34 +119,9 @@ impl App {
             .find(|(c, _)| *c == incoterm)
             .map_or([true; 3], |(_, s)| *s);
 
-        let gasto = |importe, indice, tc| {
-            let (importe, error) = leer(importe, false);
-            let (tipo_cambio, error_tc) = leer(tc, true);
-            let moneda = opcion(op.get_monedas(), indice);
-            (Gasto { importe, moneda, tipo_cambio }, error, error_tc)
-        };
-        let (flete, e, et) = gasto(op.get_flete(), op.get_moneda_flete(), op.get_tc_flete());
-        op.set_error_flete(e);
-        op.set_error_tc_flete(et);
-        let (seguro, e, et) = gasto(op.get_seguro(), op.get_moneda_seguro(), op.get_tc_seguro());
-        op.set_error_seguro(e);
-        op.set_error_tc_seguro(et);
-        let (otros, e, et) = gasto(op.get_otros(), op.get_moneda_otros(), op.get_tc_otros());
-        op.set_error_otros(e);
-        op.set_error_tc_otros(et);
+        let gastos = leer_gastos(&op, &incoterm, suma);
 
-        let nota = |i: usize| -> SharedString {
-            if incoterm.is_empty() || suma[i] {
-                SharedString::new()
-            } else {
-                format!("No se suma: con {incoterm} ya va en el precio.").into()
-            }
-        };
-        op.set_nota_flete(nota(0));
-        op.set_nota_seguro(nota(1));
-        op.set_nota_otros(nota(2));
-
-        let bien = usize::try_from(op.get_bien() - 1).ok().and_then(|i| self.catalogo.bienes.get(i)).cloned();
+        let bien = self.bien(&op).cloned();
         let (cantidad_ieps, error) = leer(op.get_cantidad_ieps(), true);
         op.set_error_cantidad_ieps(error);
         op.set_unidad_ieps(bien.as_ref().map(|b| b.unidad.as_str()).unwrap_or_default().into());
@@ -140,11 +146,15 @@ impl App {
             tipo_cambio,
             incoterm,
             suma,
-            gastos: [flete, seguro, otros],
+            gastos,
             bien,
             cantidad_ieps,
             capturas: capturas.map(|c| c.0),
         }
+    }
+
+    fn bien(&self, op: &Op) -> Option<&Bien> {
+        usize::try_from(op.get_bien() - 1).ok().and_then(|i| self.catalogo.bienes.get(i))
     }
 
     /// Clave de la unidad de la factura, como está en la lista. Vacía si no hay ninguna.
@@ -468,11 +478,7 @@ impl App {
             ],
             importes: capturas(&op).map(Into::into),
             ieps: [
-                usize::try_from(op.get_bien() - 1)
-                    .ok()
-                    .and_then(|i| self.catalogo.bienes.get(i))
-                    .map(|b| b.clave.clone())
-                    .unwrap_or_default(),
+                self.bien(&op).map(|b| b.clave.clone()).unwrap_or_default(),
                 op.get_cantidad_ieps().into(),
             ],
             tratado: self.tratado(&op, self.seleccion.borrow().pais.as_deref()),
