@@ -26,6 +26,9 @@ void main(){
 export function rayas(c) {
   const gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false });
   if (!gl) return; // sin WebGL queda el fondo plano
+  // Sin tarjeta gráfica cada cuadro lo calcula el procesador: se pinta uno fijo.
+  const motor = gl.getExtension('WEBGL_debug_renderer_info');
+  const lento = /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(motor ? motor.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   const prog = gl.createProgram();
   for (const [tipo, texto] of [[gl.VERTEX_SHADER, vertice], [gl.FRAGMENT_SHADER, fragmento]]) {
     const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); gl.attachShader(prog, s);
@@ -37,15 +40,19 @@ export function rayas(c) {
   const u = Object.fromEntries(['tam', 't', 'raton', 'tinta', 'escala'].map((k) => [k, gl.getUniformLocation(prog, k)]));
 
   const quieto = matchMedia('(prefers-reduced-motion: reduce)'), oscuro = matchMedia('(prefers-color-scheme: dark)');
-  let cuadro = 0, visible = true, x = 0, y = 0, mx = 0, my = 0;
+  const fijo = () => lento || quieto.matches;
+  let cuadro = 0, antes = 0, visible = true, x = 0, y = 0, mx = 0, my = 0;
   const pintar = (ms) => {
     cuadro = 0;
-    x += (mx - x) * 0.045; y += (my - y) * 0.045;
-    gl.uniform1f(u.t, quieto.matches ? 4 : ms / 1000 + 4); gl.uniform2f(u.raton, x, y);
+    // A 30 cuadros: el vaivén es lento y así ocupa la mitad del equipo.
+    if (ms - antes < 32 && !fijo()) return seguir();
+    antes = ms;
+    x += (mx - x) * 0.09; y += (my - y) * 0.09;
+    gl.uniform1f(u.t, fijo() ? 4 : ms / 1000 + 4); gl.uniform2f(u.raton, x, y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     seguir();
   };
-  const seguir = (forzar) => { if (!cuadro && (forzar || (visible && !quieto.matches))) cuadro = requestAnimationFrame(pintar); };
+  const seguir = (forzar) => { if (!cuadro && (forzar || (visible && !fijo()))) cuadro = requestAnimationFrame(pintar); };
   const medir = () => {
     const d = Math.min(devicePixelRatio, 1.5);
     c.width = c.clientWidth * d; c.height = c.clientHeight * d;

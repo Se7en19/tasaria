@@ -1,6 +1,7 @@
 'use client';
 import { Windows } from './Iconos';
 import { useT } from '../lib/idioma';
+import { activo } from '../lib/activo';
 
 // El CSS muestra solo la descarga del sistema de quien visita (data-so en <html>).
 // En otros sistemas, o sin JavaScript, se ven las dos.
@@ -12,7 +13,7 @@ export default function Descarga({ notas, children }) {
   return (
     <div className="descarga">
       <div className="acciones">
-        <a className="boton" data-so="linux" href={`/descargas/tasaria-${V}-linux-x86_64.tar.gz`} download><img src="/tux.svg" alt="" width="18" height="21" />{t('Descargar para Linux', 'Download for Linux')}</a>
+        <a className="boton" data-so="linux" href={`/descargas/tasaria-${V}-linux-x86_64.tar.gz`} download><img src={activo('/tux.svg')} alt="" width="18" height="21" />{t('Descargar para Linux', 'Download for Linux')}</a>
         <a className="boton" data-so="windows" href={`/descargas/Tasaria-Setup-${V}.exe`} download><Windows />{t('Descargar para Windows', 'Download for Windows')}</a>
         {children}
       </div>

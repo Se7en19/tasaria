@@ -1,4 +1,5 @@
 import '../app/estilo.css';
+import { activo } from '../lib/activo';
 
 const VERSION = process.env.VERSION, SITIO = process.env.SITIO; // Next los sustituye al compilar
 
@@ -44,7 +45,9 @@ export default function Documento({ en, children }) {
   return (
     <html lang={en ? 'en' : 'es-MX'} suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fuentes/Inter.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {['Inter', 'IBMPlexMono-Regular'].map((letra) => <link key={letra} rel="preload" href={`/fuentes/${letra}.woff2`} as="font" type="font/woff2" crossOrigin="" />)}
+        {/* La portada del primer video es el fondo de CSS: sin esto el navegador la descubre tarde. */}
+        {[['light', '-claro'], ['dark', '']].map(([tema, sufijo]) => <link key={tema} rel="preload" as="image" href={activo(`/video/liquidacion${sufijo}.webp`)} media={`(prefers-color-scheme: ${tema})`} fetchPriority="high" />)}
         <script dangerouslySetInnerHTML={{ __html: inicio }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
       </head>

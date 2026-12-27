@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { activo } from '../lib/activo';
 import { useT } from '../lib/idioma';
 
 const esClaro = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'light';
@@ -15,7 +16,7 @@ export default function Video({ refVideo, nombre, alt, entero, ahora, ...r }) {
   const [claro, setClaro] = useState(false);
   // La portada se pinta desde el HTML. Los demás pósteres llegan al acercarse, así no pesan al abrir la página.
   const [cerca, setCerca] = useState(!!ahora);
-  const src = `/video/${nombre}${claro ? '-claro' : ''}.mp4`;
+  const src = activo(`/video/${nombre}${claro ? '-claro' : ''}.mp4`);
   const [local, setLocal] = useState({}), fuente = local[src] ?? src;
 
   useEffect(() => {
@@ -58,12 +59,12 @@ export default function Video({ refVideo, nombre, alt, entero, ahora, ...r }) {
   return (
     <>
       <video ref={ref} src={fuente} data-poster={nombre} controls={!js} muted loop playsInline preload="none" aria-label={alt}
-        style={cerca ? { '--oscuro': `url(/video/${nombre}.webp)`, '--claro': `url(/video/${nombre}-claro.webp)` } : undefined}
+        style={cerca ? { '--oscuro': `url(${activo(`/video/${nombre}.webp`)})`, '--claro': `url(${activo(`/video/${nombre}-claro.webp`)})` } : undefined}
         onPointerDown={(e) => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); setSostenido(true); } }}
         onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
         onContextMenu={(e) => sostenido && e.preventDefault()} {...r}>
         {/* Sin JavaScript no hay observador: el póster llega por esta hoja de estilo. */}
-        <noscript><style>{`video[data-poster="${nombre}"]{--oscuro:url(/video/${nombre}.webp);--claro:url(/video/${nombre}-claro.webp)}`}</style></noscript>
+        <noscript><style>{`video[data-poster="${nombre}"]{--oscuro:url(${activo(`/video/${nombre}.webp`)});--claro:url(${activo(`/video/${nombre}-claro.webp`)})}`}</style></noscript>
       </video>
       {js && (
         <button className="pausa" type="button" aria-label={`${quiere ? t('Pausar', 'Pause') : t('Reproducir', 'Play')}: ${alt}`} onClick={() => setQuiere(!quiere)}>

@@ -25,7 +25,7 @@ body { background: var(--lienzo); color: var(--texto); font: 400 1rem/1.6 var(--
 img, video, svg { display: block; max-width: 100%; }
 /* Las capturas y los videos de la app van a color; todo lo demás, en grises. */
 img, video { height: auto; }
-img[src="/tux.svg"] { filter: grayscale(1); }
+img[src^="/tux.svg"] { filter: grayscale(1); }
 ul, ol { padding: 0; list-style: none; }
 a { color: var(--texto); text-underline-offset: 0.25em; text-decoration-thickness: 1px; text-decoration-color: var(--control); }
 a:hover { text-decoration-color: currentcolor; }
@@ -286,6 +286,8 @@ dt { font-weight: 500; }
 .cierre .centro { margin-bottom: 32px; }
 .grito { font-size: clamp(2.25rem, 6vw, 4.5rem); font-weight: 600; }
 .letrero { margin-top: clamp(40px, 8vw, 96px); margin-bottom: -0.28em; color: var(--capa); font-size: clamp(5rem, 24vw, 21rem); font-weight: 600; line-height: 1; letter-spacing: -0.07em; user-select: none; }
+/* Adorno: como contenido generado no cuenta como texto para leer ni para el contraste. */
+.letrero::before { content: "Tasaria"; }
 
 footer { border-top: 1px solid var(--linea); }
 .pie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; padding-block: 64px 40px; font-size: 0.9375rem; }
@@ -346,7 +348,8 @@ footer { border-top: 1px solid var(--linea); }
   .figura:hover .media { transform: translateY(calc(var(--y) + 8px)); }
   .figura:hover .tapa { transform: translateY(calc(var(--y) - 16px)); }
 }
-@keyframes subir { from { opacity: 0; transform: translateY(20px); } }
+/* Sin transparencia: lo que entra desde opacity 0 cuenta tarde como pintado (LCP). */
+@keyframes subir { from { transform: translateY(20px); } }
 @keyframes aparecer { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
